@@ -116,3 +116,6 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:fo
 /* the Trickster: where a card was stolen, and whether its kind is new this turn */
 .dc .art{position:relative}.from{position:absolute;right:3px;bottom:3px;width:34%;aspect-ratio:1;border-radius:9px;background-color:rgba(255,244,220,.92);background-repeat:no-repeat;box-shadow:0 1px 0 rgba(58,38,32,.3)}.dc.new .art::after{content:"+1";position:absolute;left:4px;bottom:4px;min-width:26px;height:22px;border-radius:11px;background:#8a5ac0;color:#fff;font:400 14px/22px Lilita;text-align:center}
 #wrath b{font:400 26px/1 Lilita;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;align-self:center}
+/* is the game saved on this device? */
+#keep{font:800 14px/1.35 Nunito,sans-serif;color:#fff;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill;max-width:340px;pointer-events:none;padding-left:20px;position:relative}#keep:empty{display:none}#keep::before{content:"";position:absolute;left:0;top:4px;width:11px;height:11px;border-radius:50%;background:#ffc04a;box-shadow:0 0 0 2px var(--ink)}#keep.yes::before{background:#8fd34a}#keep.no::before,#keep.slow::before{background:#ff6245}
+@media(orientation:portrait){#keep{grid-row:4}}@media(max-height:480px) and (orientation:landscape){#keep.yes{display:none}}

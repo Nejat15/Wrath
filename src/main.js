@@ -239,11 +239,23 @@ function begin() { if (S && (S.over || S.stage == 0 && S.turn == 1 && !S.score &
 /* ---- taking it along: installing, playing offline, new versions, and a code that carries progress from one copy to another ---- */
 const HOME = 'https://nejat15.github.io/Wrath/', installable = document.querySelector('link[rel=manifest]'), standalone = () => matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches || navigator.standalone === true; let asker = null, newer = false;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); asker = e; }); addEventListener('appinstalled', () => { asker = null; navigator.storage?.persist?.(); });
-if (installable && navigator.serviceWorker && location.hostname != 'localhost') {
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { const look = () => { if (navigator.onLine !== false) r.update().catch(() => {}); }; setInterval(look, 15 * 60e3); addEventListener('visibilitychange', look); addEventListener('online', look); }).catch(() => {});
-  navigator.serviceWorker.addEventListener('message', e => { const mine = document.querySelector('meta[name=version]')?.content; if (!e.data?.wrath || e.data.wrath == mine) return; newer = true; if (inMenu && $('sheet').hidden) location.reload(); else say('There’s a new version. It starts the next time you open the menu.', 5); });
-  if (standalone()) navigator.storage?.persist?.();
+// is the game on this device yet? 'no': this window can't keep anything. It says so in the menu, because "works offline" is only true once every file is here
+let kept = !installable ? '' : navigator.serviceWorker && window.caches ? navigator.serviceWorker.controller ? 'yes' : 'wait' : 'no', part = 0;
+const KEEP = { wait: () => `Saving the game on this device${part ? ': ' + part + '%' : ''}. Stay online until it’s done.`, yes: () => 'Saved on this device. Works without internet.', no: () => 'This window can’t save the game, so it needs internet. Open the page in Safari or Chrome, and not in a private tab.', slow: () => 'Not saved on this device yet. It needs internet to finish, and tries again by itself.' };
+function keepNow(k) { if (k) { if (kept == k && k != 'wait') return; kept = k; } const b = $('keep'); if (b) { b.textContent = kept ? KEEP[kept]() : ''; b.className = kept; } const g = $('get'); if (g) g.dataset.kept = kept; const n = document.querySelector('.kept'); if (n && kept) n.textContent = KEEP[kept](); }
+if (kept == 'wait' || kept == 'yes') {
+  const SW = navigator.serviceWorker, mine = document.querySelector('meta[name=version]')?.content; let tries = 0;
+  const start = () => SW.register('sw.js', { updateViaCache: 'none' }).then(r => {
+    const watch = w => w && w.addEventListener('statechange', () => { if (w.state == 'activated') keepNow('yes'); else if (w.state == 'redundant' && !r.active) { keepNow('slow'); again(); } });
+    if (r.active) keepNow('yes'); watch(r.installing || r.waiting); r.addEventListener('updatefound', () => watch(r.installing)); if (tries++) return;
+    const look = () => { if (navigator.onLine !== false) r.update().catch(() => {}); }; setInterval(look, 15 * 60e3); setTimeout(look, 45e3); addEventListener('visibilitychange', look); addEventListener('online', look);
+  }).catch(() => { if (navigator.onLine !== false && tries < 3) again(); if (!SW.controller) keepNow(tries++ < 3 ? 'slow' : 'no'); });
+  const again = () => setTimeout(start, 12e3); start(); addEventListener('online', () => { if (kept == 'slow') start(); });
+  SW.addEventListener('message', e => { const m = e.data || {}; if (m.keeping) { if (kept == 'wait' || kept == 'slow') { part = Math.round(m.n / m.of * 100); keepNow('wait'); } return; } if (!m.wrath || m.wrath == mine) return; newer = true; if (inMenu && $('sheet').hidden) location.reload(); else say('There’s a new version. It starts the next time you open the menu.', 5); });
+  navigator.storage?.persist?.()?.catch?.(() => {});
 }
+// every picture and letter is fetched right away, so losing the connection halfway through a run changes nothing
+const early = []; for (const v of ['--pics', '--gods', '--towns']) { const u = /url\(["']?([^)"']+)/.exec(getComputedStyle(document.documentElement).getPropertyValue(v))?.[1]; if (u) { const i = new Image(); i.src = u; early.push(i); } } for (const f of ['400 20px Lilita', '700 16px Nunito', '800 16px Nunito']) document.fonts?.load(f).catch(() => {});
 const pack = () => { const m = D.meta; return 'W1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ meta: { ...m, ups: [] }, known: D.known })))).replace(/=+$/, ''); };
 // two copies become one: whatever is further along in either of them stays
 function unpack(t) {
@@ -255,9 +267,10 @@ function carry() {
   sheet(c => {
     c.append(el('h2', '', 'Take Wrath with you')); const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1, off = 'After that it works without internet, and gets every new version from GitHub by itself whenever you’re online.';
     if (!installable) { const a = el('a', 'link', 'Open the version you can install'); a.href = HOME; a.target = '_blank'; a.rel = 'noopener'; c.append(el('p', '', 'The version you can download is on GitHub. Bring your progress along with the code below.'), a); }
-    else if (standalone()) c.append(el('p', '', 'You’re playing the installed game. It works without internet and updates itself.'));
+    else if (standalone()) c.append(el('p', '', 'You’re playing the installed game. It gets every new version by itself whenever you’re online.'));
     else if (asker) c.append(el('p', '', 'Install it like any other app. ' + off), button('Install', async () => { const q = asker; asker = null; q.prompt(); await q.userChoice; carry(); }, 'go big'));
-    else c.append(el('p', '', (ios ? 'Tap the Share button in Safari, then Add to Home Screen. ' : 'Open your browser’s menu and pick Install, or Add to Home screen. ') + off));
+    else c.append(el('p', '', (ios ? 'Tap the Share button in Safari, then Add to Home Screen. Open it from there once while you’re online, so it can save itself. ' : 'Open your browser’s menu and pick Install, or Add to Home screen. ') + off));
+    if (kept) c.append(el('p', 'kept', KEEP[kept]()));
     c.append(el('h3', '', 'Your progress'), el('p', '', (ios && installable && !standalone() ? 'The app on your home screen starts from zero. ' : 'Every copy of the game keeps its own progress. ') + 'Copy yours as a code here and paste it there. Nothing gets lost: whatever is further along stays.'));
     const box = el('textarea'), note = el('p', 'note'); box.rows = 3; box.placeholder = 'Paste a code here'; box.setAttribute('aria-label', 'Progress code'); box.spellcheck = false; const a = el('div', 'acts');
     a.append(button('Copy my progress', async () => { const t = pack(); box.value = t; box.select(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { try { ok = document.execCommand('copy'); } catch {} } note.textContent = ok ? 'Copied. Paste it into the other copy of the game.' : 'Copy the code from the box, all of it.'; snd('cash'); }), button('Load this code', () => { if (!box.value.trim()) { note.textContent = 'Paste a code into the box first.'; return snd('no'); } const ok = unpack(box.value); note.textContent = ok ? 'Done. ' + (GODS.filter(xpOf).map(k => `${GOD[k].n} level ${lvOf(k)}`).join(', ') || 'Your records are here') + '.' : 'That code doesn’t work. Copy it again, all of it.'; snd(ok ? 'win' : 'no'); }));
@@ -267,7 +280,7 @@ function carry() {
 { const b = el('button'); b.id = 'get'; b.setAttribute('aria-label', 'Download, and move your progress'); b.title = 'Download'; b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M4 19.5h16"/></svg>'; b.onclick = () => { wake(); carry(); }; $('snd').before(b); }
 
 /* ---- the main menu, over a living city ---- */
-const mn = el('main'); mn.id = 'menu'; { const h = el('h1'); h.setAttribute('aria-label', 'Wrath'); [...'Wrath'].forEach((c, i) => { const b = el('b', '', c); b.setAttribute('aria-hidden', 'true'); b.style.setProperty('--i', i); h.append(b); }); mn.append(h, el('div', 'mb'), el('p')); document.body.append(mn); }
+const mn = el('main'); mn.id = 'menu'; { const h = el('h1'); h.setAttribute('aria-label', 'Wrath'); [...'Wrath'].forEach((c, i) => { const b = el('b', '', c); b.setAttribute('aria-hidden', 'true'); b.style.setProperty('--i', i); h.append(b); }); const k = el('small'); k.id = 'keep'; k.setAttribute('role', 'status'); mn.append(h, el('div', 'mb'), el('p'), k); document.body.append(mn); keepNow(); }
 function menuFit() { const col = innerWidth > innerHeight, a = mn.children[0].getBoundingClientRect(), b = mn.children[1].getBoundingClientRect(); G3.setSafe(col ? { t: 34, b: 34, l: Math.max(a.right, b.right) + 26, r: 26 } : { t: a.bottom + 4, b: innerHeight - Math.min(b.top, mn.children[2].getBoundingClientRect().top) + 8, l: 6, r: 6 }); }
 let sky; function menu() {
   if (newer) return location.reload();
