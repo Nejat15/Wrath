@@ -300,7 +300,7 @@ const Q = {
   scout:   { own: 'hive', n: 'Scouts', tier: 3, d: 'Your bees fly on up to 4 tiles away.' },
   basalt:  { own: 'mount', n: 'Thin lava', tier: 2, d: 'Lava runs 2 tiles further.' },
   twin:    { own: 'mount', n: 'Twin peaks', tier: 2, d: 'Every island starts with a second volcano.' },
-  magma:   { own: 'mount', n: 'Hot heart', tier: 3, d: 'Lava hits for 1 more.' },
+  magma:   { own: 'mount', n: 'Hot heart', tier: 3, d: 'Lava also hits the buildings next to it for 1.' },
   usury:   { own: 'debt', n: 'Compound interest', tier: 2, d: 'Debts grow by 2 after every turn instead of 1.' },
   heirs:   { own: 'debt', n: 'Heirs', tier: 2, d: 'When a building in debt falls, the nearest one owes 2 more.' },
   seize:   { own: 'debt', n: 'Seized goods', tier: 3, d: 'What falls while paying is worth twice as much.' },
@@ -399,7 +399,7 @@ const PERKS = {
   furnace: [{ d: 'Every island starts with oil on 6 tiles.' }, { d: 'Two Embers start strengthened.', up: 'ember ember' }, { d: 'On your first turn of every island, every building burns.' }],
   winter:  [{ d: 'Every island starts with 6 tiles frozen.' }, { d: 'Two Frosts start strengthened.', up: 'frost frost' }, { d: 'Every island starts with 14 tiles frozen.' }],
   debt:    [{ d: 'Every island starts with 6 buildings that owe you 2.' }, { d: 'Two Invoices start strengthened.', up: 'bill bill' }, { d: 'On every new island, everyone already owes you 1.' }],
-  arch:    [{ d: 'Every island starts with 2 more of your towers.' }, { d: 'Two Shoves start strengthened.', up: 'shove shove' }, { d: 'Every island starts with 6 ordinary buildings one floor too tall.' }],
+  arch:    [{ d: 'Every island starts with 2 more of your towers.' }, { d: 'Two Shoves start strengthened.', up: 'shove shove' }, { d: 'Every island starts with 3 ordinary buildings one floor too tall.' }],
   mirr:    [{ d: 'Every island starts with 4 more matching pairs.' }, { d: 'Both Shards start strengthened.', up: 'shard shard' }, { d: 'On your first turn of every island, everything happens in 4 places.' }],
   mount:   [{ d: 'The lava of your first volcano runs 2 tiles further.' }, { d: 'Two Eruptions start strengthened.', up: 'erupt erupt' }, { d: 'Every island starts with a second, smaller volcano.' }],
   fury:    [{ d: 'Your first turn on every island starts with 2 rage.' }, { d: 'Two Jabs start strengthened.', up: 'jab jab' }, { d: 'Draw 2 more cards on your first turn of every island.' }],
@@ -485,7 +485,7 @@ function startCity(S, key) {
   { const on = n => perk(S, n), g = S.god, full = n => shuffle(S, land.filter(i => S.t[i].b && !solid(S, i))).slice(0, n);
     if (on(0)) { if (g == 'storm') full(5).forEach(i => { S.t[i].chg = 1; }); if (g == 'tide') land.filter(i => !solid(S, i)).sort((a, b) => S.t[a].h - S.t[b].h).slice(0, 6).forEach(i => { S.t[i].wet = S.t[i].wet || 1; }); if (g == 'void') full(6).forEach(i => { S.t[i].flo = 1; }); if (g == 'choir') S.omen = 4; if (g == 'grave') some(on(2) ? 6 : 3, i => { S.t[i].gho = 1; }); if (g == 'furnace') some(6, i => { if (!S.t[i].wet) S.t[i].oil = 1; }); if (g == 'winter') some(on(2) ? 14 : 6, i => { S.t[i].ice = S.t[i].ice || 1; }); if (g == 'debt') full(6).forEach(i => { S.t[i].owe = 2; }); if (g == 'mirr') shuffle(S, land.filter(i => i < 24 && S.t[i].b && !solid(S, 48 - i))).slice(0, 4).forEach(i => raise(S, 48 - i, S.t[i].b)); if (g == 'clock') full(2).forEach(i => { S.t[i].tick = 2; S.t[i].tnt = 3; }); }
     if (on(1)) { if (g == 'hive') some(6, i => { S.t[i].honey = 1; }); if (g == 'sleep') full(6).forEach(i => { S.t[i].zzz = 1; }); }
-    if (on(2)) { if (g == 'debt') for (const i of land) if (S.t[i].b) S.t[i].owe = (S.t[i].owe || 0) + 1; if (g == 'arch') full(12).filter(i => !B[S.t[i].b].tall).slice(0, 6).forEach(i => { S.t[i].tall = 1; }); if (g == 'mount') some(1, i => { S.t[i] = { ...tile(), h: 2, volc: 4 }; }); if (g == 'clock' && K.boss) S.turns++; }
+    if (on(2)) { if (g == 'debt') for (const i of land) if (S.t[i].b) S.t[i].owe = (S.t[i].owe || 0) + 1; if (g == 'arch') full(12).filter(i => !B[S.t[i].b].tall).slice(0, 3).forEach(i => { S.t[i].tall = 1; }); if (g == 'mount') some(1, i => { S.t[i] = { ...tile(), h: 2, volc: 4 }; }); if (g == 'clock' && K.boss) S.turns++; }
     if (g == 'sleep') S.kept = on(2) ? 3 : on(0) ? 1 : 0; }
   if (S.god == 'sleep' && own('eider')) S.kept += 2; if (own('cuckoo')) some(4, i => { S.t[i].tick = 2; S.t[i].tnt = 3; }); if (S.god == 'snake') { const c = pick(S, dry([0, 1, 5, 6, 7, 13, 35, 41, 42, 43, 47, 48])); clear(c); const len0 = LONG + (own('longer') ? 4 : 0) + (perk(S, 0) ? 2 : 0); S.snake = { b: [c], len: len0 + grew, len0, ate: 0 }; }
   if (S.god == 'arch') shuffle(S, land.filter(i => !S.t[i].b && !S.t[i].tree && !solid(S, i))).slice(0, perk(S, 0) ? 5 : 3).forEach(i => raise(S, i, 'spire'));
@@ -509,6 +509,15 @@ function deal(S) { if (S.rel.includes('front')) shuffle(S, S.t.map((_, i) => i).
 const gap = (i, j) => Math.abs(X(i) - X(j)) + Math.abs(Y(i) - Y(j)), square = (i, j) => Math.max(Math.abs(X(i) - X(j)), Math.abs(Y(i) - Y(j)));
 const around = (i, n) => Array.from({ length: NN }, (_, j) => j).filter(j => j != i && square(i, j) <= n).sort((a, b) => square(i, a) - square(i, b) || Math.atan2(Y(a) - Y(i), X(a) - X(i)) - Math.atan2(Y(b) - Y(i), X(b) - X(i)));
 const towards = (i, j) => { const dx = X(j) - X(i), dy = Y(j) - Y(i); return Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 0 : 2) : dy > 0 ? 1 : 3; };
+// the Beast and the Serpent stay on land: round the water if there's a way, and only across it (a jump, a dive) if there isn't
+function ashore(S, i) { if (!S.t[i].sea) return i; let b = i, bd = 99; for (let j = 0; j < NN; j++) if (!S.t[j].sea && gap(i, j) < bd) { bd = gap(i, j); b = j; } return b; }
+function route(S, i, j) {
+  j = ashore(S, j); const p = path(i, j); if (!p.some(k => S.t[k].sea)) return p;
+  const d = Array(NN).fill(1e9), from = [], left = new Set(d.keys()); d[i] = 0;
+  while (left.size) { let c = -1; for (const k of left) if (c < 0 || d[k] < d[c]) c = k; left.delete(c); if (c == j) break; for (const k of NB[c]) if (k >= 0 && d[c] + (S.t[k].sea ? 50 : 1) < d[k]) { d[k] = d[c] + (S.t[k].sea ? 50 : 1); from[k] = c; } }
+  const o = []; for (let c = j; c != i; c = from[c]) if (!S.t[c].sea) o.unshift(c); return o.length ? o : [j];
+}
+const coast = S => { const o = []; for (let j of RING) { while (S.t[j].sea && j != 24) j = path(j, 24)[0]; if (!S.t[j].sea && !o.includes(j)) o.push(j); } return o; };          // the way round: the edge of the land
 const path = (i, j) => { const o = []; let c = i; while (c != j && o.length < 14) { const d = towards(c, j); c = at(X(c) + D4[d][0], Y(c) + D4[d][1]); o.push(c); } return o.length ? o : [j]; };
 const beam = (i, j, n) => { const o = [], [a, b] = D4[i == j ? 1 : towards(i, j)]; for (let z = 1; z <= n; z++) { const k = at(X(i) + a * z, Y(i) + b * z); if (k < 0) break; o.push(k); } return o; };
 const best1 = (S, i) => { let k = -1; for (let j = 0; j < NN; j++) if (j != i && S.t[j].b && !covered(S, j) && (k < 0 || B[S.t[j].b].v > B[S.t[k].b].v)) k = j; return k; };
@@ -525,17 +534,18 @@ function aim(S, k, i) {
     case 'meteor': return plus(i); case 'slide': { const o = [i]; let c = i; while (o.length < (u ? 6 : 4)) { const f = NB[c].filter(j => j >= 0 && !o.includes(j) && S.t[j].h <= S.t[c].h && !S.t[j].volc); if (!f.length) break; f.sort((a, b) => S.t[a].h - S.t[b].h || (S.t[b].b ? 1 : 0) - (S.t[a].b ? 1 : 0) || a - b); o.push(c = f[0]); } return o; } case 'whale': case 'rot': case 'cloud': case 'judge': case 'hail': case 'frogs': return [i, ...N8[i]];
     case 'bill': return [i, ...N8[i]]; case 'spire': { const o = down(S, i, N).filter(j => !S.t[j].b && !solid(S, j) && !covered(S, j) && !(S.beast && S.beast.i == j)); return o.slice(0, u ? 3 : 1); } case 'row': return down(S, i, u ? 7 : 4).filter(j => !S.t[j].b && !solid(S, j) && !covered(S, j)); case 'shove': return S.t[i].b ? topple(S, i, bestWay(S, i)) : [i]; case 'refl': return u ? plus(i) : [i]; case 'ray': return beamTo(i, 48 - i);
     case 'slash': return u ? [i, ...N8[i]] : plus(i); case 'hours': case 'offer': return plus(i); case 'lulla': case 'wallop': case 'relic': return [i, ...N8[i]]; case 'proces': return down(S, i, u ? 6 : 4); case 'tbomb': return [i, ...N8[i]];
-    case 'slith': return S.snake ? path(S.snake.b[0], i).slice(0, u ? 7 : SPAN) : [i]; case 'dash': return S.snake ? path(S.snake.b[0], i) : [i]; case 'fangb': return beside(S).includes(i) || S.snake && S.snake.b.includes(i) ? [i] : [];
+    case 'slith': return S.snake ? route(S, S.snake.b[0], i).slice(0, u ? 7 : SPAN) : [i]; case 'dash': return S.snake ? route(S, S.snake.b[0], i) : [i]; case 'fangb': return beside(S).includes(i) || S.snake && S.snake.b.includes(i) ? [i] : [];
     case 'gust': return down(S, i, u ? 5 : 3); case 'tornado': return down(S, i, u ? 7 : 5);
     case 'wave': { const [a, b] = D4[S.wind], o = []; for (let s = -1; s < 2; s++) { let x = X(i), y = Y(i); if (a) { y += s; x = a > 0 ? 0 : N - 1; } else { x += s; y = b > 0 ? 0 : N - 1; } for (let k = 0; k < (u ? 5 : 3); k++) { const j = at(x, y); if (j >= 0) o.push(j); x += a; y += b; } } return o; }
-    case 'statik': case 'spike': case 'dense': case 'float': case 'wake': case 'pot': case 'pool': case 'kiln': case 'leap': case 'moon': case 'reap': case 'kite': case 'bailiff': case 'floor': case 'wreckb': case 'burnm': return [i, ...N8[i]];
+    case 'statik': case 'spike': case 'dense': case 'float': case 'wake': case 'pot': case 'pool': case 'kiln': case 'moon': case 'reap': case 'kite': case 'bailiff': case 'floor': case 'wreckb': case 'burnm': return [i, ...N8[i]];
     case 'bliz': case 'jet': { const o = [], [a] = D4[S.wind], q = u ? 2 : 1; for (let z = 0; z < N; z++) for (let s = -q; s <= q; s++) { const j = a ? at(a > 0 ? z : N - 1 - z, Y(i) + s) : at(X(i) + s, D4[S.wind][1] > 0 ? z : N - 1 - z); if (j >= 0) o.push(j); } return o; }
     case 'glac': return down(S, i, N);
     case 'fork': { const o = [i]; for (const [a, b] of D4) { let x = X(i) + a, y = Y(i) + b, n = u ? 2 : 1, j; while ((j = at(x, y)) >= 0 && n) { if (S.t[j].b) { o.push(j); n--; } x += a; y += b; } } return o; }
     case 'squall': { const o = []; for (const [a, b] of D4) for (let z = u ? 2 : 1; z > 0; z--) { const j = at(X(i) + a * z, Y(i) + b * z); if (j >= 0) o.push(j); } return o; }
     case 'updraft': { const j = best1(S, i); return j < 0 || !S.t[i].b ? [i] : [i, j]; }
     case 'hurr': return around(i, 2);
-    case 'call': return S.beast ? path(S.beast.i, i) : [i]; case 'breath': return S.beast ? beam(S.beast.i, i, u ? 7 : 5) : [i];
+    case 'leap': { const q = ashore(S, i); return [q, ...N8[q]]; }
+    case 'call': return S.beast ? route(S, S.beast.i, i) : [i]; case 'breath': return S.beast ? beam(S.beast.i, i, u ? 7 : 5) : [i];
     case 'tug': return [i, ...around(i, u ? 3 : 2)]; case 'shock': return S.t.map((_, j) => j).filter(j => gap(i, j) <= (u ? 3 : 2));
     case 'toll': return S.t[i].b ? [i, ...S.t.map((_, j) => j).filter(j => j != i && S.t[j].b == S.t[i].b)] : [i];
     case 'poss': return u ? [i, ...N8[i]] : plus(i);
@@ -620,7 +630,7 @@ function act(S, w, k, i, u, x, has, off = 0) {
     case 'moult': if (S.snake) S.snake.len += u ? 5 : 3; w.ev.push({ t: 0, k: 'moult' }); break;
     case 'squee': add(0, 'squeeze', u ? 7 : 4); break;
     case 'venomc': beside(S).forEach((j, z) => { if (S.t[j].b && !covered(S, j)) { S.t[j].hp = 1; S.t[j].rot = 1; } w.ev.push({ t: z * .05, k: 'rot', i: j }); }); break;
-    case 'ouro': if (S.snake) { const ring = RING.slice(), h = ring.reduce((a, j, z) => gap(S.snake.b[0], j) < gap(S.snake.b[0], ring[a]) ? z : a, 0), way = [...ring.slice(h), ...ring.slice(0, h)]; S.snake.len = Math.max(S.snake.len, 24); way.forEach((j, z) => add(z * .16, 'slither', j, 1)); S.t.forEach((t, j) => !RING.includes(j) && t.b && add(24 * .16 + .2 + square(24, j) * .1, 'hit', j, u ? 3 : 2, 'snake', -1)); w.ev.push({ t: 24 * .16, k: 'cut', to: S.t.map((_, j) => j).filter(j => !RING.includes(j)) }); } break;
+    case 'ouro': if (S.snake) { const ring = coast(S), h = ring.reduce((a, j, z) => gap(S.snake.b[0], j) < gap(S.snake.b[0], ring[a]) ? z : a, 0), way = [...ring.slice(h), ...ring.slice(0, h)]; S.snake.len = Math.max(S.snake.len, 24); way.forEach((j, z) => add(z * .16, 'slither', j, 1)); S.t.forEach((t, j) => !ring.includes(j) && t.b && add(24 * .16 + .2 + square(24, j) * .1, 'hit', j, u ? 3 : 2, 'snake', -1)); w.ev.push({ t: 24 * .16, k: 'cut', to: S.t.map((_, j) => j).filter(j => !RING.includes(j)) }); } break;
     case 'bolt': add(0, 'zap', i, u ? 2 : 1); if (S.god == 'storm') add(1, 'hop', i, (has('jump') ? 6 : 4) + (perk(S, 2) ? 2 : 0), [i]); break;
     case 'fork': T.forEach((j, z) => { add(z ? .5 : 0, 'zap', j, 1); if (z) w.ev.push({ t: .5, k: 'arc', i: j, from: i }); }); break;
     case 'statik': T.forEach((j, z) => { if (!covered(S, j)) S.t[j].chg = 1; w.ev.push({ t: z * .12, k: 'charge', i: j }); }); break;
@@ -686,7 +696,7 @@ function act(S, w, k, i, u, x, has, off = 0) {
     case 'jet': w.ev.push({ t: 0, k: 'blow', d: S.wind, i }); T.forEach((j, z) => add(.2 + Math.floor(z / (u ? 5 : 3)) * .4, 'hit', j, 1, 'wind', S.wind)); break;
     case 'grow': S.eat = (S.eat || 0) + (u ? 12 : 7); w.ev.push({ t: 0, k: 'grow', i: S.beast.i }); break;
     case 'roar': w.ev.push({ t: 0, k: 'roar', i: S.beast.i }); around(S.beast.i, 2).forEach(j => add(.3 + square(S.beast.i, j) * .25, 'hit', j, u ? 2 : 1, 'beast', towards(S.beast.i, j))); break;
-    case 'leap': add(0, 'stomp', i, u ? 4 : 2); N8[i].forEach((j, z) => add(.9 + z * .06, 'hit', j, 1, 'beast', towards(i, j))); break;
+    case 'leap': { const q = ashore(S, i); add(0, 'stomp', q, u ? 4 : 2); N8[q].forEach((j, z) => add(.9 + z * .06, 'hit', j, 1, 'beast', towards(q, j))); break; }
     case 'ramp': for (let z = 0; z < (u ? 11 : 8); z++) add(z * 1.1, 'prowl'); break;
     case 'crush': for (let z = 0; z < (u ? 3 : 2); z++) add(z * 2, 'suck', S.hole, 2 + (S.reach || 0), 0); break;
     case 'horizon': S.reach = (S.reach || 0) + 1; w.ev.push({ t: 0, k: 'horizon', i: S.hole }); break;
@@ -802,7 +812,7 @@ const DO = {
     if (fuel) { const o = S.rel.includes('diag') ? N8[i] : NB[i].filter(j => j >= 0); for (const j of o) if (burns(S, j) && !w.fire.has(j)) later(w, .8, 'fire', j, 1); const [a, b] = D4[S.wind], f = at(X(i) + 2 * a, Y(i) + 2 * b); if (f >= 0 && burns(S, f) && !w.fire.has(f)) later(w, 1.2, 'fire', f, 1); }
   },
   flood(w, i) { const S = w.S, t = S.t[i]; if (t.volc || covered(S, i)) return; if (t.wet || t.ice) { if (!w.ran) w.ran = new Set(); if (w.ran.has(i)) return; } (w.ran = w.ran || new Set()).add(i); if (!t.ice && t.wet < 2) t.wet = 1; if (t.oil) t.oil = 0; say(w, 'flood', i); if (S.rel.includes('flow')) DO.hit(w, i, 1, 'water', -1); for (const j of NB[i]) if (j >= 0 && S.t[j].h < t.h && !w.ran.has(j)) later(w, .5, 'flood', j); },
-  oil(w, i) { const t = w.S.t[i]; if (t.volc || covered(w.S, i)) return; t.oil = 1; if (t.wet < 2) t.wet = 0; say(w, 'oil', i); },
+  oil(w, i) { const t = w.S.t[i]; if (t.volc || t.sea || covered(w.S, i)) return; t.oil = 1; if (t.wet < 2) t.wet = 0; say(w, 'oil', i); },
   freeze(w, i, hard) {                          // hard: straight from a card, so ice that was already there shatters
     const S = w.S, t = S.t[i]; if (t.volc || covered(S, i) || w.crack.has('f' + i)) return; w.crack.add('f' + i); if (safe(S, t) == 'heat' && t.b) { say(w, 'block', i); return; }
     if (hard && t.ice && !w.iced.has(i)) { DO.crack(w, i, 1); return; } const was = t.wet; w.iced.add(i); t.ice = Math.max(t.ice, was == 2 && !t.sea ? 2 : 1); t.wet = 0; t.oil = 0; say(w, 'freeze', i); if (was) for (const j of NB[i]) if (j >= 0 && S.t[j].wet) later(w, .3, 'freeze', j); },
@@ -824,7 +834,7 @@ const DO = {
   },
   // the beast
   stomp(w, i, more) { const S = w.S, q = S.beast; if (!q) return; if (q.i != i) q.dir = towards(q.i, i); const from = q.i; q.i = i; say(w, 'stomp', i, { from, dir: q.dir }); const had = S.t[i].b; DO.hit(w, i, power(S) + (more || 0), 'beast', q.dir); if (had && !S.t[i].b) S.eat = (S.eat || 0) + (w.feast || 1) * (S.rel.includes('apet') ? 2 : 1); if (S.rel.includes('shock_')) NB[i].forEach(j => j >= 0 && later(w, .25, 'hit', j, 1, 'beast', towards(i, j))); },
-  prowl(w) { const S = w.S, q = S.beast; if (!q) return; const j = nearest(S, q.i); if (j < 0) return; const p = j == q.i ? [j] : path(q.i, j); w.q.push({ t: w.t, s: w.seq++, f: 'stomp', a: [p[0]] }); },
+  prowl(w) { const S = w.S, q = S.beast; if (!q) return; const j = nearest(S, q.i); if (j < 0) return; const p = j == q.i ? [j] : route(S, q.i, j); w.q.push({ t: w.t, s: w.seq++, f: 'stomp', a: [p[0]] }); },
   // gravity: everything near moves one tile towards c
   suck(w, c, n, card) {
     const S = w.S; say(w, 'suck', c, { n }); if (card && S.t[c].b) later(w, .1, 'hit', c, 2, 'pull', -1);
@@ -847,7 +857,8 @@ const DO = {
     let all = n; for (const [j, k, left] of g) { say(w, 'bees', j, { from: o.seen.length == g.length ? o.from ?? i : i, n: k, left, all }); all -= k + left; later(w, .45, 'sting', j, k * o.mul * (S.t[j].honey ? 2 : 1)); o.out++; later(w, .75, 'seek', j, left, o); } },
   sting(w, i, n) { DO.hit(w, i, n, 'bug', -1); },
   spout(w, i, n) { const t = w.S.t[i], was = t.wet; if (t.wet == 1) t.wet = 0; say(w, was ? 'spout' : 'steam', i); DO.hit(w, i, n, 'blow', -1); },
-  pay(w, i, mul, keep) { const S = w.S, t = S.t[i], n = (t.owe || 0) * mul; if (!n || !t.b) return; if (safe(S, t) == 'lawyer') { say(w, 'block', i); return; } t.owe = keep ? Math.floor(t.owe / 2) : 0; say(w, 'pay', i, { n }); DO.hit(w, i, n, 'debt', -1); if (S.t[i].b && w.crash) t.owe = 0; },
+  owed(w, i, n) { const S = w.S, t = S.t[i]; if (!t.b || covered(S, i)) return; t.owe = (t.owe || 0) + n; say(w, 'owe', i, { n: t.owe }); },
+  pay(w, i, mul, keep) { const S = w.S, t = S.t[i], n = (t.owe || 0) * mul; if (!n || !t.b) return; if (safe(S, t) == 'lawyer') { say(w, 'block', i); return; } w.due = [i, t.owe]; t.owe = keep ? Math.floor(t.owe / 2) : 0; say(w, 'pay', i, { n }); DO.hit(w, i, n, 'debt', -1); w.due = null; },
   shove(w, i, d) { const S = w.S, t = S.t[i]; if (!t.b) return; const dir = d ?? bestWay(S, i); say(w, 'shove', i, { dir }); DO.hit(w, i, 1, 'domino', dir, high_(S, i) ? 1 : 0); },
   heave(w, i, n) { const S = w.S, t = S.t[i]; if (glass(w, i, n)) return; if (!t.sea) t.h = 2; say(w, 'heave', i); DO.hit(w, i, n, 'blow', -1); NB[i].forEach((j, d) => { if (j >= 0 && S.t[j].b && high_(S, j)) later(w, .6, 'hit', j, 9, 'blow', d); }); },
   sink(w, i, n) { const S = w.S, t = S.t[i]; if (glass(w, i, n)) return; t.h = 0; t.volc = 0; say(w, 'sink', i); DO.hit(w, i, n, 'blow', -1); NB[i].forEach((j, d) => { if (j < 0) return; if (S.t[j].wet) later(w, .4, 'flood', i); if (S.t[j].b && high_(S, j)) later(w, .8, 'hit', j, 9, 'blow', (d + 2) % 4); }); },
@@ -862,12 +873,12 @@ function toss(w, i, dir, n) {                    // the Gale: hit by wind, throw
   const o = lift(S, i); if (S.rel.includes('glide')) n += Math.max(0, far - 1); const dt = .8 + far * .2; say(w, 'toss', i, { to: j, dir, b: o.b, dt }); later(w, dt, 'land', j, { ...o, more: n }, dir, i);
 }
 function boom(w, i, n, dt) { n += w.more || 0; const S = w.S, big = S.rel.includes('boom'); later(w, dt, 'boomNow', i, n + (big ? 1 : 0), big); }
-DO.boomNow = (w, i, n, big) => { const S = w.S; say(w, 'boom', i); if (big) for (const j of NB[i]) if (j >= 0 && !S.t[j].wet && !S.t[j].volc) S.t[j].oil = 1; (S.rel.includes('blast') ? N8[i] : NB[i]).forEach((j, d) => { if (j < 0) return; DO.hit(w, j, n, 'blow', S.rel.includes('blast') ? towards(i, j) : d); later(w, .3, 'fire', j, 1); }); };
+DO.boomNow = (w, i, n, big) => { const S = w.S; say(w, 'boom', i); if (big) for (const j of NB[i]) if (j >= 0 && !S.t[j].wet && !S.t[j].volc && !S.t[j].sea) S.t[j].oil = 1; (S.rel.includes('blast') ? N8[i] : NB[i]).forEach((j, d) => { if (j < 0) return; DO.hit(w, j, n, 'blow', S.rel.includes('blast') ? towards(i, j) : d); later(w, .3, 'fire', j, 1); }); };
 function fall(w, i, dir, kind, fly) {          // a building comes down
   const S = w.S, t = S.t[i], k = t.b, b = B[k]; if (!k) return; const had = t.def; t.b = null; t.hp = 0; t.rub = t.sea ? 0 : 1; t.def = null; t.flo = 0; t.zzz = 0; w.fell++; S.lastKind = k; if (S.god == 'clock') S.fallen.push([i, k]); if (S.tithe && ++S.tithed % S.tithe == 0) { S.faith++; w.ev.push({ t: w.t, k: 'faith', n: 1, i }); } if (S.snake && kind == 'snake' && ++S.snake.ate % 3 == 0 && S.snake.len < 18) S.snake.len++; if (S.god == 'grave' && kind != 'ghost') t.gho = 1; if (S.god == 'hive' && kind == 'bug') { t.honey = 1; w.ev.push({ t: w.t + .3, k: 'honey', i }); }
   const ice = t.ice, gold = t.gold; t.gold = 0; t.rot = 0; w.chain += Math.max(1, t.frog); if (b.tall && S.rel.includes('sky')) w.chain++; if (w.chain >= 15 && S.rel.includes('snow')) w.chain++; if (had && S.rel.includes('grudge')) w.chain += 4; let v = k == 'spire' && S.rel.includes('marble') ? 80 : b.v; if (kind == 'debt' && S.rel.includes('seize')) v *= 2; if (S.rel.includes('homes') && ['hut', 'barn', 'house'].includes(k)) v *= 3; if (S.rel.includes('steel') && b.m == 'steel') v *= 2; if (gold) v *= gold; const got = v * w.chain; w.gain += got; say(w, 'fall', i, { b: k, dir, x: w.chain, got, sum: w.gain, fly, kind });
   if (S.god == 'choir' && !(w.sung = w.sung || []).includes(k) && w.sung.length < (S.rel.includes('canon') ? 2 : 1)) { w.sung.push(k); const o = S.t.map((_, j) => j).filter(j => j != i && S.t[j].b == k); if (o.length) say(w, 'sing', i, { all: 1 }); for (const j of o) { w.ev.push({ t: w.t + .5, k: 'sing', i: j }); later(w, .6, 'hit', j, S.rel.includes('reson') ? 2 : 1, 'song', -1); } }
-  { const o = t.owe || 0; t.owe = 0; if (o && w.crash) for (const j of NB[i]) if (j >= 0 && S.t[j].b) { S.t[j].owe = (S.t[j].owe || 0) + Math.max(1, Math.ceil(o / 2)) + w.crash - 1; later(w, .6, 'pay', j, 1); } if (o && S.rel.includes('heirs')) { const j = nearest(S, i); if (j >= 0) { S.t[j].owe = (S.t[j].owe || 0) + 2; w.ev.push({ t: w.t + .4, k: 'owe', i: j, n: S.t[j].owe }); } } }
+  { const o = w.due && w.due[0] == i ? w.due[1] : t.owe || 0; t.owe = 0; if (o && w.crash) for (const j of NB[i]) if (j >= 0 && S.t[j].b && !covered(S, j)) { later(w, .3, 'owed', j, Math.max(1, Math.ceil(o / 2)) + w.crash - 1); later(w, .6, 'pay', j, 1); } if (o && S.rel.includes('heirs')) { const j = nearest(S, i); if (j >= 0) later(w, .3, 'owed', j, 2); } }
   if (S.rel.includes('match') && !solid(S, 48 - i) && S.t[48 - i].b == k) later(w, .5, 'hit', 48 - i, 2, 'light', -1);
   if (S.rel.includes('wreck') && t.wet) for (const j of NB[i]) if (j >= 0) later(w, .3, 'flood', j);
   if (S.rel.includes('ten') && Math.floor(w.chain / 8) > Math.floor((w.chain - 1) / 8)) { S.wrath++; say(w, 'wrath', i); }
@@ -888,8 +899,8 @@ function fall(w, i, dir, kind, fly) {          // a building comes down
   }
 }
 function lava(w, i, more) {                      // lava never runs uphill, and goes for buildings first
-  const S = w.S; more += S.rel.includes('basalt') ? 2 : 0; const hot = (S.god == 'mount' ? 3 : 1) + (S.rel.includes('magma') ? 1 : 0), seen = [i]; let c = i; w.ev.push({ t: 0, k: 'erupt', i });
-  for (let z = 0; z < S.t[i].volc + more; z++) { const o = NB[c].filter(j => j >= 0 && !seen.includes(j) && S.t[j].h <= S.t[c].h && !solid(S, j)).sort((a, b) => (S.t[b].b ? 1 : 0) - (S.t[a].b ? 1 : 0) || S.t[a].h - S.t[b].h || a - b); if (!o.length) break; const from = c; c = o[0]; seen.push(c); w.q.push({ t: z * .8, s: w.seq++, f: 'fire', a: [c, 1, 1] }); w.q.push({ t: z * .8 + .05, s: w.seq++, f: 'hit', a: [c, hot, 'lava', -1] }); w.ev.push({ t: z * .8, k: 'lava', i: c, from }); }
+  const S = w.S; more += S.rel.includes('basalt') ? 2 : 0; const hot = S.god == 'mount' ? 3 : 1, side = S.rel.includes('magma'), seen = [i]; let c = i; w.ev.push({ t: 0, k: 'erupt', i });
+  for (let z = 0; z < S.t[i].volc + more; z++) { const o = NB[c].filter(j => j >= 0 && !seen.includes(j) && S.t[j].h <= S.t[c].h && !solid(S, j)).sort((a, b) => (S.t[b].b ? 1 : 0) - (S.t[a].b ? 1 : 0) || S.t[a].h - S.t[b].h || a - b); if (!o.length) break; const from = c; c = o[0]; seen.push(c); w.q.push({ t: z * .8, s: w.seq++, f: 'fire', a: [c, 1, 1] }); w.q.push({ t: z * .8 + .05, s: w.seq++, f: 'hit', a: [c, hot, 'lava', -1] }); w.ev.push({ t: z * .8, k: 'lava', i: c, from }); if (side) for (const j of NB[c]) if (j >= 0 && j != i && S.t[j].b) w.q.push({ t: z * .8 + .4, s: w.seq++, f: 'hit', a: [j, 1, 'lava', -1] }); }
 }
 const CREEP = 8;
 /* ---- the city's turn ---- */
@@ -901,7 +912,7 @@ function endTurn(S) {
   const after = (id, i, set) => { if (S.score >= S.goal) return; const w = mk(S); w.chain = w.from = chainStart(S); if (set(w, (t, f, ...a) => w.q.push({ t, s: w.seq++, f, a })) === false) return; settle(w); if (w.ev.length) log.chains.push(close(S, w, { id }, i)); }, all = f => S.t.map((_, i) => i).filter(i => f(S.t[i], i));
   if (S.god == 'clock') for (const f of S.firsts.slice()) { if (S.score >= S.goal) break; const T = aim(S, { id: f.id, u: f.u }, f.i), r = run(S, { id: f.id, u: f.u, n: 0 }, f.i, 1, f.x); if (r.ev.length) { r.card = { id: f.id, u: f.u }; r.aim = T; r.echo = 1; log.chains.push(r); } }
   if (S.t.some(t => t.tnt)) after('bombs', S.t.findIndex(t => t.tnt), w => tickAll(S, w, 0));
-  if (S.god == 'snake' && S.snake) after('snake', S.snake.b[0], (w, add) => { let t = 0; if (S.rel.includes('coldb')) { const j = nearest(S, S.snake.b[0], j => !S.snake.b.includes(j)); if (j >= 0) path(S.snake.b[0], j).slice(0, 3).forEach((m, z) => { add(z * .32, 'slither', m, 1); t = z * .32 + .5; }); } add(t, 'squeeze', 1); });
+  if (S.god == 'snake' && S.snake) after('snake', S.snake.b[0], (w, add) => { let t = 0; if (S.rel.includes('coldb')) { const j = nearest(S, S.snake.b[0], j => !S.snake.b.includes(j)); if (j >= 0) route(S, S.snake.b[0], j).slice(0, 3).forEach((m, z) => { add(z * .32, 'slither', m, 1); t = z * .32 + .5; }); } add(t, 'squeeze', 1); });
   if (S.rel.includes('snorer')) { const o = all(t => t.b && t.zzz); if (o.length) after('snore', o[0], (w, add) => o.forEach((i, z) => add(z * .1, 'nap', i))); }
   { const o = all(t => t.flo); if (o.length) after('float', o[0], (w, add) => o.forEach((i, z) => { const n = S.t[i].flo; w.ev.push({ t: z * .1, k: 'drop', i }); S.t[i].flo = 0; add(.35 + z * .1, 'hit', i, n, 'pull', -1); })); }
   { const o = all(t => t.ice && t.b); if (o.length) after('frost', o[0], (w, add) => o.forEach((i, z) => add(z * .12, 'bite', i))); }
@@ -950,5 +961,5 @@ function foresee(S, k, i) {
   return { chance, lo: min(r => r.fell), hi: max(r => r.fell), gain: o.reduce((a, r) => a + r.gain, 0) / o.length, least: min(r => r.gain), most: max(r => r.gain), hurt: max(r => r.hurt), glass: max(r => r.glass), any: o.some(r => r.any), sure, maybe, blind: !!S.mist && S.mist.some(Boolean) };
 }
 const leads = (S, j) => S.t[j].wet || S.t[j].b && B[S.t[j].b].m == 'steel';
-const API = { kindOf, tricks, LOOT, strong, beside, cutOff, crawl, foresee, needs, high_, bestWay, topple, GIFT, gifts, giftAt, MEAL, LEVELS, levelOf, PERKS, PERKAT, learnt, learnAt, flock, flight, BASIC, QUEST, FREEUP, power, solid, nearest, towards, gap, square, around, path, safe, mine, GOD, TRACK, need, NEW, opened, isOpen, covered, RUN, goalAt, bossAt, goOn, burns, leads, N, NN, NB, N8, D4, X, Y, B, C, Q, DEF, CITY, GOAL, rand, newRun, startCity, play, run, aim, needsTile, canPlay, costOf, endTurn, win, won, take, stock, next, rels, cards, RCOST, CCOST };
+const API = { ashore, route, coast, kindOf, tricks, LOOT, strong, beside, cutOff, crawl, foresee, needs, high_, bestWay, topple, GIFT, gifts, giftAt, MEAL, LEVELS, levelOf, PERKS, PERKAT, learnt, learnAt, flock, flight, BASIC, QUEST, FREEUP, power, solid, nearest, towards, gap, square, around, path, safe, mine, GOD, TRACK, need, NEW, opened, isOpen, covered, RUN, goalAt, bossAt, goOn, burns, leads, N, NN, NB, N8, D4, X, Y, B, C, Q, DEF, CITY, GOAL, rand, newRun, startCity, play, run, aim, needsTile, canPlay, costOf, endTurn, win, won, take, stock, next, rels, cards, RCOST, CCOST };
 if (typeof module != 'undefined') module.exports = API;
