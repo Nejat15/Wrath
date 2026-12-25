@@ -65,3 +65,15 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:fo
 
 /* what a god asks for before it joins you */
 .asks{display:grid;gap:5px;width:100%;color:var(--ink)}.asks .bar{height:12px;margin:2px 0 0}.asks small{font:800 13px/1.2 Nunito;color:var(--red)}.god.shut div.asks,.god.shut .asks div{color:var(--ink)}.shut .bar i{filter:none}.god .asks{padding:0 6px}.pick.shut{background:#f8ecd2}#card .pick.shut>.pic{background-color:transparent}
+
+/* the main menu */
+#menu{display:none}body.menu #menu{display:grid}body.menu #goal,body.menu #deckB,body.menu #rels,body.menu #bot,body.menu #say{display:none}body.menu #c{pointer-events:none}
+#menu{position:fixed;inset:0;z-index:10;pointer-events:none;align-content:center;justify-items:start;gap:clamp(14px,3.4vh,30px);padding:24px 24px 24px max(36px,6vw)}#menu>*{pointer-events:auto}
+#menu h1{margin:0;display:flex;align-items:baseline;font:400 clamp(70px,min(12vw,25vh),190px)/.82 Lilita;pointer-events:none}#menu h1 b{font-weight:400;font-size:calc(1em*(.93 + var(--i)*.045));-webkit-text-stroke:.1em var(--ink);paint-order:stroke fill;margin-right:-.015em;color:#fff}
+#menu h1 b:nth-child(2){color:#ffe08a}#menu h1 b:nth-child(3){color:#ffc04a}#menu h1 b:nth-child(4){color:#ff934a}#menu h1 b:nth-child(5){color:#ff6245}
+@keyframes drop{0%{transform:translateY(-120%) rotate(-7deg);opacity:0}62%{transform:none;opacity:1}76%{transform:scale(1.07,.9)}100%{transform:none;opacity:1}}#menu h1.in b{animation:drop .52s calc(var(--i)*.09s + .1s) both cubic-bezier(.5,0,.9,.6);transform-origin:50% 100%}
+.mb{display:grid;gap:12px;width:min(320px,100%)}.mb button{min-height:58px;font-size:23px;box-shadow:0 4px 0 var(--line)}.mb .go{box-shadow:0 4px 0 #96291a}.mb small{display:block;font:700 14px/1.2 Nunito;margin-top:3px}
+#menu p{font:800 17px/1.35 Nunito,sans-serif;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;max-width:340px;pointer-events:none}
+@media(orientation:portrait){#menu{grid-template-rows:auto 1fr auto;align-content:stretch;justify-items:center;padding:max(66px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));gap:12px}#menu h1{font-size:min(33vw,19vh)}.mb{grid-row:3}#menu p{grid-row:2;align-self:end;text-align:center;font-size:16px}}
+@media(max-height:480px) and (orientation:landscape){#menu{gap:12px;padding-top:12px;padding-bottom:12px}.mb{gap:8px}.mb button{min-height:46px;font-size:19px}#menu p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#menu h1.in b{animation:none}}
