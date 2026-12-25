@@ -15,7 +15,7 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:fo
 .bar{height:11px;border-radius:6px;background:var(--paper2);margin:5px 0 4px;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#f08a2e,var(--red));transition:width .25s}
 .btns{grid-column:3;display:flex;gap:8px;align-items:flex-start}#snd{width:48px;padding:0;display:grid;place-items:center}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}
 #rels{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}#rels .pic{pointer-events:auto;width:42px;height:42px;border-radius:12px;background-color:rgba(255,244,220,.9);border:0;padding:0;min-height:0;box-shadow:0 2px 0 var(--line)}
-.pic{background-image:url(pics.webp);background-repeat:no-repeat}
+.pic{background-image:var(--pics, url(pics.webp));background-repeat:no-repeat}
 #chain{position:fixed;left:0;right:0;top:clamp(104px,17vh,170px);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}#chain.on{opacity:1}
 #chain b{display:block;font:400 clamp(58px,13vmin,120px)/.9 Lilita;color:#fff;-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;transform-origin:50% 60%}#chain span{font:400 clamp(24px,4.6vmin,40px)/1.1 Lilita;color:#ffd658;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
 #pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}#pops b{position:absolute;left:0;top:0;font:400 24px/1 Lilita;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap;will-change:transform}

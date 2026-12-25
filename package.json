@@ -5,7 +5,7 @@
   "description": "A turn-based 3D game where you are the disaster.",
   "scripts": {
     "start": "esbuild src/main.js --bundle --format=esm --target=es2020 --outfile=game.js --servedir=. --serve=8000",
-    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=game.js",
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=game.js && node tools/stamp.js",
     "test": "node test/rules.js"
   },
   "devDependencies": {
