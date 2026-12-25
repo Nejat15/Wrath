@@ -77,3 +77,10 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:fo
 @media(orientation:portrait){#menu{grid-template-rows:auto 1fr auto;align-content:stretch;justify-items:center;padding:max(66px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));gap:12px}#menu h1{font-size:min(33vw,19vh)}.mb{grid-row:3}#menu p{grid-row:2;align-self:end;text-align:center;font-size:16px}}
 @media(max-height:480px) and (orientation:landscape){#menu{gap:12px;padding-top:12px;padding-bottom:12px}.mb{gap:8px}.mb button{min-height:46px;font-size:19px}#menu p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#menu h1.in b{animation:none}}
+
+/* the picked card stays below its own description */
+@media(max-width:760px){#desc{margin-bottom:18px}#hand .dc.sel{transform:translateY(-12px) scale(1.06)}}
+@media(max-height:560px) and (min-width:600px){#desc{margin-bottom:18px}#hand .dc.sel{transform:translateY(-12px) scale(1.05)}}
+
+/* menus scroll from anywhere, also when the finger starts on a card or a button */
+#card{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#card,#card *{touch-action:pan-y}
