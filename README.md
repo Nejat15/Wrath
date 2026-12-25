@@ -26,6 +26,12 @@ Works with touch, mouse or keyboard, on phones and computers.
 
 It's hosted on GitHub Pages straight from the `main` branch, with no server behind it. Anything pushed to `main` is live a minute or two later. Progress is saved in the browser it's played in.
 
+### Install it and play offline
+
+Tap the download button in the main menu. On phones and computers the game installs like an app, starts without internet, and picks up every new version from here by itself the next time it's online. On an iPhone or iPad, use Share, then Add to Home Screen, in Safari.
+
+The same page gives you your progress as a code, to carry it from one copy of the game to another.
+
 ## Work on it
 
 You need [Node.js](https://nodejs.org).
@@ -44,11 +50,12 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 | `src/main.js` | Hand, aiming, menus, sound and saving |
 | `src/lesson.js` | The first island and its steps |
 | `src/music.js` | The music, written as notes and played by small synths |
+| `tools/sw.src.js` | Keeps the game on the device for playing offline, and swaps in new versions |
 | `src/models.js` | The 3D models, made by the scripts in `art/` |
 | `test/players.js` | Simulated players for checking balance, for example `GOD=beast node test/players.js 50 human` |
 | `art/` | Python scripts that build every model and picture in Blender. `art/build.sh` redoes all of them |
 
-`game.js`, `src/models.js`, `src/pics.json` and the `.webp` files are generated, so change what they're made from instead.
+`game.js`, `sw.js`, `src/models.js`, `src/pics.json` and the `.webp` files are generated, so change what they're made from instead.
 
 ## Made with
 

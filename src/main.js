@@ -235,10 +235,41 @@ function meet(then, run) { D.meta.v3 = D.meta.v4 = 1; const L = el('div', 'list 
 const played = () => D.meta.far || D.meta.wins || D.meta.down, told = then => { if (!played()) D.meta.v3 = D.meta.v4 = 1; D.meta.v4 ? then() : meet(then, !!S); };
 function begin() { if (S && (S.over || S.stage == 0 && S.turn == 1 && !S.score && !S.played && S.phase == 'play')) S = D.run = null; menu(); }
 
+/* ---- taking it along: installing, playing offline, new versions, and a code that carries progress from one copy to another ---- */
+const HOME = 'https://nejat15.github.io/Wrath/', installable = document.querySelector('link[rel=manifest]'), standalone = () => matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches || navigator.standalone === true; let asker = null, newer = false;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); asker = e; }); addEventListener('appinstalled', () => { asker = null; navigator.storage?.persist?.(); });
+if (installable && navigator.serviceWorker && location.hostname != 'localhost') {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { const look = () => { if (navigator.onLine !== false) r.update().catch(() => {}); }; setInterval(look, 15 * 60e3); addEventListener('visibilitychange', look); addEventListener('online', look); }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => { const mine = document.querySelector('meta[name=version]')?.content; if (!e.data?.wrath || e.data.wrath == mine) return; newer = true; if (inMenu && $('sheet').hidden) location.reload(); else say('There’s a new version. It starts the next time you open the menu.', 5); });
+  if (standalone()) navigator.storage?.persist?.();
+}
+const pack = () => { const m = D.meta; return 'W1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ meta: { ...m, ups: [] }, known: D.known })))).replace(/=+$/, ''); };
+// two copies become one: whatever is further along in either of them stays
+function unpack(t) {
+  const c = /W1\.([A-Za-z0-9+/]+)/.exec(t.replace(/\s+/g, '')); if (!c) return false; let o; try { o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c[1]), x => x.charCodeAt(0)))); } catch { return false; } const b = o?.meta, a = D.meta, num = v => Number.isFinite(v) && v >= 0 ? v : 0, up = (x, y, k) => { x[k] = Math.max(num(x[k]), num(y?.[k])); }; if (!b || typeof b != 'object' || !b.gods) return false;
+  for (const k of ['wins', 'top', 'far', 'chain', 'level', 'down', 'shown']) up(a, b, k); for (const g of GODS) { if (b.gods[g]) { a.gods[g] = a.gods[g] || { far: 0, wins: 0 }; for (const k of ['far', 'wins', 'end', 'hard']) up(a.gods[g], b.gods[g], k); } if (b.xp?.[g]) up(a.xp, b.xp, g); if (b.met?.[g]) up(a.met, b.met, g); }
+  for (const k of ['chain', 'lost', 'boss', 'topple', 'kinds', 'fell', 'zoo', 'empty', 'faith', 'dom', 'gods']) if (b.did?.[k]) up(a.did, b.did, k); if (Number.isFinite(b.did?.left)) a.did.left = Math.min(a.did.left ?? 99, b.did.left); a.v3 = a.v4 = 1; for (const k in o.known || {}) if (k != 'tip' && /^\w+$/.test(k)) D.known[k] = D.known[k] || 1; if (S) { S.lv = lvOf(S.god); S.open = R.opened(a.down); } save(); return true;
+}
+function carry() {
+  sheet(c => {
+    c.append(el('h2', '', 'Take Wrath with you')); const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1, off = 'After that it works without internet, and gets every new version from GitHub by itself whenever you’re online.';
+    if (!installable) { const a = el('a', 'link', 'Open the version you can install'); a.href = HOME; a.target = '_blank'; a.rel = 'noopener'; c.append(el('p', '', 'The version you can download is on GitHub. Bring your progress along with the code below.'), a); }
+    else if (standalone()) c.append(el('p', '', 'You’re playing the installed game. It works without internet and updates itself.'));
+    else if (asker) c.append(el('p', '', 'Install it like any other app. ' + off), button('Install', async () => { const q = asker; asker = null; q.prompt(); await q.userChoice; carry(); }, 'go big'));
+    else c.append(el('p', '', (ios ? 'Tap the Share button in Safari, then Add to Home Screen. ' : 'Open your browser’s menu and pick Install, or Add to Home screen. ') + off));
+    c.append(el('h3', '', 'Your progress'), el('p', '', (ios && installable && !standalone() ? 'The app on your home screen starts from zero. ' : 'Every copy of the game keeps its own progress. ') + 'Copy yours as a code here and paste it there. Nothing gets lost: whatever is further along stays.'));
+    const box = el('textarea'), note = el('p', 'note'); box.rows = 3; box.placeholder = 'Paste a code here'; box.setAttribute('aria-label', 'Progress code'); box.spellcheck = false; const a = el('div', 'acts');
+    a.append(button('Copy my progress', async () => { const t = pack(); box.value = t; box.select(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { try { ok = document.execCommand('copy'); } catch {} } note.textContent = ok ? 'Copied. Paste it into the other copy of the game.' : 'Copy the code from the box, all of it.'; snd('cash'); }), button('Load this code', () => { if (!box.value.trim()) { note.textContent = 'Paste a code into the box first.'; return snd('no'); } const ok = unpack(box.value); note.textContent = ok ? 'Done. ' + (GODS.filter(xpOf).map(k => `${GOD[k].n} level ${lvOf(k)}`).join(', ') || 'Your records are here') + '.' : 'That code doesn’t work. Copy it again, all of it.'; snd(ok ? 'win' : 'no'); }));
+    c.append(box, a, note, button('Back', () => { shut(); menu(); }));
+  });
+}
+{ const b = el('button'); b.id = 'get'; b.setAttribute('aria-label', 'Download, and move your progress'); b.title = 'Download'; b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M4 19.5h16"/></svg>'; b.onclick = () => { wake(); carry(); }; $('snd').before(b); }
+
 /* ---- the main menu, over a living city ---- */
 const mn = el('main'); mn.id = 'menu'; { const h = el('h1'); h.setAttribute('aria-label', 'Wrath'); [...'Wrath'].forEach((c, i) => { const b = el('b', '', c); b.setAttribute('aria-hidden', 'true'); b.style.setProperty('--i', i); h.append(b); }); mn.append(h, el('div', 'mb'), el('p')); document.body.append(mn); }
 function menuFit() { const col = innerWidth > innerHeight, a = mn.children[0].getBoundingClientRect(), b = mn.children[1].getBoundingClientRect(); G3.setSafe(col ? { t: 34, b: 34, l: Math.max(a.right, b.right) + 26, r: 26 } : { t: a.bottom + 4, b: innerHeight - Math.min(b.top, mn.children[2].getBoundingClientRect().top) + 8, l: 6, r: 6 }); }
 let sky; function menu() {
+  if (newer) return location.reload();
   inMenu = true; busy = false; sel = null; clock = null; quiet(); $('tip').hidden = true; $('chain').classList.remove('on'); G3.resetFx(); G3.setStorm(0); unaim(); if (S?.over) S = D.run = null; document.body.classList.add('menu');
   let show = S; if (!show) { show = R.newRun((Math.random() * 1e9) | 0, 0, 'storm', []); R.startCity(show, ['oldtown', 'festival', 'harbour', 'hamlet', 'lagoon', 'bay', 'jungle', 'islets'][Math.random() * 8 | 0]); } G3.setMood(show.city); G3.sync(show); G3.setWind(show.wind, true); G3.setRocket(S ? parts() : 3);
   const m = mn.children[1]; m.replaceChildren(); if (S) { const b = button('Continue', () => told(resume), 'go'); b.append(el('small', '', `${GOD[S.god].n}, island ${S.stage + (S.phase == 'play' ? 1 : 0)}${S.endless ? '' : ` of ${RUN}`}`)); m.append(b); }
