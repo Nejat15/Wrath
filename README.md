@@ -1,0 +1,49 @@
+# Wrath
+
+A turn-based 3D game where you are the disaster.
+
+Each turn you get a hand of disaster cards to play on a small toy city. Disasters set each other off, and every building in a chain is worth more than the one before. Bring the city down before its rocket launches, pick a new card and a blessing, then move on to the next one. A run is eight cities.
+
+There are twelve gods to play as, and each one breaks things its own way. The Gale throws buildings, the Beast walks the streets and stomps, the Void hangs a black hole over the city.
+
+Works with touch, mouse or keyboard, on phones and computers.
+
+## Controls
+
+| | |
+|---|---|
+| Play a card | Drag it onto the city, or tap the card and then a tile |
+| End the turn | The End turn button, or `E` |
+| Keyboard | Number keys pick a card, arrow keys move, `Enter` plays it, `Esc` cancels |
+
+## Play
+
+**https://nejat15.github.io/Wrath/**
+
+It's hosted on GitHub Pages straight from the `main` branch, with no server behind it. Anything pushed to `main` is live a minute or two later. Progress is saved in the browser it's played in.
+
+## Work on it
+
+You need [Node.js](https://nodejs.org).
+
+```
+npm install
+npm run build    # writes game.js, run this before you commit
+npm test         # plays every card with every god and looks for impossible results
+npm start        # optional, tries your changes at http://localhost:8000 before you push
+```
+
+| Where | What |
+|---|---|
+| `src/rules.js` | The whole game without any drawing: cards, gods, cities, chains |
+| `src/stage.js` | The 3D city and every effect |
+| `src/main.js` | Hand, aiming, menus, sound and saving |
+| `src/models.js` | The 3D models, made by the scripts in `art/` |
+| `test/players.js` | Simulated players for checking balance, for example `GOD=beast node test/players.js 50 human` |
+| `art/` | Python scripts that build every model and picture in Blender. `art/build.sh` redoes all of them |
+
+`game.js`, `src/models.js`, `src/pics.json` and the `.webp` files are generated, so change what they're made from instead.
+
+## Made with
+
+[three.js](https://threejs.org) (MIT), and the fonts Lilita One and Nunito (SIL Open Font License). Their licences are in `licenses/`.

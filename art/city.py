@@ -1,0 +1,222 @@
+import sys; HERE = __import__('os').path.dirname(__import__('os').path.abspath(__file__)); sys.path.insert(0, HERE)
+from kit import *
+A = {}
+def model(f): A[f.__name__] = f; return f
+C.update(grassT='#8fc25c', pave='#d9cfbd', pave2='#c3b8a6', road='#5c5a63', brick='#c9694a', brick2='#b3553a', cream='#f4e6c8', glass='#7fc4e8', glass2='#4f9bcb', steel='#aeb9c6', steel2='#8593a3', tar='#1b1822')
+def win(m, x, y, z, w, h, side='y', lit=.6, col='win'):   # a window proud of the wall
+    m.box(x, y, z, w if side == 'y' else .012, .012 if side == 'y' else w, h, col, 0, emit=lit)
+def block(m, h, top='#8fc25c', edge='#7bb04c', soil='#b9834f', soil2='#97663c'):
+    m.box(0, 0, -1.2, .97, .97, 1.2 + h - .12, soil2, 0); m.box(0, 0, h - .3, .98, .98, .2, soil, .01); m.box(0, 0, h - .13, .985, .985, .13, top, .035)
+HT = [0, .3, .62]
+for _h in range(3): A[f'block{_h}'] = (lambda h: lambda m: block(m, 0))(_h)
+del A['block1'], A['block2']
+@model
+def pave(m): m.box(0, 0, 0, .86, .86, .022, 'pave', .008); [m.box(a * .3, -.425, .022, .02, .01, .006, 'pave2', 0) for a in (-1, 0, 1)]
+@model
+def tree1(m): m.tree(-.2, .16, .21, 'green2', 0); m.tree(.22, .2, .17, 'leaf', 1); m.tree(.05, -.2, .19, 'green2', 0); m.tree(-.3, -.2, .12, 'leaf', 1)
+@model
+def tree2(m): m.tree(-.14, .1, .22, '#7db648', 1); m.tree(.25, .12, .16, 'green2', 0); m.tree(.18, -.24, .18, '#8fc04e', 1); m.tree(-.27, -.24, .13, 'green2', 0)
+@model
+def hut(m): m.house(-.04, .06, .02, w=.46, d=.36, h=.24, rh=.24); m.box(.3, -.2, .02, .1, .26, .1, 'green2', .03); m.box(-.32, -.26, .02, .2, .07, .08, 'green3', .025); m.box(-.04, -.24, .02, .08, .2, .008, 'stone', 0)
+@model
+def hut2(m): m.house(.02, .08, .02, w=.36, d=.42, h=.26, rh=.22, rz=math.pi / 2, roof='#e08a3a', wall='white'); m.house(.24, -.02, .02, w=.2, d=.22, h=.16, rh=.12, roof='#c9752e', chim=0, wall='white'); m.ball(-.3, -.22, .1, .1, 'leaf', 2, jig=.12); m.cyl(-.3, -.22, .02, .02, .06, 'trunk', 5); [m.box(-.34 + k * .11, -.38, .02, .02, .02, .08, 'white', 0) for k in range(7)]; m.box(-.01, -.38, .06, .68, .012, .018, 'white', 0)
+@model
+def barn(m):
+    m.box(-.06, .1, .02, .5, .42, .28, '#c8402f', .008); P = [(-.25, .0), (-.2, .15), (0, .25), (.2, .15), (.25, .0)]
+    with m.push(-.06, .1, .29):
+        for (a, b), (c, d) in zip(P, P[1:]): L = math.hypot(c - a, d - b) + .025; m.box((a + c) / 2 * .92, 0, (b + d) / 2, L, .5, .03, '#8c8f98', .004, (0, -math.atan2(d - b, (c - a) * .92), 0))
+        for y in (-.205, .205):
+            bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x * .9, y, z)) for x, z in (P if y < 0 else P[::-1])]); m.add(bm, '#c8402f')
+    m.box(-.06, -.115, .02, .2, .015, .21, 'white', 0); m.box(-.06, -.122, .035, .17, .012, .18, '#a83325', 0); [m.box(-.06, -.13, .125, .225, .008, .02, 'white', 0, (0, a * .8, 0)) for a in (-1, 1)]; m.box(-.06, -.12, .33, .09, .015, .08, 'white', 0)
+    m.cyl(.31, .2, .02, .095, .48, 'steel', 14); m.ball(.31, .2, .5, .096, 'steel2', 2, (1, 1, .8)); m.cyl(.28, -.2, .02, .1, .13, 'hay', 12, bev=.02); m.cyl(.12, -.3, .1, .08, .14, 'hay', 12, rot=(0, math.pi / 2, .4), bev=.015)
+def rows(m, w, d, z0, fl, fh, nx, ny, col='win', y0=0, x0=0, ww=.055, wh=.07, seed=1, gap=0):
+    r = random.Random(seed)
+    for f in range(fl):
+        z = z0 + f * fh + fh * .3
+        for i in range(nx): x = x0 + (i - (nx - 1) / 2) * (w / nx); [win(m, x, y0 + s * d / 2, z, ww, wh, 'y', r.choice((.15, .5, .75)), r.choice(('win', 'win', 'glass'))) for s in (-1, 1)]
+        for i in range(ny): y = y0 + (i - (ny - 1) / 2) * (d / ny); [win(m, x0 + s * w / 2, y, z, ww, wh, 'x', r.choice((.15, .5, .75)), r.choice(('win', 'win', 'glass'))) for s in (-1, 1)]
+@model
+def house(m): m.box(0, .06, .02, .56, .44, .44, 'brick', .008); m.box(0, .06, .24, .575, .455, .02, 'cream', 0); m.gable(0, .06, .46, .56, .44, .2, '#5c5668', .03); m.wedge(0, .06, .455, .55, .44, .19, 'brick'); rows(m, .56, .44, .03, 2, .21, 3, 2, y0=.06, seed=3); m.box(0, -.17, .02, .09, .03, .14, 'blue2', .004); m.box(0, -.21, .02, .14, .08, .025, 'stone', .004); [m.box(x, .1, .5, .07, .07, .22, 'brick2', .006) for x in (-.2, .2)]; m.box(-.27, -.28, .02, .16, .1, .08, 'green2', .03); m.box(.27, -.28, .02, .16, .1, .08, 'green2', .03)
+@model
+def house2(m): [(m.box(x, .06, .02, .27, .42, h, c, .006), m.gable(x, .06, .02 + h, .42, .27, .16, r, .02, rz=math.pi / 2), m.wedge(x, .06, .015 + h, .41, .27, .155, c, rz=math.pi / 2), rows(m, .27, .42, .03, 2, .2, 2, 0, y0=.06, x0=x, seed=int(x * 10) + 9), m.box(x, -.16, .02, .08, .02, .13, 'wood2', .004)) for x, h, c, r in ((-.28, .42, '#e9c46a', '#a8503a'), (0, .5, '#8fb8c9', '#54506a'), (.28, .4, '#e29a8a', '#a8503a'))]
+@model
+def church(m):
+    m.box(.08, .1, .02, .46, .34, .3, 'cream', .01); m.gable(.08, .1, .32, .46, .34, .24, '#4a6fa5', .03); m.wedge(.08, .1, .315, .45, .34, .23, 'cream'); m.box(-.24, .1, .02, .22, .24, .72, 'cream', .01); m.box(-.24, .1, .73, .26, .28, .03, 'stone', .006); m.pyr(-.24, .1, .755, .185, .5, '#4a6fa5', 4); m.box(-.24, .1, 1.24, .018, .018, .12, 'gold', 0, gloss=.8); m.box(-.24, .1, 1.29, .07, .018, .018, 'gold', 0, gloss=.8)
+    [m.box(-.24, .1 + s * .12, .5, .1, .015, .15, 'dark', 0) for s in (-1, 1)]; m.box(-.24, -.02, .02, .1, .02, .17, 'wood2', .004); [win(m, x, -.07, .12, .05, .15, 'y', .7, '#ffb765') for x in (-.02, .12, .24)]; m.cyl(-.24, -.025, .36, .05, .02, '#ff9fc0', 14, rot=(math.pi / 2, 0, 0), emit=.6)
+@model
+def flats(m):
+    m.box(0, .04, .02, .52, .46, .98, '#e8b98a', .01); m.box(0, .04, 1.0, .56, .5, .035, 'cream', .006); rows(m, .52, .46, .04, 5, .19, 3, 3, y0=.04, seed=5, ww=.07, wh=.085)
+    for f in range(1, 5): [m.box(x, -.215, .04 + f * .19, .13, .07, .015, 'cream', .003) for x in (-.173, .173)]; [m.box(x, -.247, .05 + f * .19, .13, .01, .04, '#c4774f', 0) for x in (-.173, .173)]
+    m.box(-.1, .1, 1.03, .16, .14, .1, 'stone', .008); m.cyl(.13, .0, 1.03, .05, .09, 'steel', 10); m.box(0, -.2, .02, .12, .03, .15, 'teal', .004); m.box(0, -.23, .17, .2, .09, .015, 'red', .003)
+@model
+def flats2(m): m.box(-.1, .06, .02, .34, .5, 1.12, '#9fb7a8', .01); m.box(.2, .06, .02, .26, .42, .78, '#c9d3c0', .01); rows(m, .34, .5, .04, 5, .215, 2, 3, y0=.06, x0=-.1, seed=8, ww=.08, wh=.09); rows(m, .26, .42, .04, 3, .24, 2, 2, y0=.06, x0=.2, seed=12, ww=.07, wh=.09); m.box(-.1, .06, 1.135, .37, .53, .03, 'stone', .006); m.box(.2, .06, .795, .28, .45, .025, 'stone', .006); m.box(.2, .06, .82, .2, .34, .03, 'green3', .01); m.tree(.2, .1, .08, 'leaf', 1) if False else m.ball(.2, .06, .88, .06, 'leaf', 2); m.box(-.1, -.2, .02, .12, .03, .15, 'wood2', .004); m.cyl(-.16, .16, 1.16, .008, .22, 'steel2', 5)
+@model
+def office(m):
+    m.box(0, .02, .02, .6, .56, .1, 'stone', .01); m.box(0, .02, .11, .48, .46, 1.36, 'glass2', .01, gloss=.9); r = random.Random(4)
+    for f in range(9): z = .13 + f * .15; m.box(0, .02, z, .492, .472, .022, 'steel', 0, gloss=.5); [win(m, (i - 1.5) * .11, .02 + s * .231, z + .03, .085, .105, 'y', r.choice((.1, .1, .35, .7)), r.choice(('glass', 'glass', 'win'))) for i in range(4) for s in (-1, 1)]; [win(m, s * .241, .02 + (i - 1.5) * .105, z + .03, .08, .105, 'x', r.choice((.1, .1, .35, .7)), r.choice(('glass', 'glass', 'win'))) for i in range(4) for s in (-1, 1)]
+    m.box(0, .02, 1.47, .5, .48, .04, 'steel', .008); m.box(0, .02, 1.5, .3, .28, .14, 'steel2', .01); m.cyl(0, .02, 1.63, .012, .28, 'steel', 6); m.ball(0, .02, 1.92, .02, 'red', 1, emit=1); m.box(0, -.22, .02, .14, .02, .1, 'win', 0, emit=.6)
+@model
+def office2(m):
+    m.cyl(0, .02, .02, .34, .08, 'stone', 20, bev=.01); r = random.Random(6)
+    for f in range(8): z = .1 + f * .165; q = .27 - f * .011; m.cyl(0, .02, z, q, .135, 'glass', 18, q * .99, gloss=.9, emit=.08 if f % 3 else .3); m.cyl(0, .02, z + .133, q * 1.07, .034, 'white', 18)
+    m.cyl(0, .02, 1.42, .17, .1, 'steel2', 16, .13); m.cyl(0, .02, 1.5, .02, .34, 'white', 8, .004); m.ball(0, .02, 1.84, .018, 'red', 1, emit=1)
+@model
+def bank(m):
+    m.box(0, .06, .02, .74, .6, .06, 'stone', .01); m.box(0, .06, .075, .68, .54, .04, 'white', .008); m.box(0, .1, .11, .56, .42, .38, 'cream', .01); [m.cyl((i - 2) * .125, -.15, .11, .032, .36, 'white', 10) for i in range(5)]; m.box(0, .06, .47, .66, .54, .06, 'white', .008); m.gable(0, .06, .53, .54, .64, .16, 'teal', .02, rz=math.pi / 2); m.wedge(0, .06, .53, .56, .64, .15, 'white', rz=math.pi / 2)
+    m.cyl(0, -.215, .6, .055, .02, 'gold', 16, rot=(math.pi / 2, 0, 0), gloss=1); m.box(0, -.12, .11, .12, .02, .22, 'gold2', .004, gloss=.7); [(m.box(a * .3, -.29, .08, .1, .07, .045, 'gold', .01, gloss=1), m.box(a * .3, -.29, .125, .06, .05, .04, 'gold', .01, gloss=1)) for a in (-1, 1)]
+@model
+def petrol(m):
+    m.box(.08, -.1, .4, .6, .42, .06, 'white', .012); m.box(.08, -.1, .415, .615, .435, .025, 'red', .004); [m.cyl(.08 + a * .2, -.1, .02, .022, .38, 'white', 8) for a in (-1, 1)]; [(m.box(.08 + a * .1, -.1, .02, .08, .12, .03, 'pave2', .006), m.box(.08 + a * .1, -.1, .045, .06, .07, .14, 'red', .01), m.box(.08 + a * .1, -.138, .12, .04, .006, .035, 'win', 0, emit=.8)) for a in (-1, 1)]
+    m.box(-.06, .27, .02, .56, .22, .22, 'cream', .01); m.box(-.06, .27, .235, .6, .26, .03, 'red', .006); m.box(-.06, .155, .07, .4, .012, .11, 'win', 0, emit=.6); m.cyl(-.36, -.3, .02, .016, .52, 'steel', 6); m.box(-.36, -.3, .48, .16, .04, .16, 'gold', .015); m.box(-.36, -.324, .53, .08, .01, .07, 'red', .004, emit=.4)
+@model
+def depot(m):
+    for x, y, r, h, c in ((-.2, .18, .19, .36, 'white'), (.22, .2, .17, .3, 'white'), (.2, -.2, .15, .26, '#e0763a')): m.cyl(x, y, .02, r, h, c, 18, bev=.012, gloss=.35); m.ring(x, y, .02 + h * .5, r * 1.005, .014, 'red' if c == 'white' else 'white', 18, 5); m.cyl(x, y, .02 + h, .03, .03, 'steel2', 8)
+    m.tube([(-.2, .0, .08), (-.2, -.2, .08), (.05, -.2, .08)], .022, 'steel2', 7, gloss=.5); m.tube([(-.02, .18, .1), (.06, .18, .1)], .022, 'steel2', 7, gloss=.5); m.box(-.28, -.27, .02, .22, .14, .13, 'steel', .01); m.poly([(-.05, 0), (0, -.05), (.05, 0), (0, .05)], 0, .001, 'gold') if False else m.box(-.28, -.345, .06, .06, .008, .06, 'gold', 0, (0, .785, 0), emit=.3); m.box(-.02, -.33, .02, .06, .06, .1, 'tar', .01)
+@model
+def power(m):
+    pr = [(.2, 0), (.175, .12), (.15, .28), (.145, .4), (.165, .54)]
+    for x, y, k in ((-.2, .18, 1), (.2, .22, .85)):
+        for (r1, z1), (r2, z2) in zip(pr, pr[1:]): m.cyl(x, y, .02 + z1 * k, r1 * k, (z2 - z1) * k, 'white', 18, r2 * k)
+        m.ring(x, y, .02 + .33 * k, .15 * k, .012, 'red', 18, 5); m.cyl(x, y, .02 + .53 * k, .145 * k, .012, 'steel2', 18)
+    m.box(-.05, -.17, .02, .5, .2, .16, 'steel', .01); m.box(-.05, -.17, .175, .52, .22, .025, 'steel2', .005)
+    for x in (-.2, -.05, .1): m.cyl(x, -.17, .2, .035, .1, '#3f4a58', 8); m.ring(x, -.17, .23, .04, .009, 'cyan', 10, 5, emit=.9); m.ball(x, -.17, .32, .03, 'cyan', 2, emit=1)
+    m.box(.32, -.18, .02, .07, .07, .4, 'steel2', .006, top=.4); [m.box(.32, -.18, z, .2, .016, .016, 'steel2', 0) for z in (.28, .36)]
+@model
+def tower(m):
+    [m.cyl(a * .17, .04 + b * .17, .02, .022, .5, 'wood2', 6, .02, rot=(-b * .09, a * .09, 0)) for a in (-1, 1) for b in (-1, 1)]; [m.box(0, .04 + b * .15, .25, .34, .014, .02, 'wood', 0) for b in (-1, 1)]; [m.box(a * .15, .04, .25, .014, .34, .02, 'wood', 0) for a in (-1, 1)]; m.cyl(0, .04, .48, .26, .03, 'wood', 14); m.cyl(0, .04, .505, .22, .32, '#b9754a', 14, .23); [m.ring(0, .04, z, .228, .01, 'steel2', 16, 5) for z in (.56, .67, .78)]; m.cyl(0, .04, .82, .27, .17, 'teal', 14, 0); m.cyl(.0, .04, .02, .03, .48, 'steel', 8); m.box(0, -.185, .6, .16, .012, .1, 'white', .003); m.ball(0, -.19, .64, .028, 'blue', 2, (1, .3, 1.2))
+@model
+def works(m):
+    m.box(-.08, .1, .02, .54, .4, .24, '#7a4fa0', .01); [m.gable(-.215 + k * .18 - .045, .1, .26, .4, .18, .1, '#f2c84c' if k % 2 else '#ef6a4c', .01, rz=math.pi / 2) for k in range(3)]; [m.wedge(-.215 + k * .18 - .045, .1, .258, .39, .18, .095, '#7a4fa0', rz=math.pi / 2) for k in range(3)]; m.box(-.12, -.105, .02, .14, .015, .16, 'gold', .004)
+    with m.push(.28, .04, .02): m.box(0, 0, 0, .16, .16, .05, 'wood', .008); m.cyl(0, 0, .16, .065, .34, 'red', 12); m.cyl(0, 0, .5, .085, .17, 'gold', 12, 0); m.ring(0, 0, .28, .067, .014, 'white', 12, 6); m.ring(0, 0, .4, .067, .014, 'white', 12, 6); [m.box(.075 * math.cos(a), .075 * math.sin(a), .1, .07, .014, .13, 'blue', .003, (0, 0, a)) for a in (0, 1.57, 3.14, 4.71)]; m.cyl(0, 0, .04, .012, .14, 'wood2', 5)
+    for x, y, c in ((-.3, -.27, 'red'), (-.2, -.31, 'blue'), (-.08, -.26, 'gold'), (.05, -.32, 'green')): m.cyl(x, y, .02, .032, .15, c, 8); m.cyl(x, y, .17, .042, .07, 'white', 8, 0)
+@model
+def freezer(m):
+    m.box(-.04, .1, .02, .62, .42, .26, '#bfe3ee', .012); m.box(-.04, .1, .275, .65, .45, .035, 'white', .008); [m.box(-.31 + k * .09, -.113, .23, .045, .02, .05, 'pink' if k % 2 else 'white', 0) for k in range(7)]; m.box(-.18, -.115, .02, .14, .02, .16, 'pink', .004); m.box(.1, -.113, .08, .24, .012, .1, 'win', 0, emit=.6)
+    m.cyl(-.05, .12, .31, .012, .3, '#d99a55', 12, .15); [m.ring(-.05, .12, z, r, .006, '#b87b3c', 12, 4) for z, r in ((.42, .062), (.5, .1), (.57, .135))]; m.ball(-.05, .12, .68, .165, '#ff9fc0', 3, (1, 1, .9), .02); m.ball(-.05, .12, .83, .125, 'cream', 3, (1, 1, .9), .02); m.ball(-.05, .12, .96, .085, '#8fd8e8', 3, jig=.02); m.ball(-.05, .12, 1.06, .03, 'red', 2, gloss=.9); m.cyl(.24, .22, .3, .045, .22, 'steel', 10); [m.box(.32, -.27 + k * .11, .02, .08, .08, .08, 'cyan', .008, emit=.2) for k in range(2)]
+def elephant(m, x, y, s=1, rz=0, z=0):
+    with m.push(x, y, z, rz, s): g = '#9aa3b5'; m.ball(0, 0, .17, .12, g, 3, (1.25, .95, .95)); [m.cyl(a, b, 0, .034, .13, g, 8) for a in (-.08, .08) for b in (-.05, .05)]; m.ball(.15, 0, .23, .085, g, 3); [m.ball(.12, b * .1, .24, .075, '#b4bccb', 2, (.45, .8, 1.1)) for b in (-1, 1)]; m.tube([(.21, 0, .23), (.27, 0, .17), (.28, 0, .1), (.32, 0, .07)], [.032, .026, .021, .017], g, 7); [m.ball(.2, b * .045, .26, .012, 'dark', 1) for b in (-1, 1)]; [m.tube([(.2, b * .04, .19), (.26, b * .05, .15), (.29, b * .05, .17)], [.012, .01, .003], 'white', 5) for b in (-1, 1)]
+@model
+def zoo(m):
+    [m.box(-.38 + k * .095, s, .02, .018, .018, .15, 'wood2', 0) for k in range(9) for s in (.4, -.4)]; [m.box(s, -.38 + k * .095, .02, .018, .018, .15, 'wood2', 0) for k in range(9) for s in (.4, -.4)]; [m.box(0, s, .1, .8, .012, .02, 'wood', 0) for s in (.4, -.4)]; [m.box(s, 0, .1, .012, .8, .02, 'wood', 0) for s in (.4, -.4)]
+    m.cyl(-.17, .2, .02, .16, .15, 'white', 12); [m.box(-.17 + .162 * math.cos(a), .2 + .162 * math.sin(a), .02, .05, .01, .15, 'red', 0, (0, 0, a + 1.57)) for a in [k * math.tau / 6 for k in range(6)]]; m.cyl(-.17, .2, .165, .2, .2, 'red', 12, 0); m.flag(-.17, .2, .34, .14, 'gold', .1, .06)
+    elephant(m, .17, .14, 1.05, 2.5, .02); elephant(m, .0, -.2, .75, .3, .02); m.cyl(.25, -.22, .015, .11, .012, 'blue', 14, gloss=.8); [m.box(a * .1, -.4, .02, .04, .04, .32, 'gold', .006) for a in (-1, 1)]; m.box(0, -.4, .3, .3, .03, .09, 'teal', .008)
+@model
+def elephantRun(m): elephant(m, 0, 0, 1.5)
+@model
+def rubble1(m):
+    r = random.Random(3); m.ball(0, 0, -.03, .33, '#8b7f74', 2, (1.05, 1, .33), .15)
+    for i in range(20): a = r.random() * 6.28; d = r.uniform(.03, .36); s = r.uniform(.05, .13); m.box(d * math.cos(a), d * math.sin(a), .06 * (1 - d * 2), s, s * .8, s * .6, r.choice(['brick', 'stone', 'cream', 'stone2', 'wood']), .008, (r.uniform(-.5, .5), r.uniform(-.5, .5), a))
+    [m.box(x, y, .04, .025, .025, .3, 'wood2', .004, (rx, ry, 0)) for x, y, rx, ry in ((-.1, .1, .5, .4), (.12, -.05, -.4, .7), (.05, .15, .6, -.5))]
+@model
+def rubble2(m):
+    r = random.Random(11); m.ball(0, 0, -.04, .34, '#7d7a80', 2, (1, 1.05, .33), .15)
+    for i in range(18): a = r.random() * 6.28; d = r.uniform(.03, .36); s = r.uniform(.05, .14); m.box(d * math.cos(a), d * math.sin(a), .06 * (1 - d * 2), s, s * .8, s * .55, r.choice(['steel', 'stone', 'steel2', 'stone2', 'glass2']), .008, (r.uniform(-.5, .5), r.uniform(-.5, .5), a))
+    [m.tube([(x, y, 0), (x + .04, y, .14), (x + dx, y + .05, .24)], .011, 'steel2', 5) for x, y, dx in ((-.1, .05, .12), (.1, -.08, -.03), (.02, .16, .1))]
+@model
+def rod(m): m.cyl(0, 0, 0, .014, .62, 'gold', 6, .006, gloss=1); m.ball(0, 0, .3, .03, 'gold', 2, gloss=1); m.ball(0, 0, .63, .02, 'cyan', 2, emit=.9); [m.ring(0, 0, z, .035, .007, 'gold', 10, 5, gloss=1) for z in (.42, .48, .54)]
+@model
+def pump(m): m.cyl(0, 0, 0, .05, .16, 'red', 10); m.ball(0, 0, .16, .05, 'red', 2); m.cyl(0, 0, .2, .02, .03, 'red', 8); [m.cyl(a * .04, 0, .1, .022, .04, 'red', 8, rot=(0, a * math.pi / 2, 0)) for a in (-1, 1)]; [m.tube([(0, 0, .2), (.09 * math.cos(t), .09 * math.sin(t), .3), (.17 * math.cos(t), .17 * math.sin(t), .2)], [.012, .012, .004], '#a8e4ff', 5, emit=.3) for t in [k * math.tau / 5 for k in range(5)]]
+@model
+def heat(m): m.cyl(0, 0, 0, .06, .05, 'steel2', 10); m.cyl(0, 0, .05, .02, .2, 'steel2', 8); m.cyl(0, 0, .24, .1, .06, 'steel', 14, .04); m.cyl(0, 0, .225, .085, .02, '#ff7a3a', 14, emit=1)
+@model
+def brace(m): [m.box(a * .1, 0, 0, .035, .035, .4, 'gold', .005, (0, a * -.42, 0)) for a in (-1, 1)]; m.box(0, 0, .3, .1, .05, .06, 'steel', .008); m.box(0, 0, .12, .16, .03, .03, 'gold', .004)
+@model
+def pad(m): m.cyl(0, 0, -.9, .92, .9, '#c9b38a', 20, .8); m.cyl(0, 0, 0, .74, .05, 'stone', 24, bev=.01); m.cyl(0, 0, .05, .5, .03, 'stone3', 20); [m.box(.6 * math.cos(a), .6 * math.sin(a), .05, .06, .12, .008, 'gold', 0, (0, 0, a)) for a in [k * math.tau / 10 for k in range(10)]]; [m.box(-.38, y, .05, .03, .03, 1.5, 'red', .004) for y in (-.05, .05)]; [m.box(-.38, 0, .2 + k * .2, .03, .13, .02, 'red', 0, (.6 * (1 if k % 2 else -1), 0, 0)) for k in range(7)]; [m.box(-.28, 0, z, .2, .03, .02, 'steel', 0) for z in (.7, 1.2)]; m.box(.5, -.36, .05, .2, .16, .16, 'white', .01); m.box(.5, -.36, .2, .22, .18, .02, 'blue', .004)
+def body(m, k):
+    if k >= 0: m.cyl(0, 0, .16, .15, .4, 'white', 18, .17); [m.box(.2 * math.cos(a), .2 * math.sin(a), .1, .16, .03, .26, 'red', .008, (0, 0, a), top=.75) for a in (.785, 2.356, 3.927, 5.498)]; m.cyl(0, 0, .09, .1, .08, 'steel2', 14, .12)
+    if k >= 1: m.cyl(0, 0, .56, .17, .32, 'red', 18, .175); m.ring(0, 0, .56, .172, .012, 'steel', 18, 6)
+    if k >= 2: m.cyl(0, 0, .88, .175, .34, 'white', 18, .16); m.ring(0, 0, .88, .177, .012, 'steel', 18, 6); m.cyl(0, -.15, 1.03, .065, .03, 'steel2', 16, rot=(math.pi / 2, 0, 0)); m.cyl(0, -.17, 1.03, .05, .02, 'glass', 16, rot=(math.pi / 2, 0, 0), gloss=1, emit=.3)
+    if k >= 3: m.cyl(0, 0, 1.22, .16, .2, 'white', 18, .115); m.cyl(0, 0, 1.42, .117, .24, 'red', 18, .015); m.ball(0, 0, 1.67, .02, 'gold', 2, gloss=1)
+for _k in range(4): A[f'rocket{_k}'] = (lambda k: lambda m: body(m, k))(_k)
+@model
+def volcano(m):
+    for k, (r, h, c) in enumerate(((.5, .3, '#6b4a42'), (.4, .3, '#5c3d38'), (.28, .24, '#4d322f'))): m.cyl(0, 0, k * .26 - .02, r, h, c, 11, r * .74, rot=(0, 0, k * .5))
+    m.cyl(0, 0, .69, .2, .04, '#3a2422', 11, .22); m.cyl(0, 0, .705, .165, .03, 'fire', 11, emit=1)
+    for a in (-1.9, -.5, 1.2, 2.7): P = [(.19 * math.cos(a), .19 * math.sin(a), .72), (.27 * math.cos(a + .1), .27 * math.sin(a + .1), .5), (.38 * math.cos(a), .38 * math.sin(a), .26), (.47 * math.cos(a + .15), .47 * math.sin(a + .15), .02)]; m.tube(P, [.03, .036, .03, .045], '#ff6a1e', 6, emit=1)
+@model
+def frog(m): g = '#5fc04a'; m.ball(0, 0, .055, .07, g, 2, (1, 1.15, .8)); m.ball(0, -.03, .06, .05, '#c9e88a', 2, (.9, .9, .8)); [(m.ball(a * .035, -.045, .115, .026, g, 2), m.ball(a * .037, -.062, .122, .014, 'dark', 1)) for a in (-1, 1)]; [m.ball(a * .065, .03, .03, .035, g, 2, (.7, 1.4, .7)) for a in (-1, 1)]
+@model
+def boat(m): m.poly([(-.16, -.07), (.12, -.07), (.22, 0), (.12, .07), (-.16, .07)], 0, .07, 'wood', top=1.12); m.cyl(-.0, 0, .06, .01, .32, 'wood2', 5); m.poly([(0, 0), (0, 0.004), (.14, 0.002)], .1, .26, 'white') if False else m.box(.07, 0, .12, .13, .008, .2, 'white', .003, (0, 0, .1), top=.55)
+@model
+def rock(m): m.ball(0, 0, 0, .3, '#5a4038', 2, jig=.3); [m.ball(x, y, z, .07, '#ff7a2a', 1, jig=.2, emit=1) for x, y, z in ((.2, -.1, .1), (-.15, -.2, -.05), (.05, .1, .26), (-.1, .22, .05))]
+@model
+def ice(m):
+    for x, y, r, h, t, u in ((-.34, -.3, .06, .3, .2, -.25), (.32, -.34, .07, .24, .25, .2), (.36, .28, .06, .34, -.2, .2), (-.32, .32, .07, .26, -.2, -.2), (-.4, .0, .045, .18, 0, -.35), (.02, -.41, .045, .17, .35, 0)): m.cyl(x, y, -.01, r, h, '#cdf0ff', 6, 0, rot=(t, u, 0), gloss=1, emit=.12); m.cyl(x + .06, y + .03, -.01, r * .6, h * .55, '#e8faff', 6, 0, rot=(t, u + .3, 0), gloss=1, emit=.12)
+@model
+def man(m): m.cyl(0, 0, 0, .022, .06, '#ffffff', 6, .016); m.ball(0, 0, .072, .017, 'skin', 1)
+@model
+def car(m): m.box(0, 0, .015, .15, .075, .035, '#ffffff', .01, gloss=.5); m.box(-.008, 0, .048, .08, .066, .03, 'glass2', .01, gloss=.9); [m.cyl(a * .045, b * .036, .018, .018, .012, 'tar', 8, rot=(math.pi / 2, 0, 0)) for a in (-1, 1) for b in (-.7, 1.05)]
+@model
+def cow(m): m.box(0, 0, .05, .13, .07, .07, 'white', .02); m.box(.03, 0, .06, .05, .072, .05, 'dark', .012); m.box(.09, 0, .09, .05, .045, .05, 'white', .012); [m.box(a, b, 0, .02, .02, .06, 'white', 0) for a in (-.045, .045) for b in (-.02, .02)]
+# ---- added with the gods ----
+@model
+def mill(m):
+    m.cyl(0, .08, .02, .24, .62, 'white', 12, .15); m.ring(0, .08, .24, .222, .012, 'stone', 12, 5); m.cyl(0, .08, .63, .19, .2, 'roof', 12, 0); m.box(0, -.135, .02, .09, .03, .15, 'wood2', .004); win(m, 0, -.105, .32, .05, .07); m.cyl(0, -.06, .6, .02, .1, 'wood2', 8, rot=(math.pi / 2, 0, 0)); m.ball(0, -.17, .6, .035, 'wood', 2)
+    for k in range(4):
+        with m.push(0, -.17, .6, 0, 1, 0, k * math.pi / 2 + .3): m.box(0, 0, .02, .02, .016, .42, 'wood', 0); m.box(.045, .002, .1, .09, .008, .32, 'cloth', .002); [m.box(.045, -.004, .12 + q * .08, .09, .01, .008, 'wood', 0) for q in range(4)]
+    m.ball(-.3, -.24, .06, .08, 'hay', 2, (1, 1, .8)); m.cyl(.3, -.2, .02, .06, .1, 'wall2', 10); m.cyl(.3, -.2, .11, .065, .02, 'cloth', 10)
+@model
+def dam(m):
+    m.box(0, .16, .02, .9, .42, .4, '#4f9fd8', .02, gloss=.9); [m.box(-.36 + k * .12, -.08 - .05 * math.sin((k + .5) / 7 * math.pi), .02, .125, .12, .5, 'stone' if k % 2 else 'white', .01, (.12, 0, 0)) for k in range(7)]; m.box(0, -.07, .5, .92, .14, .035, 'stone2', .006); [m.box(-.3 + k * .3, -.16, .22, .1, .04, .1, 'steel2', .01) for k in range(3)]; [m.tube([(x, -.18, .24), (x, -.27, .2), (x, -.31, .04)], [.035, .035, .05], '#9fdcff', 7, gloss=.8, emit=.15) for x in (-.3, .3)]
+    for x in (-.36, .36): m.box(x, -.06, .53, .1, .1, .12, 'wall', .006); m.pyr(x, -.06, .65, .085, .08, 'roof', 4)
+    m.box(0, -.34, .015, .8, .16, .02, '#7cc8f0', .006, gloss=.9)
+def jet(m, x=0, y=0, z=0, s=1, rz=0, rx=0, ry=0):
+    with m.push(x, y, z, rz, s, rx, ry): m.cyl(-.2, 0, 0, .05, .38, 'white', 12, rot=(0, math.pi / 2, 0)); m.ball(.18, 0, 0, .05, 'white', 2, (1.5, 1, 1)); m.cyl(-.36, 0, .01, .018, .17, 'white', 10, .05, rot=(0, math.pi / 2, 0)); m.poly([(-.05, .03), (.08, .03), (-.04, .3), (-.1, .3)], -.02, .015, 'steel'); m.poly([(-.05, -.03), (-.1, -.3), (-.04, -.3), (.08, -.03)], -.02, .015, 'steel'); m.box(-.31, 0, .02, .09, .015, .14, 'red', .004, (0, -.4, 0)); m.box(-.31, 0, .03, .06, .2, .012, 'red', .003); [m.cyl(-.03, a * .13, -.045, .022, .08, 'steel2', 8, rot=(0, math.pi / 2, 0)) for a in (-1, 1)]; m.box(.2, 0, .02, .05, .06, .02, 'glass2', .005, gloss=1); [m.box(-.12 + k * .06, a * .047, .008, .022, .008, .018, 'glass2', 0) for k in range(5) for a in (-1, 1)]
+@model
+def airport(m):
+    m.box(0, -.2, .02, .92, .3, .012, '#5c5a63', .003); [m.box(-.36 + k * .144, -.2, .032, .07, .018, .003, 'white', 0) for k in range(6)]; m.box(.1, .22, .02, .56, .3, .2, 'white', .012); m.box(.1, .065, .07, .5, .012, .11, 'glass2', 0, gloss=.9, emit=.15); m.box(.1, .22, .215, .6, .34, .03, 'steel', .008); m.cyl(-.33, .24, .02, .07, .46, 'white', 12, .055); m.cyl(-.33, .24, .47, .075, .11, 'glass2', 12, .11, gloss=.9, emit=.2); m.cyl(-.33, .24, .575, .12, .03, 'red', 12); m.cyl(-.33, .24, .6, .008, .12, 'steel2', 5); jet(m, .02, -.2, .12, .85, .06)
+@model
+def plane(m): jet(m, 0, 0, 0, 1.5)
+@model
+def lab(m):
+    m.box(-.1, .14, .02, .54, .34, .26, 'white', .014); m.box(-.1, .14, .275, .57, .37, .03, 'teal', .008); [win(m, -.28 + k * .12, -.03, .1, .08, .1, 'y', .8, c) for k, c in enumerate(('#7dffb0', '#ff9ae0', '#8fe0ff', '#ffe27a'))]; m.ball(-.16, .16, .38, .15, 'glass', 3, (1, 1, .8), gloss=1, emit=.12); m.box(-.16, .16, .44, .02, .02, .16, 'steel2', 0); m.box(-.16, .16, .55, .02, .14, .02, 'steel2', 0, (.7, 0, 0))
+    for x, y, c, s in ((.3, .12, '#7dffb0', 1), (.32, -.2, '#ff7ad0', .8)): m.cyl(x, y, .02, .11 * s, .03, 'steel2', 14); m.ball(x, y, .14 * s + .02, .12 * s, c, 3, gloss=1, emit=.45); m.cyl(x, y, .23 * s + .02, .035 * s, .13 * s, 'glass', 10, gloss=1); m.ring(x, y, .36 * s + .02, .037 * s, .01, 'white', 10, 5)
+    m.tube([(.3, .12, .37), (.3, .14, .44), (.1, .14, .42), (.1, .14, .3)], .014, 'steel', 6); m.box(-.28, -.24, .02, .14, .1, .1, 'gold', .01); m.box(-.28, -.292, .045, .05, .006, .05, 'tar', 0, (0, .785, 0))
+@model
+def vines(m):
+    r = random.Random(5)
+    for k in range(7): a = k * .9; p = [(.42 * math.cos(a), .42 * math.sin(a), .0), (.36 * math.cos(a + .25), .36 * math.sin(a + .25), .14), (.33 * math.cos(a + .5), .33 * math.sin(a + .5), .3 + .1 * (k % 3))]; m.tube(p, [.026, .02, .008], 'green2', 6); [m.ball(q[0] * 1.04, q[1] * 1.04, q[2] + .03, .055, 'leaf' if (k + i) % 2 else 'green3', 1, (1, 1, .5), .2) for i, q in enumerate(p)]
+    [m.ball(.4 * math.cos(a), .4 * math.sin(a), .05, .022, 'pink', 1) for a in (.4, 2.1, 3.9, 5.2)]
+@model
+def whale(m):
+    b = '#4d7fb5'; m.ball(0, 0, .3, .32, b, 3, (1.45, 1, .92)); m.ball(.06, 0, .2, .3, '#e4eef5', 3, (1.35, .93, .75)); m.tube([(-.35, 0, .32), (-.55, 0, .42), (-.68, 0, .58)], [.17, .09, .05], b, 10); [m.ball(-.72, a * .13, .63, .1, b, 2, (.7, 1.5, .35), rot=(a * .3, 0, a * -.5)) for a in (-1, 1)]; [m.ball(.08, a * .33, .16, .12, b, 2, (.7, 1.3, .3), rot=(a * -.5, 0, 0)) for a in (-1, 1)]; [(m.ball(.34, a * .22, .33, .03, 'white', 2), m.ball(.36, a * .235, .33, .018, 'dark', 1)) for a in (-1, 1)]; m.tube([(.47, -.12, .22), (.5, 0, .2), (.47, .12, .22)], .01, '#2f5580', 5)
+@model
+def boulder(m): m.ball(0, 0, 0, .19, 'rock', 2, jig=.16)
+@model
+def scloud(m): [m.ball(x, y, z, r, '#59607c' if k % 2 else '#6d7596', 2, (1, 1, .75), .03) for k, (x, y, z, r) in enumerate(((0, 0, 0, .42), (-.6, .1, -.03, .34), (.62, -.05, -.02, .36), (.15, .5, 0, .33), (-.2, -.5, .02, .34), (.6, .5, -.06, .26), (-.62, -.42, -.05, .25), (.5, -.52, -.05, .27), (-.5, .55, -.05, .25), (0, .05, .2, .3)))]
+@model
+def legs(m): [(m.tube([(a * .3, b * .28, .0), (a * .42, b * .4, -.02), (a * .4, b * .4, -.2)], [.05, .045, .04], '#d9a066', 7), m.ball(a * .4, b * .43, -.2, .06, '#6b432a', 2, (.9, 1.3, .7))) for a in (-1, 1) for b in (-1, 1)]
+# ---- added with the second set of gods ----
+BG, BB, BP = '#3fa58a', '#d8e6a8', '#ff8a3a'
+def kaiju(m, jaw=.0):
+    m.ball(0, .03, .42, .27, BG, 3, (1, .95, 1.25)); m.ball(0, -.07, .4, .22, BB, 3, (.92, .92, 1.25)); m.ball(0, .02, .74, .19, BG, 3, (1, 1, .9))
+    for a in (-1, 1): m.ball(a * .17, .02, .15, .13, BG, 2, (1, 1.1, 1.15)); m.ball(a * .18, -.08, .045, .1, BG, 2, (1, 1.35, .5)); [m.cyl(a * .18 + q * .055, -.2, .03, .022, .05, 'white', 6, 0, rot=(math.pi / 2, 0, 0)) for q in (-1, 0, 1)]; m.tube([(a * .22, -.05, .56), (a * .32, -.17, .5), (a * .29, -.28, .54)], [.06, .05, .035], BG, 8); [m.cyl(a * .29 + q * .03, -.29, .54, .013, .05, 'white', 5, 0, rot=(math.pi / 2, 0, 0)) for q in (-1, 1)]
+    m.ball(0, -.07, .98, .2, BG, 3, (1.05, 1.05, .85)); m.ball(0, -.23, .95, .13, BG, 3, (1.1, 1.05, .62)); m.ball(0, -.2, .87 - jaw, .125, BG, 3, (1.05, 1.1, .42)); m.box(0, -.24, .885 - jaw * .4, .17, .15, .02 + jaw * .5, '#7a2030', .006)
+    for x in (-.09, -.045, 0, .045, .09): m.cyl(x, -.345 + abs(x) * .5, .925, .018, .055, 'white', 5, 0, rot=(math.pi, 0, 0))
+    for x in (-.07, 0, .07): m.cyl(x, -.315 + abs(x) * .4, .885 - jaw, .016, .045, 'white', 5, 0)
+    for a in (-1, 1): m.ball(a * .115, -.17, 1.07, .055, '#fff36a', 2, (1, .8, 1), emit=.35); m.ball(a * .118, -.213, 1.07, .026, 'dark', 2); m.box(a * .115, -.2, 1.125, .12, .05, .028, '#2c7a66', .008, (0, a * .38, 0)); m.ball(a * .04, -.36, .985, .014, 'dark', 1); m.cyl(a * .13, .02, 1.1, .045, .14, BP, 6, 0, rot=(-.35, a * .3, 0))
+    T = [(0, .2, .3), (.02, .4, .2), (-.03, .58, .14), (.05, .74, .13), (.14, .86, .18)]; m.tube(T, [.19, .14, .095, .06, .02], BG, 10)
+    for k, (y, z, s) in enumerate(((.13, 1.05, .1), (.2, .9, .13), (.27, .72, .15), (.31, .52, .14), (.38, .36, .11), (.52, .25, .085), (.68, .2, .06))): m.cyl(0, y, z, s * .62, s * 1.35, BP, 4, 0, rot=(-1.0 + k * .02, 0, 0))
+@model
+def beast(m): kaiju(m)
+@model
+def ghost(m):
+    w = '#f0fff6'; m.ball(0, 0, .3, .15, w, 3, emit=.25); m.cyl(0, 0, .1, .17, .2, w, 14, .15, emit=.25); [m.ball(.12 * math.cos(a), .12 * math.sin(a), .1, .052, w, 2, emit=.25) for a in [k * math.tau / 7 for k in range(7)]]; [m.ball(a * .055, -.135, .32, .026, 'dark', 2, (1, .5, 1.4)) for a in (-1, 1)]; m.ball(0, -.145, .245, .024, 'dark', 2, (1, .5, 1.3)); [m.tube([(a * .13, 0, .24), (a * .21, -.06, .28), (a * .24, -.09, .35)], [.042, .035, .02], w, 7, .25) for a in (-1, 1)]
+@model
+def nest(m):
+    c, d = '#e8a93a', '#c98422'; [m.cyl(0, 0, z, r, .085, c if k % 2 else d, 16, r2, bev=.02) for k, (z, r, r2) in enumerate(((0, .2, .24), (.075, .25, .26), (.15, .26, .24), (.225, .23, .19), (.3, .18, .11)))]; m.ball(0, 0, .39, .1, c, 2, (1, 1, .6)); m.ball(0, -.235, .17, .065, 'dark', 2, (1, .4, 1))
+    for a, z, r in ((.6, .4, .32), (2.6, .52, .28), (4.3, .3, .36), (5.6, .5, .3)): x, y = r * math.cos(a), r * math.sin(a); m.ball(x, y, z, .034, '#ffd23a', 2, (1.35, 1, 1)); m.ball(x + .018, y, z, .036, 'dark', 1, (.35, 1, 1)); [m.ball(x, y + b * .035, z + .03, .026, 'white', 1, (.8, 1, .35), emit=.2) for b in (-1, 1)]
+@model
+def fence(m): [m.cyl(x, 0, 0, .018, .34, 'steel2', 6) or m.ball(x, 0, .35, .026, 'red', 1) for x in (-.16, 0, .16)]; [m.tube([(-.16, 0, z), (-.08, 0, z + .025), (0, 0, z), (.08, 0, z + .025), (.16, 0, z)], .011, 'cyan', 5, .8) for z in (.1, .19, .28)]
+@model
+def anchor(m): m.cyl(0, 0, .06, .024, .32, 'steel2', 8, gloss=.6); m.ring(0, 0, .42, .05, .016, 'steel2', 12, 6, (math.pi / 2, 0, 0), gloss=.6); m.box(0, 0, .32, .2, .03, .03, 'steel2', .006); m.tube([(.17 * math.cos(t), 0, .2 + .17 * math.sin(t)) for t in [math.pi + k * math.pi / 10 for k in range(11)]], .024, 'steel2', 7, gloss=.6); [m.cyl(a * .17, 0, .17, .045, .09, 'steel2', 5, 0) for a in (-1, 1)]
+@model
+def muff(m): m.ring(0, 0, .18, .13, .02, 'purple', 18, 7, (math.pi / 2, 0, 0), arc=.5) if False else m.tube([(.14 * math.cos(t), 0, .2 + .15 * math.sin(t)) for t in [k * math.pi / 10 for k in range(11)]], .02, 'purple', 7); [m.cyl(a * .14, 0, .17, .075, .06, 'pink', 14, bev=.015, rot=(0, a * math.pi / 2, 0)) for a in (-1, 1)]
+@model
+def salt(m): m.cyl(0, 0, 0, .085, .2, 'white', 10, .065); m.cyl(0, 0, .2, .07, .05, 'steel', 10, .05, gloss=.7); [m.ball(.022 * math.cos(a), .022 * math.sin(a), .252, .007, 'dark', 1) for a in (0, 2, 4)]; [m.ball(x, y, .012, .014, 'white', 1) for x, y in ((.13, .02), (.15, -.06), (-.13, -.05), (.05, -.14), (-.06, .14))]; m.box(0, -.082, .07, .07, .01, .07, 'blue', .003)
+@model
+def spray(m): m.cyl(0, 0, 0, .07, .24, 'green', 14, bev=.012); m.cyl(0, 0, .24, .05, .03, 'steel', 12, .03); m.cyl(0, 0, .27, .025, .045, 'red', 8); m.ball(0, -.066, .13, .04, 'dark', 2, (1, .25, 1)); m.box(0, -.08, .125, .1, .008, .012, 'red', 0, (0, .78, 0)); [m.ball(-.08 - k * .05, 0, .3 + k * .02, .02 + k * .013, 'white', 1) for k in range(3)]
+@model
+def slab(m): m.box(0, 0, -.02, .5, .98, .95, '#bfe8fb', .05, (0, .12, 0), top=.86, emit=.1, gloss=1); m.box(.24, -.2, 0, .28, .5, .5, '#a9def5', .04, (0, .2, .1), emit=.1, gloss=1); m.box(.22, .26, 0, .26, .4, .62, '#d8f3ff', .04, (0, .15, -.1), emit=.1, gloss=1); [m.cyl(x, y, .8, .09, .3, '#e6f8ff', 5, 0, rot=(a, b, 0), emit=.15, gloss=1) for x, y, a, b in ((-.05, -.3, .1, .2), (.05, .05, -.1, .1), (-.05, .34, -.2, .2))]
+@model
+def note(m): m.ball(-.06, 0, .06, .06, '#ffffff', 2, (1.25, .7, .85), rot=(0, -.35, 0)); m.box(.0, 0, .07, .022, .025, .3, '#ffffff', .004); m.box(.05, 0, .31, .12, .025, .05, '#ffffff', .008, (0, .45, 0))

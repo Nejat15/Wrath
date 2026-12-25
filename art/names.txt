@@ -1,0 +1,1 @@
+bolt,rain,ember,gust,frost,hail,oil,flick,locust,turn,prayer,frogs,sink,meteor,tornado,wave,ball,dry,stars,omen,volcano,flare,bigice,again,q_three,q_diag,q_double,q_tide,q_boom,q_heavy,q_wrath,q_draw,q_ten,q_ash,q_homes,q_steel,q_first,q_shatter,q_mix,q_extra,q_grudge,q_spark,q_keep,q_slow
