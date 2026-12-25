@@ -269,7 +269,7 @@ Object.assign(Q, {
 /* ---- gods: a starting deck and one rule each ---- */
 const GOD = {
   storm:   { n: 'The Storm', d: 'Lightning jumps on to 4 more buildings.', deck: 'bolt bolt bolt bolt rain rain statik fork fork flick', own: 'bolt rain', learn: 'ball wire cloud thun flare' },
-  tide:    { n: 'The Tide', d: 'Water never dries, and after every turn it hits whatever stands in it for 1.', deck: 'rain rain rain rain wave bolt flick flick flick frost', own: 'rain wave', learn: 'geyser spring whale pool deep' },
+  tide:    { n: 'The Tide', d: 'Water never dries, and after every turn it hits whatever stands in it for 1.', deck: 'rain rain rain wave bolt flick flick flick flick frost', own: 'rain wave', learn: 'geyser spring whale pool deep' },
   trick:   { n: 'The Trickster', d: 'Every turn brings an extra random card. It’s free, and gone the next turn.', deck: 'bolt ember gust frost rain flick hail locust turn prayer', own: '', learn: 'swap midas dice grem again' },
   gale:    { n: 'The Gale', d: 'Wind throws buildings. They fly until they hit something, or land in the sea.', deck: 'gust gust gust gust squall squall squall tornado turn flick', own: 'gust tornado turn', learn: 'updraft lull kite jet hurr' },
   beast:   { n: 'The Beast', d: 'A monster walks the island. After every card that costs wrath it takes a step and stomps. It gets stronger as it eats.', deck: 'call call call call feast tail tail flick flick prayer', own: '', learn: 'grow breath roar leap ramp' },
