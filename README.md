@@ -4,9 +4,9 @@ A turn-based 3D game where you are the disaster.
 
 Each turn you get a hand of disaster cards to play on a small toy island. Disasters set each other off, and every building in a chain is worth more than the one before. Bring the island down before its rocket launches, pick a new card and a blessing, then move on to the next one. A run is twelve islands, or endless: then every island needs more damage than the last, until you miss one.
 
-There are fifteen gods to play as. The Storm, the Tide, the Furnace and Old Winter are open from the start, and the other eleven join you once you do what they ask. Each one breaks things its own way. The Gale throws buildings, the Hive raises a swarm that grows over the whole run, the Collector puts everyone in debt and then makes them pay at once.
+There are twenty gods to play as. The Storm, the Tide, the Furnace and Old Winter are open from the start, and the other sixteen join you once you do what they ask. Each one breaks things its own way. The Gale throws buildings, the Hive raises a swarm that grows over the whole run, the Collector puts everyone in debt and then makes them pay at once.
 
-Every god has its own level. Playing one teaches it new cards and blessings that only it can use, up to level 10.
+Every god has its own level. Playing one teaches it new cards and blessings that only it can use, and gives it head starts of its own, up to level 10.
 
 While you aim, the game shows what the card would bring down and what that's worth. If chance plays a part, it shows the range. The first island teaches the basics, and How to play in the menu brings it back.
 

@@ -231,3 +231,10 @@ def lawyer(m): m.box(0, 0, 0, .24, .1, .17, '#6b432a', .02); m.box(0, -.052, .08
 def curtain(m): m.cyl(-.15, 0, .3, .012, .3, 'gold', 8, rot=(0, math.pi / 2, 0), gloss=.8); [m.cyl(-.12 + k * .04, .008 * (k % 2), .02, .028, .28, '#b9432f' if k % 2 else '#d5543f', 8) for k in range(7)]
 @model
 def turret(m): m.cyl(0, 0, -.1, .3, .95, 'stone', 14, .27); m.cyl(0, 0, .85, .34, .16, 'stone2', 14); [m.box(.29 * math.cos(a), .29 * math.sin(a), 1.0, .12, .1, .1, 'stone', .01, (0, 0, a)) for a in [k * math.tau / 7 for k in range(7)]]; m.cyl(0, 0, 1.0, .02, .45, 'dark', 6); m.box(.13, 0, 1.3, .24, .015, .14, 'red', .004)
+# ---- added with the Serpent, the Clock and the Sleeper
+@model
+def serpent(m): m.ball(0, 0, .02, .2, '#6fb04e', 3, (1, 1.15, .82)); m.ball(0, -.17, -.03, .14, '#7fbf5a', 3, (1.05, 1, .7)); [(m.ball(a * .1, -.1, .15, .062, 'white', 2), m.ball(a * .115, -.145, .165, .032, 'dark', 1), m.ball(a * .05, -.29, .0, .014, 'dark', 1)) for a in (-1, 1)]; m.tube([(0, -.28, -.07), (0, -.38, -.06)], .013, 'red', 5); [m.tube([(0, -.38, -.06), (a * .035, -.45, -.03)], .011, 'red', 5) for a in (-1, 1)]; [m.cyl(0, .02 + k * .1, .17 - k * .03, .035, .09, 'gold', 4, 0) for k in range(2)]
+@model
+def tbomb(m): m.ball(0, 0, .16, .16, '#3a3444', 3, gloss=.6); m.cyl(0, -.14, .16, .11, .04, 'cream', 22, rot=(math.pi / 2, 0, 0)); m.box(0, -.184, .16, .02, .012, .075, 'dark', 0); m.box(.025, -.184, .15, .06, .012, .02, 'red', 0); [m.ball(a * .09, 0, .31, .05, 'gold', 2, (1, 1, .75), gloss=.8) for a in (-1, 1)]; m.box(0, 0, .3, .02, .02, .06, 'gold', .004); [m.cyl(a * .08, 0, 0, .018, .05, 'gold', 6) for a in (-1, 1)]
+@model
+def alarm(m): m.cyl(0, 0, .15, .13, .09, 'red', 22, rot=(math.pi / 2, 0, 0), bev=.015); m.cyl(0, -.08, .15, .1, .02, 'cream', 22, rot=(math.pi / 2, 0, 0)); m.box(0, -.104, .15, .018, .012, .065, 'dark', 0); m.box(.022, -.104, .14, .05, .012, .018, 'dark', 0); [m.ball(a * .08, 0, .29, .045, 'gold', 2, (1, 1, .7), gloss=.8) for a in (-1, 1)]; [m.cyl(a * .07, 0, 0, .016, .05, 'gold', 6) for a in (-1, 1)]

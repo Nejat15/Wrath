@@ -1,5 +1,5 @@
 // Written by tools/stamp.js from tools/sw.src.js. Keeps the whole game on the device, so it starts without internet, and swaps in a new version once all of it has arrived.
-const V = '135b95a2', FILES = ["style.css?v=7fcce3e4","game.js?v=dc01f980","pics.webp?v=2da3a4d5","gods.webp?v=47231997","towns.webp?v=d9129cf8","icon.png?v=bc1b7fe4","manifest.webmanifest?v=e60bb297","lilita.woff2","nunito700.woff2","nunito800.woff2","icon512.png","icon-mask.png"], CACHE = 'wrath-' + V;
+const V = '812a6268', FILES = ["style.css?v=f5e092a4","game.js?v=1140ff05","pics.webp?v=70a3a33d","gods.webp?v=13faa619","towns.webp?v=d9129cf8","icon.png?v=bc1b7fe4","manifest.webmanifest?v=e60bb297","lilita.woff2","nunito700.woff2","nunito800.woff2","icon512.png","icon-mask.png"], CACHE = 'wrath-' + V;
 self.addEventListener('install', e => e.waitUntil((async () => {
   // the page and this list have to belong together. If GitHub still hands out an older page, give up and try again later
   const page = await fetch('./', { cache: 'reload' }), text = await page.clone().text(); if (!page.ok || !text.includes(`content="${V}"`)) throw new Error('The page is older than its worker, trying again later');
