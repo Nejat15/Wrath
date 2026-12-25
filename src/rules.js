@@ -26,7 +26,9 @@ const B = {
   airport: { n: 'Airport', v: 80, hp: 2, m: 'steel', d: 'A plane takes off and crashes into the most valuable building.' },
   lab:     { n: 'Laboratory', v: 50, hp: 2, m: 'brick', d: 'Nobody knows what’s inside.' },
   spire:   { n: 'Tower', v: 10, hp: 1, m: 'brick', tall: 3, d: 'One of yours. Falls over three tiles.' },
-  zoo:     { n: 'Zoo', v: 40, hp: 1, m: 'wood', d: 'Elephants charge the way the wind blows.' }
+  zoo:     { n: 'Zoo', v: 40, hp: 1, m: 'wood', d: 'Elephants charge the way the wind blows.' },
+  ruin:    { n: 'Empty house', v: 0, hp: 1, m: 'wood', d: 'Worth nothing, but it counts in the chain.' },
+  palace:  { n: 'Golden palace', v: 100, hp: 8, m: 'brick', d: 'Never mends. Worth more the longer the chain is when it falls.' }
 };
 /* ---- what the city builds against you ---- */
 const DEF = {
@@ -41,7 +43,9 @@ const DEF = {
   lawyer: { n: 'Lawyers', el: 'debt', d: 'Never pays what it owes.' },
   curtain: { n: 'Curtains', el: 'light', d: 'Light does nothing here.' },
   salt:  { n: 'Salt', el: 'ghost', d: 'Ghosts stay away.' },
-  spray: { n: 'Bug spray', el: 'bug', d: 'Bugs can’t eat it.' }
+  spray: { n: 'Bug spray', el: 'bug', d: 'Bugs can’t eat it.' },
+  glue:  { n: 'Glue', el: 'kid', d: 'Can’t slide or be joined.' },
+  weedk: { n: 'Weed killer', el: 'root', d: 'Roots don’t grow here.' }
 };
 /* ---- cards. t: how you aim. el: what the city learns to fear ---- */
 const C = {
@@ -233,15 +237,59 @@ Object.assign(C, {
   wildc:   { own: 'trick', n: 'Wild card', c: 0, t: 'none', el: '', tier: 0, d: u => `Counts as ${u ? '2 kinds' : 'one kind'} more this turn. Draw 1.` },
   prankc:  { own: 'trick', n: 'Prank', c: 1, t: 'none', el: 'trick', tier: 0, d: (u, S) => { const n = S && S.tricks && S.god == 'trick' ? tricks(S) + (S.tricks.includes('trick') ? 0 : 1) : 0; return n ? `${n} random ${n == 1 ? 'building is' : 'buildings are'} hit for ${u ? 3 : 2}: one for every kind played this turn.` : `For every kind played this turn, a random building is hit for ${u ? 3 : 2}.`; } }
 });
+Object.assign(C, {
+  // the Child: slides the island's buildings together like toys
+  tilt:    { own: 'kid', n: 'Tilt', c: 1, t: 'side', el: 'kid', tint: '#e79a4e', q: 1, tier: 0, d: u => `Every building slides to one side.${u ? ' Draw 1.' : ''}` },
+  smash:   { own: 'kid', n: 'Smash', c: 1, t: 'tile', el: 'hit', tint: '#e79a4e', tier: 0, d: u => `Hit a tile for ${u ? 5 : 3}. A joined building also hits the 8 around it for 2.` },
+  scoot:   { own: 'kid', n: 'Scoot', c: 0, t: 'line', el: 'kid', tint: '#e79a4e', tier: 0, d: u => `Slide a building downwind. What it bumps into is hit for ${u ? 3 : 1}.` },
+  crayon:  { own: 'kid', n: 'Crayon', c: 0, t: 'tile', el: 'kid', tint: '#e79a4e', q: 1, tier: 0, d: u => `A building turns into the best one next to it.${u ? ' Draw 1.' : ''}` },
+  stackb:  { own: 'kid', n: 'Building blocks', c: 1, t: 'nine', el: 'kid', tint: '#e79a4e', q: 1, tier: 1, d: u => `Everything of the same kind on ${u ? 25 : 9} tiles is joined.` },
+  copyc:   { own: 'kid', n: 'One more', c: 1, t: 'tile', el: 'kid', tint: '#e79a4e', q: 1, tier: 1, d: u => `Put the same building on the free tiles next to it${u ? ', corners too' : ''}.` },
+  globe:   { own: 'kid', n: 'Snow globe', c: 2, t: 'none', el: 'hit', tint: '#e79a4e', tier: 2, d: u => `Every building jumps to another tile and is hit for ${u ? 2 : 1}.` },
+  tantr:   { own: 'kid', n: 'Tantrum', c: 2, t: 'none', el: 'hit', tint: '#e79a4e', tier: 2, d: u => `Every joined building bursts and hits the 8 around it for ${u ? 3 : 2}.` },
+  tidy:    { own: 'kid', n: 'Tidy up', c: 2, t: 'tile', el: 'kid', tint: '#e79a4e', q: 1, tier: 3, d: u => `Every building of this kind on the island is joined here.${u ? ' Costs 1.' : ''}` },
+  // the Mason: stone slabs that crush a row or a column once it's full
+  // every line that's filled also adds 3 to the chain
+  plank:   { own: 'mason', n: 'Long slab', c: 1, t: 'shape', el: 'hit', tint: '#a59b8a', tier: 0, d: u => `A slab 4 tiles wide. Hits for ${u ? 2 : 1}.` },
+  post:    { own: 'mason', n: 'Tall slab', c: 1, t: 'shape', el: 'hit', tint: '#a59b8a', tier: 0, d: u => `A slab 4 tiles deep. Hits for ${u ? 2 : 1}.` },
+  brick:   { own: 'mason', n: 'Square slab', c: 1, t: 'shape', el: 'hit', tint: '#a59b8a', tier: 0, d: u => `A slab of 2 by 2 tiles. Hits for ${u ? 2 : 1}.` },
+  pebb:    { own: 'mason', n: 'Pebble', c: 0, t: 'tile', el: 'hit', tint: '#a59b8a', tier: 0, d: u => `A slab on 1 tile. Hits for ${u ? 3 : 1}.` },
+  crossb:  { own: 'mason', n: 'Cross slab', c: 2, t: 'plus', el: 'hit', tint: '#a59b8a', tier: 1, d: u => `A slab on 5 tiles. Hits for ${u ? 3 : 2}.` },
+  mortar:  { own: 'mason', n: 'Mortar', c: 1, t: 'none', el: 'hit', tint: '#a59b8a', tier: 1, d: u => `Fills up to ${u ? 5 : 3} gaps in the row or column that’s closest to full.` },
+  weight:  { own: 'mason', n: 'Dead weight', c: 1, t: 'none', el: 'hit', tint: '#a59b8a', tier: 1, d: u => `Hit everything on a slab for ${u ? 2 : 1}.` },
+  rainst:  { own: 'mason', n: 'Stone rain', c: 2, t: 'none', el: 'hit', tint: '#a59b8a', tier: 2, d: u => `Slabs fall on ${u ? 11 : 8} tiles that don’t have one. They hit for 1.` },
+  monol:   { own: 'mason', n: 'Monolith', c: 3, t: 'nine', el: 'hit', tint: '#a59b8a', tier: 3, d: u => `A slab on 9 tiles. Hits for ${u ? 5 : 3}.` },
+  // the Dealer: every card has a number, and the right order makes a streak
+  numb:    { own: 'fate', n: 'Roll call', c: 1, t: 'tile', el: 'hit', tint: '#4b9a86', tier: 0, d: u => `Hits as many buildings near a tile as its number, for ${u ? 2 : 1}.` },
+  hicard:  { own: 'fate', n: 'High card', c: 1, t: 'tile', el: 'hit', tint: '#4b9a86', tier: 0, d: u => `Hits for its number${u ? ' plus 2' : ''}. The rest goes on to the next building.` },
+  acec:    { own: 'fate', n: 'Ace', c: 0, t: 'none', el: '', tint: '#4b9a86', tier: 0, d: u => `Fits after any number. Draw ${u ? 2 : 1}.` },
+  loadd:   { own: 'fate', n: 'Loaded', c: 0, t: 'none', el: '', tint: '#4b9a86', tier: 0, d: u => `Every card in your hand gets the last number you played.${u ? ' Draw 1.' : ''}` },
+  redeal:  { own: 'fate', n: 'New hand', c: 0, t: 'none', el: '', tint: '#4b9a86', tier: 0, d: u => `Swap your hand for ${u ? 'one card more' : 'as many new cards'}.` },
+  pairc:   { own: 'fate', n: 'Pair', c: 1, t: 'plus', el: 'hit', tint: '#4b9a86', tier: 1, d: u => `Hit 5 tiles for 1. For ${u ? 5 : 3} if it has the same number as the card before.` },
+  cutd:    { own: 'fate', n: 'Cut the deck', c: 0, t: 'none', el: '', tint: '#4b9a86', tier: 1, d: u => `Draw ${u ? 2 : 1} that will keep your streak going.` },
+  straig:  { own: 'fate', n: 'Straight', c: 2, t: 'none', el: 'hit', tint: '#4b9a86', tier: 2, d: u => `4 random blows of ${u ? 2 : 1} for every step of your streak.` },
+  flushc:  { own: 'fate', n: 'Flush', c: 2, t: 'none', el: 'hit', tint: '#4b9a86', tier: 2, d: u => `Hit everything for 1. For ${u ? 3 : 2} with a streak of 3 or more.` },
+  royal:   { own: 'fate', n: 'Royal finish', c: 3, t: 'none', el: 'hit', tint: '#4b9a86', tier: 3, d: u => `Hit everything for your streak, up to ${u ? 9 : 4}. Then the streak ends.` },
+  // the Garden: roots that grow, and pull under what they've closed in
+  seedl:   { own: 'root', n: 'Plant', c: 1, t: 'plus', el: 'root', tint: '#6f9f4a', tier: 0, d: u => `Roots on ${u ? 9 : 5} tiles.` },
+  runner:  { own: 'root', n: 'Runners', c: 0, t: 'line', el: 'root', tint: '#6f9f4a', tier: 0, d: u => `Roots on ${u ? 5 : 3} tiles downwind.` },
+  goodr:   { own: 'root', n: 'Good rain', c: 1, t: 'none', el: 'root', tint: '#6f9f4a', tier: 0, d: u => `The roots grow to ${u ? 10 : 6} more tiles.` },
+  flyt:    { own: 'root', n: 'Flytrap', c: 1, t: 'tile', el: 'root', tint: '#6f9f4a', tier: 0, d: u => `Hit a tile for ${u ? 5 : 3}. If it has roots, also hit the 8 around it for 1.` },
+  thorns:  { own: 'root', n: 'Thorns', c: 1, t: 'none', el: 'root', tint: '#6f9f4a', tier: 1, d: u => `Hit everything that stands on roots for ${u ? 2 : 1}.` },
+  pollen:  { own: 'root', n: 'Pollen', c: 0, t: 'none', el: 'root', tint: '#6f9f4a', tier: 1, d: u => `Roots under ${u ? 4 : 2} random buildings.` },
+  harv:    { own: 'root', n: 'Harvest', c: 0, t: 'none', el: '', tint: '#6f9f4a', tier: 2, d: u => `1 wrath for every ${u ? 6 : 9} tiles with roots, up to 5.` },
+  burno:   { own: 'root', n: 'Burn it off', c: 2, t: 'none', el: 'fire', tint: '#6f9f4a', tier: 2, d: u => `All roots burn. Everything on or next to them is hit for ${u ? 5 : 3}.` },
+  oak:     { own: 'root', n: 'The old oak', c: 3, t: 'star', el: 'root', tint: '#6f9f4a', tier: 3, d: u => `Roots shoot out 3 tiles in all 8 directions and hit for ${u ? 3 : 2}.` }
+});
 // what a thief can use without the god it belongs to
-const LOOT = 'statik fork ball wire thun flare geyser whale pool deep kiln stars glac bliz squall updraft kite jet hurr tug dense float moon flip toll refr shock high bass poss reap bane glint shard ray burnm seven spire shove wreckb domino jab slash wallop flurry blind lulla nightm tbomb minef hours midn proces pilgri relic revel slide'.split(' ');
+const LOOT = 'smash globe crossb monol statik fork ball wire thun flare geyser whale pool deep kiln stars glac bliz squall updraft kite jet hurr tug dense float moon flip toll refr shock high bass poss reap bane glint shard ray burnm seven spire shove wreckb domino jab slash wallop flurry blind lulla nightm tbomb minef hours midn proces pilgri relic revel slide'.split(' ');
 const kindOf = id => C[id].tint ? C[id].own : C[id].el, tricks = S => (S.tricks || []).length + (S.wilds || 0);
 const LONG = 6, CRUSH = 3, SPAN = 5;          // how long the Serpent starts, how hard it crushes, and how far it slides
 const REACH = 2, BEES = 3, HONEY = 9;          // bees at the start of a run, and how much honey left in a fallen city makes one more
-const FREEUP = ['ember', 'again', 'rot', 'statik', 'call', 'pot', 'waggle', 'seep', 'deepf', 'dice', 'horizon', 'echo', 'rate', 'floor', 'kal', 'lulla', 'rewind', 'slowm', 'venomc'];
+const FREEUP = ['ember', 'again', 'rot', 'statik', 'call', 'pot', 'waggle', 'seep', 'deepf', 'dice', 'horizon', 'echo', 'rate', 'floor', 'kal', 'lulla', 'rewind', 'slowm', 'venomc'], CHEAPER = ['grem', 'jelly', 'fold', 'lights', 'ffwd', 'tidy'];
 function flock(S) { let n = (S.bees || 0) + (S.extra || 0); for (const t of S.t) if (t.nest) n += t.nest < 2 ? 2 : t.nest; return S.jelly ? n * 2 : n; }
 function herBees(S, more) { return S && S.bees != null && S.t ? `Your ${flock(S) + more} bees` : more ? `Your bees and ${more} more` : 'Your bees'; }
-const costOf = (S, k) => { const id = k.id, u = k.u; if (k.free) return 0; let c = C[id].c; if (C[id].x) return Math.max(1, S.wrath); if (u && FREEUP.includes(id)) c = 0; if (u && (id == 'grem' || id == 'jelly' || id == 'fold' || id == 'lights' || id == 'ffwd')) c = 1; if (u && id == 'domino') c = 2; if (S.rel.includes('first') && !S.played) c = Math.max(0, c - 1); return c; };
+const costOf = (S, k) => { const id = k.id, u = k.u; if (k.free) return 0; let c = C[id].c; if (C[id].x) return Math.max(1, S.wrath); if (u && FREEUP.includes(id)) c = 0; if (u && CHEAPER.includes(id)) c = 1; if (id == 'tilt' && !S.tilts && S.god == 'kid' && perk(S, 2)) c = 0; if (u && id == 'domino') c = 2; if (S.rel.includes('first') && !S.played) c = Math.max(0, c - 1); return c; };
 /* ---- blessings: rules you keep for the whole run ---- */
 const Q = {
   three:   { n: 'Running start', tier: 1, d: 'Chains start at ×3.' },
@@ -327,6 +375,34 @@ const Q = {
   coldb:   { own: 'snake', n: 'Restless', tier: 3, d: 'After every turn it slides 3 tiles on, to the nearest building.' }
 };
 Object.assign(Q, {
+  bumpy:   { own: 'kid', n: 'Bumper cars', tier: 2, d: 'When you tilt, buildings that bump without joining are hit for 1.' },
+  spurt:   { own: 'kid', n: 'Growing up', tier: 2, d: 'Every 3rd time buildings are joined gives 1 wrath.' },
+  favt:    { own: 'kid', n: 'Favourite toy', tier: 3, d: 'Buildings joined from 3 or more are worth twice as much.' },
+  setst:   { own: 'mason', n: 'Set in stone', tier: 2, d: 'Every island starts with 6 more slabs.' },
+  mark:    { own: 'mason', n: 'Mason’s mark', tier: 2, d: 'Every row or column you fill gives 1 wrath.' },
+  grout:   { own: 'mason', n: 'Close enough', tier: 3, d: 'A row or column may have one gap.' },
+  circle:  { own: 'fate', n: 'Full circle', tier: 2, d: 'After a 6, a 1 fits too.' },
+  countd:  { own: 'fate', n: 'Countdown', tier: 2, d: 'The number just below fits too.' },
+  roll_:   { own: 'fate', n: 'On a roll', tier: 3, d: 'Every step of a streak starts chains 4 higher instead of 3.' },
+  mulch:   { own: 'root', n: 'Mulch', tier: 2, d: 'The roots grow to 2 more tiles after every turn.' },
+  peren:   { own: 'root', n: 'Perennial', tier: 2, d: 'Every island starts with roots on 6 more tiles.' },
+  strang:  { own: 'root', n: 'Strangler', tier: 3, d: 'Roots on 3 sides are enough to pull something under.' },
+  lucky7:  { n: 'Lucky seven', tier: 1, d: 'Every 7th building in a chain is worth 5 times as much.' },
+  finale:  { n: 'Grand finale', tier: 2, d: 'The last building of every chain pays 3 times.' },
+  lightt:  { n: 'Light touch', tier: 1, d: 'Cards that cost nothing start their chains at ×4.' },
+  heavyh:  { n: 'Heavy hand', tier: 2, d: 'Cards that cost 2 or more hit 1 harder.' },
+  slowb:   { n: 'Slow burn', tier: 1, d: 'For every turn that has passed on an island, chains start 2 higher.' },
+  early:   { n: 'Early bird', tier: 1, d: '6 more faith for an island destroyed in the first turn.' },
+  packb:   { n: 'Packed bags', tier: 2, d: 'For every 5 cards in your deck, chains start 1 higher.' },
+  compa:   { n: 'Good company', tier: 2, d: 'For every 2 blessings you have, chains start 1 higher.' },
+  sharp:   { n: 'Sharpened', tier: 2, d: 'Strengthened cards hit 1 harder.' },
+  norep:   { n: 'No repairs', tier: 1, d: 'Damaged buildings don’t mend after a turn.' },
+  rattle:  { n: 'Rattle', tier: 3, d: 'Every 4th building in a chain hits the 4 around it for 1.' },
+  breath_: { n: 'Fresh start', tier: 1, d: 'The first time your hand is empty in a turn, draw 2.' },
+  change:  { n: 'Loose change', tier: 1, d: '1 faith for every 15 buildings you bring down.' },
+  overt:   { n: 'Overtime', tier: 1, d: 'On the last turn before launch: 2 more wrath and 2 more cards.' }
+});
+Object.assign(Q, {
   flow:    { el: 'wet', n: 'Rapids', tier: 1, d: 'Water does 1 damage to whatever it floods.' },
   snow:    { n: 'Snowball', tier: 2, d: 'From ×15 on, every building adds 2 to the chain.' },
   eleven:  { n: 'Eleventh hour', tier: 1, d: 'On the last turn before launch, chains start at ×8.' },
@@ -359,7 +435,11 @@ const GOD = {
   sleep:   { n: 'The Sleeper', d: 'Wrath and cards you don’t use stay for the next turn.', deck: 'nightm nightm nightm lulla lulla lulla inhale inhale flick flick', own: '', learn: 'terror walks daydr lights wakeup' },
   clock:   { n: 'The Clock', d: 'The first card you play every turn happens again after your turn.', deck: 'tbomb tbomb tbomb tbomb tock tock rewind bolt bolt flick', own: 'bolt', learn: 'hours slowm ffwd minef midn' },
   idol:    { n: 'The Idol', d: 'For every 10 faith you have, your cards hit 1 harder. It starts every run with 10.', deck: 'proces proces proces proces alms alms alms offer offer flick', own: '', learn: 'tithe pilgri relic mirac revel' },
-  snake:   { n: 'The Serpent', d: 'Its body lies across the island. What it cuts off from the rest is crushed for 3 after every move. It grows as it eats.', deck: 'slith slith slith slith slith coil coil fangb fangb flick', own: '', learn: 'moult squee venomc dash ouro' }
+  snake:   { n: 'The Serpent', d: 'Its body lies across the island. What it cuts off from the rest is crushed for 3 after every move. It grows as it eats.', deck: 'slith slith slith slith slith coil coil fangb fangb flick', own: '', learn: 'moult squee venomc dash ouro' },
+  kid:     { n: 'The Child', d: 'Slides buildings around like toys. Two of a kind that meet become one: worth both together and one more, and both count in the chain.', deck: 'tilt tilt tilt tilt smash smash smash scoot scoot crayon', own: '', learn: 'stackb copyc globe tantr tidy' },
+  mason:   { n: 'The Mason', d: 'Every island starts with 7 slabs of stone, and it drops more. Fill a whole row or column with them and everything on it is crushed, 3 higher in the chain.', deck: 'plank plank plank post post post brick brick pebb pebb', own: '', learn: 'mortar crossb weight rainst monol' },
+  fate:    { n: 'The Dealer', d: 'Every card you draw has a number. Play the same number again or the next one up to keep a streak going. Every step starts chains 3 higher.', deck: 'numb numb numb numb hicard hicard hicard acec loadd redeal', own: '', learn: 'pairc cutd straig flushc royal' },
+  root:    { n: 'The Garden', d: 'Its roots grow to 3 more tiles after every turn. What stands on roots with roots on all 4 sides is pulled under.', deck: 'seedl seedl seedl seedl runner runner runner goodr flyt flyt', own: '', learn: 'thorns pollen harv burno oak' }
 };
 const OLDGODS = ['storm', 'tide', 'trick', 'furnace', 'winter', 'mount'];
 /* ---- what opens up, in order. The count is buildings brought down over all runs, so a lost run counts too ---- */
@@ -381,7 +461,11 @@ const BASIC = ['storm', 'tide', 'furnace', 'winter'], QUEST = {
   idol:  { k: 'faith', n: 100, d: 'Have 100 faith at once.' },
   sleep: { k: 'single', n: 3, d: 'Destroy 3 islands in a row with a single card each.' },
   clock: { k: 'full', n: 1, d: 'Destroy all 12 islands in one run.' },
-  snake: { k: 'chain', n: 70, d: 'Reach a ×70 chain.' }
+  snake: { k: 'chain', n: 70, d: 'Reach a ×70 chain.' },
+  mason: { k: 'clean', n: 5, d: 'Leave nothing standing on 5 islands.' },
+  kid:   { k: 'lvl', n: 8, d: 'Get a god to level 8.' },
+  root:  { k: 'quick', n: 5, d: 'Destroy 5 islands in a row in the first turn.' },
+  fate:  { k: 'end', n: 16, d: 'Reach island 16 in an endless run.' }
 };
 // every god has its own experience. Each level opens one more of its cards, later ones give a head start
 const LEVELS = [0, 60, 160, 300, 480, 700, 960, 1260, 1600, 2000], levelOf = xp => LEVELS.filter(n => xp >= n).length;
@@ -406,10 +490,14 @@ const PERKS = {
   sleep:   [{ d: 'Every island starts with 1 more wrath.' }, { d: 'Every island starts with 6 buildings asleep.' }, { d: 'Every island starts with 3 more wrath.' }],
   clock:   [{ d: 'Every island starts with 2 time bombs.' }, { d: 'Both Tick tocks start strengthened.', up: 'tock tock' }, { d: 'On boss islands, the rocket takes 1 turn longer.' }],
   idol:    [{ d: 'Start every run with 5 more faith.' }, { d: 'Two Alms start strengthened.', up: 'alms alms' }, { d: 'Start every run with 15 more faith.' }],
-  snake:   [{ d: 'The Serpent starts every island 2 tiles longer.' }, { d: 'Two Slithers start strengthened.', up: 'slith slith' }, { d: 'The Serpent keeps half of what it grew on the island before.' }]
+  snake:   [{ d: 'The Serpent starts every island 2 tiles longer.' }, { d: 'Two Slithers start strengthened.', up: 'slith slith' }, { d: 'The Serpent keeps half of what it grew on the island before.' }],
+  kid:     [{ d: 'Every island starts with 3 buildings that are already joined.' }, { d: 'Two Tilts start strengthened.', up: 'tilt tilt' }, { d: 'The first Tilt of every turn is free.' }],
+  mason:   [{ d: 'Every island starts with 4 more slabs.' }, { d: 'One Long slab and one Tall slab start strengthened.', up: 'plank post' }, { d: 'The first row or column you fill on every island gives 2 wrath.' }],
+  fate:    [{ d: 'A second Ace is in your deck from the start.', add: 'acec' }, { d: 'Two Roll calls start strengthened.', up: 'numb numb' }, { d: 'Every turn starts with a streak of 1.' }],
+  root:    [{ d: 'Every island starts with roots on 4 more tiles.' }, { d: 'Two Plants start strengthened.', up: 'seedl seedl' }, { d: 'The roots grow to 1 more tile after every turn.' }]
 }, PERKAT = [5, 8, 10], perk = (S, n) => PERKAT[n] <= (S.lv ?? 0);
 const learnt = (g, lv) => GOD[g].learn.split(' ').slice(0, Math.max(0, lv - 1)), learnAt = k => C[k].own ? GOD[C[k].own].learn.split(' ').indexOf(k) + 2 : 0;          // 1: known from the start
-const TRACK = ['rel:flow', 'city:airfield', 'rel:snow', 'card:vines', 'rel:eleven', 'city:science', 'rel:last1', 'rel:sky', 'city:mills', 'rel:plate', 'rel:cold', 'card:ecl', 'city:damtown', 'rel:pat', 'card:judge', 'rel:leak', 'rel:twice'];
+const TRACK = ['rel:flow', 'city:airfield', 'rel:snow', 'card:vines', 'rel:eleven', 'city:science', 'rel:last1', 'rel:sky', 'city:mills', 'rel:plate', 'rel:cold', 'card:ecl', 'city:damtown', 'rel:pat', 'card:judge', 'rel:leak', 'rel:twice', 'city:spiral', 'rel:rattle', 'city:treasure', 'rel:compa', 'city:sinking', 'rel:finale'];
 const need = i => Math.round(25 + 30 * i + 1.5 * i * i), NEW = new Set(TRACK.map(k => k.split(':')[1])), opened = down => TRACK.filter((_, i) => down >= need(i)).map(k => k.split(':')[1]);
 const isOpen = (S, k) => !NEW.has(k) || !S.open || S.open.includes(k);
 /* ---- cities ---- */
@@ -435,6 +523,14 @@ const CITY = {
   desert:   { n: 'The Desert', d: 'So dry that every building burns. Water is gone after a turn.', hot: 1, k: 1.25, pool: { house: 3, flats: 2, hut: 2, petrol: 1.4, depot: 1, bank: 1, church: 1 }, trees: 0, hills: .5 },
   crater:   { n: 'Crater Island', d: 'The volcano in the middle erupts after every turn.', k: 0.6, pool: { hut: 4, house: 3, barn: 1.4, flats: 1.6, works: 1, church: 1 }, trees: 5, hills: 0, map: '~#####~,#######,##222##,##2v2##,##222##,#######,~#####~' },
   needles:  { n: 'Needle Rock', d: 'A tiny rock, packed with towers.', full: 1, k: 0.95, pool: { office: 3, flats: 3, church: 2, bank: .8, petrol: .8 }, trees: 0, hills: .6, map: '~~~~~~~,~~###~~,~#####~,~#####~,~#####~,~~###~~,~~~~~~~' },
+  sinking: { n: 'The Sinking Island', d: 'After every turn, 3 tiles at the edge fall into the sea, with whatever stands on them.', sink: 3, k: 1, pool: { house: 3, flats: 2, hut: 3, church: 1.2, petrol: 1.2, tower: 1, bank: .6 }, trees: 4, hills: 1 },
+  shelf:    { n: 'The Ice Shelf', d: 'It freezes over again after every turn. Hit ice and it shatters.', frost: 10, ice0: 14, k: 1, pool: { hut: 3, house: 3, flats: 2, freezer: 1.4, church: 1, lab: .8, depot: .8 }, trees: 2, hills: 1 },
+  stairs:   { n: 'The Stairs', d: 'Three terraces. Water and lava run all the way down.', k: 1, pool: { house: 3, tower: 1.6, flats: 2, church: 1, dam: .8, power: 1, hut: 2 }, trees: 4, hills: 0, map: '2222222,2222222,2222222,1111111,1111111,0000000,0000000' },
+  treasure: { n: 'Treasure Island', d: 'Four golden buildings. Each is worth five times as much.', gold: 4, k: 1.1, pool: { hut: 4, house: 3, church: 1, flats: 1.6, petrol: 1, tower: 1, bank: .6 }, trees: 6, hills: 1 },
+  bridge:   { n: 'The Narrows', d: 'Two halves, and one narrow way across.', k: 0.85, pool: { house: 3, flats: 2.4, power: 1, petrol: 1.4, church: 1, hut: 2, depot: .8 }, trees: 3, hills: .8, map: '###~###,###~###,###~###,#######,###~###,###~###,###~###' },
+  spiral:   { n: 'The Spiral', d: 'One long strip of land, wound up like a snail.', full: 1, k: 0.7, pool: { house: 3, flats: 2.4, petrol: 1.4, hut: 2, church: 1.2, works: .8, office: 1 }, trees: 1, hills: .4, map: '#######,~~~~~~#,#####~#,#~~~#~#,#~###~#,#~~~~~#,#######' },
+  monsoon:  { n: 'Monsoon Bay', d: 'It pours after every turn: 12 tiles are flooded.', pour: 12, k: 1.1, pool: { hut: 3, house: 3, tower: 1.4, power: 1.6, flats: 2, office: .8, depot: .6 }, trees: 5, wet: 4, hills: 1.2 },
+  ghostt:   { n: 'Ghost Town', d: 'Every third house is empty. Those are worth nothing, but they count in the chain.', k: 0.75, pool: { ruin: 6, hut: 2, house: 3, church: 1.6, flats: 2, bank: .7, mill: .8 }, trees: 4, hills: 1 },
   // boss cities: each has a trick, and gives a blessing when it falls
   dome:     { n: 'The Dome', boss: 1, d: 'Nothing under the glass can be hurt until you break it.', k: 1, pool: { house: 3, flats: 2, bank: 1.2, office: 1.5, petrol: 1, works: .8, hut: 2 }, trees: 4, hills: .5 },
   walk:     { n: 'The Walking City', boss: 1, d: 'After every turn, all buildings walk one tile with the wind.', k: 1.1, pool: { hut: 2, house: 3, flats: 3, barn: 1, bank: .9, office: 1, petrol: 1.6, church: 1 }, trees: 5, hills: 1 },
@@ -442,6 +538,8 @@ const CITY = {
   ants:     { n: 'The Anthill', boss: 1, d: 'It rebuilds 3 buildings after every card you play.', k: 1, pool: { hut: 5, house: 3, barn: 2, works: 1, flats: 1.5 }, trees: 3, hills: 1.4 },
   fort:     { n: 'The Fortress', boss: 1, d: 'Half of its buildings are already protected against you.', half: 1, k: 0.9, pool: { house: 3, flats: 3, bank: 1.6, church: 1.5, office: 1, hut: 1.5, petrol: 1.2 }, trees: 2, hills: .8 },
   launch:   { n: 'Launch Day', boss: 1, d: 'The rocket is nearly ready. It leaves two turns earlier.', turns: 2, k: 1.1, pool: { house: 2, flats: 2, office: 1.6, lab: 1, depot: 1.6, petrol: 1.4, power: 1, hut: 2 }, trees: 2, hills: .5 },
+  palace:   { n: 'The Golden Palace', boss: 1, d: 'Most of the money is in the palace in the middle. It takes 8 damage, and the longer the chain, the more it pays.', k: 1.3, pool: { house: 3, flats: 2, church: 1, petrol: 1.4, bank: .6, hut: 2, power: .8 }, trees: 4, hills: .6 },
+  wall:     { n: 'The Shield Wall', boss: 1, d: 'A building with 3 or more buildings next to it takes 1 less damage. Start at the edges.', k: 0.85, pool: { house: 3, flats: 3, church: 1, office: .8, bank: .8, petrol: 1.4, hut: 2 }, trees: 1, hills: .6 },
   capital:  { n: 'The Capital', d: 'Everything at once, and it’s ready for you.', pool: { office: 3, bank: 2, flats: 2, power: 1.2, petrol: 1.4, depot: 1, works: 1, freezer: .8, church: 1, zoo: .7, tower: .7 }, trees: 3, hills: 1.2, guard: 4 }
 };
 // how much damage each island of a run needs, in thousands. The last one is the Capital. An endless run goes on from there, 30% more each time
@@ -465,7 +563,7 @@ function newRun(seed, level = 0, god = 'storm', open = null, endless = 0, lv = 6
   PERKS[god].forEach((q, n) => { if (!perk(S, n)) return; for (const id of (q.up || '').split(' ')) { const c = S.deck.find(c => c.id == id && !c.u); if (c) c.u = 1; } if (q.add) S.deck.push({ id: q.add, u: 0, n: S.id++ }); }); if (god == 'trick' && lv > 4) S.deck.push({ id: pick(S, LOOT.filter(k => C[k].tier > 0)), u: 0, n: S.id++ });
   startCity(S, 'hamlet'); return S;
 }
-const tile = () => ({ h: 1, b: null, hp: 0, tree: 0, wet: 0, ice: 0, oil: 0, rub: 0, def: null, volc: 0, frog: 0, gold: 0, zzz: 0, tick: 0, tnt: 0 });
+const tile = () => ({ h: 1, b: null, hp: 0, tree: 0, wet: 0, ice: 0, oil: 0, rub: 0, def: null, volc: 0, frog: 0, gold: 0, zzz: 0, tick: 0, tnt: 0, big: 0, slab: 0, root: 0 });
 function startCity(S, key) {
   const K = CITY[key]; S.city = key; if (K.boss) (S.boss = S.boss || []).push(key); S.phase = 'play'; S.turn = 1; S.turns = (K.turns || TURNS) + (S.rel.includes('extra') ? 1 : 0); S.score = 0; S.goal = needs(S, key); S.heat = 0; S.omen = 0; S.last = null; S.carry = 0; S.fear = {}; S.clouds = []; S.grem = S.ecl = S.cityPlays = 0; S.dome = 0; S.mist = null; S.beast = null; S.hole = null; S.lastKind = null; S.mute = 0; S.reach = S.rel.includes('mass') ? 1 : 0; S.echo = 0; S.kept = S.next = 0; S.rage = 0; const grew = S.god == 'snake' && S.snake && perk(S, 2) ? Math.max(0, S.snake.len - S.snake.len0) >> 1 : 0; S.snake = null; S.firsts = []; S.fallen = []; S.stopped = 0; S.wind = Math.floor(rand(S) * 4);
   // rolling ground: a few bumps and a few dips
@@ -490,6 +588,11 @@ function startCity(S, key) {
   if (S.god == 'sleep' && own('eider')) S.kept += 2; if (own('cuckoo')) some(4, i => { S.t[i].tick = 2; S.t[i].tnt = 3; }); if (S.god == 'snake') { const c = pick(S, dry([0, 1, 5, 6, 7, 13, 35, 41, 42, 43, 47, 48])); clear(c); const len0 = LONG + (own('longer') ? 4 : 0) + (perk(S, 0) ? 2 : 0); S.snake = { b: [c], len: len0 + grew, len0, ate: 0 }; }
   if (S.god == 'arch') shuffle(S, land.filter(i => !S.t[i].b && !S.t[i].tree && !solid(S, i))).slice(0, perk(S, 0) ? 5 : 3).forEach(i => raise(S, i, 'spire'));
   if (own('twin')) some(1, i => { S.t[i] = { ...tile(), h: 2, volc: 6 }; }); if (own('found')) shuffle(S, land.filter(i => !S.t[i].b && !S.t[i].tree && !solid(S, i))).slice(0, 5).forEach(i => raise(S, i, 'spire')); if (own('pairs')) shuffle(S, land.filter(i => i < 24 && S.t[i].b && !solid(S, 48 - i))).slice(0, 6).forEach(i => raise(S, 48 - i, S.t[i].b));
+  if (K.ice0) some(K.ice0, i => { if (!S.t[i].wet) S.t[i].ice = 1; }); if (K.gold) shuffle(S, land.filter(i => S.t[i].b && !solid(S, i))).slice(0, K.gold).forEach(i => { S.t[i].gold = 5; });
+  if (key == 'palace') { const c = [24, 17, 23, 25, 31].find(i => !solid(S, i) && !(S.beast && S.beast.i == i)) ?? 24; S.t[c] = { ...tile(), h: 1 }; raise(S, c, 'palace'); S.t[c].gold = Math.max(1, Math.round(S.goal / 900)); }
+  S.tilts = S.joins = S.lines = 0; if (S.god == 'kid' && perk(S, 0)) shuffle(S, land.filter(i => S.t[i].b && S.t[i].b != 'palace' && !solid(S, i))).slice(0, 3).forEach(i => { S.t[i].big = 2; });
+  if (S.god == 'mason') { const n = 7 + (perk(S, 0) ? 4 : 0) + (own('setst') ? 6 : 0); if (n) some(n, i => { S.t[i].slab = 1; }); }
+  if (S.god == 'root') { const c = pick(S, dry(inner)); S.t[c].root = 1; spread(S, 3 + (perk(S, 0) ? 4 : 0) + (own('peren') ? 6 : 0)).forEach(i => { S.t[i].root = 1; }); }
   if (key == 'dome') S.dome = 5 + S.stage; if (key == 'mist') S.mist = Array(NN).fill(1);
   S.draw = shuffle(S, S.deck.map(c => ({ ...c }))); S.hand = []; S.disc = []; deal(S);
   if (perk(S, 0)) { if (S.god == 'gale') S.gusty = 1; if (S.god == 'fury') S.rage += 2; }
@@ -498,11 +601,21 @@ function startCity(S, key) {
 const els = S => new Set([...S.deck.map(c => C[c.id].el), ...(S.god == 'mount' ? ['fire'] : [])]), fears = S => { const e = els(S), o = Object.keys(DEF).filter(k => e.has(DEF[k].el)); return o.length ? o : Object.keys(DEF); };
 const solid = (S, i) => S.t[i].volc || S.t[i].sea || i === S.hole;      // nothing can be built here
 const covered = (S, i) => S.dome > 0 && Math.abs(X(i) - 3) < 3 && Math.abs(Y(i) - 3) < 3;
-function raise(S, i, b) { const t = S.t[i]; t.owe = t.tall = t.zzz = 0; t.gold = 0; t.b = b; t.hp = B[b].hp; t.rub = 0; t.tree = 0; t.def = null; t.flo = 0; t.rot = 0; }
+function raise(S, i, b) { const t = S.t[i]; t.big = 0; t.owe = t.tall = t.zzz = 0; t.gold = 0; t.b = b; t.hp = B[b].hp; t.rub = 0; t.tree = 0; t.def = null; t.flo = 0; t.rot = 0; }
 function protect(S, d) { const o = S.t.map((_, i) => i).filter(i => S.t[i].b && !S.t[i].def); if (o.length) { const i = o.sort((a, b) => B[S.t[b].b].v - B[S.t[a].b].v)[Math.floor(rand(S) * Math.min(8, o.length))]; S.t[i].def = d; return i; } return -1; }
-function pull(S, n) { while (n-- > 0 && S.hand.length < 9) { if (!S.draw.length) { S.draw = shuffle(S, S.disc); S.disc = []; } if (!S.draw.length) break; S.hand.push(S.draw.pop()); } }
-function deal(S) { if (S.rel.includes('front')) shuffle(S, S.t.map((_, i) => i).filter(i => S.t[i].b && !covered(S, i))).slice(0, 5).forEach(i => { S.t[i].chg = 1; }); S.kal = 0; S.wrath = Math.min(24, 3 + (S.rel.includes('wrath') ? 1 : 0) + (S.kept || 0) + (S.next || 0)); S.kept = S.next = 0; S.rage = (S.rel.includes('simmer') ? S.rage >> 1 : 0) + (S.rel.includes('boil') ? 1 : 0); S.firsts = []; S.fallen = []; S.stopped = S.tithe = 0; S.tricks = []; S.wilds = S.rel.includes('aces') ? 2 : 0; S.gusty = S.shaky = 0; S.played = 0; S.heat = CITY[S.city].hot ? 1 : 0; S.mute = 0; S.carry = 0; const has = k => S.rel.includes(k), any = (n, f) => shuffle(S, S.t.map((_, i) => i).filter(i => !S.t[i].volc && !covered(S, i) && f(S.t[i]))).slice(0, n).map(i => S.t[i]);
-  if (!S.ecl && !has('pat') && S.god != 'sleep') { S.disc.push(...S.hand); S.hand = []; } if (S.ecl) S.wrath += S.ecl; S.ecl = 0; pull(S, 5 + (has('draw') ? 1 : 0) - (has('pat') ? 1 : 0));
+// roots creep to the free side that's closest to being closed in
+const GROW = 3, shut = (S, j) => j < 0 || S.t[j].sea || S.t[j].root || S.t[j].volc;
+function spread(S, n) { const o = [], has = i => S.t[i].root || o.includes(i); while (n-- > 0) { let b = -1, bv = -1; for (let i = 0; i < NN; i++) { if (has(i) || solid(S, i) || covered(S, i) || S.t[i].def == 'weedk' && !S.mute || !NB[i].some(j => j >= 0 && has(j))) continue; const v = NB[i].filter(j => j < 0 || has(j) || S.t[j].sea).length + (S.t[i].b ? .6 : 0) + rand(S) * .5; if (v > bv) { bv = v; b = i; } } if (b < 0) break; o.push(b); } return o; }
+const swallowed = S => S.t.map((_, i) => i).filter(i => S.t[i].b && S.t[i].root && (S.t[i].def != 'weedk' || S.mute) && NB[i].filter(j => shut(S, j)).length >= (S.rel.includes('strang') ? 3 : 4));
+// the Mason's rows and columns: which are full, or how many gaps are left
+const LINES = [...Array(N).keys()].flatMap(a => [[...Array(N).keys()].map(b => a * N + b), [...Array(N).keys()].map(b => b * N + a)]);
+const gapsOf = S => LINES.map(l => l.filter(i => !solid(S, i))).filter(l => l.length > 2).map(l => ({ l, gaps: l.filter(i => !S.t[i].slab) }));
+// the Dealer: does this number go on after the last one?
+const fits = (S, k) => k.id == 'acec' || !S.pip || !k.p || k.p == S.pip || k.p == S.pip + 1 || S.rel.includes('countd') && k.p == S.pip - 1 || S.rel.includes('circle') && S.pip == 6 && k.p == 1;
+const sideOf = (S, i) => i == 24 ? S.wind : towards(24, i), sizeOf = t => Math.max(1, t.big || 1);
+function pull(S, n) { while (n-- > 0 && S.hand.length < 9) { if (!S.draw.length) { S.draw = shuffle(S, S.disc); S.disc = []; } if (!S.draw.length) break; const c = S.draw.pop(); if (S.god == 'fate') c.p = 1 + Math.floor(rand(S) * 6); S.hand.push(c); } }
+function deal(S) { if (S.rel.includes('front')) shuffle(S, S.t.map((_, i) => i).filter(i => S.t[i].b && !covered(S, i))).slice(0, 5).forEach(i => { S.t[i].chg = 1; }); S.kal = 0; const last = S.rel.includes('overt') && S.turn >= S.turns; S.pip = 0; S.streak = S.god == 'fate' && perk(S, 2) ? 1 : 0; S.tilts = S.breathed = 0; S.wrath = Math.min(24, 3 + (last ? 2 : 0) + (S.rel.includes('wrath') ? 1 : 0) + (S.kept || 0) + (S.next || 0)); S.kept = S.next = 0; S.rage = (S.rel.includes('simmer') ? S.rage >> 1 : 0) + (S.rel.includes('boil') ? 1 : 0); S.firsts = []; S.fallen = []; S.stopped = S.tithe = 0; S.tricks = []; S.wilds = S.rel.includes('aces') ? 2 : 0; S.gusty = S.shaky = 0; S.played = 0; S.heat = CITY[S.city].hot ? 1 : 0; S.mute = 0; S.carry = 0; const has = k => S.rel.includes(k), any = (n, f) => shuffle(S, S.t.map((_, i) => i).filter(i => !S.t[i].volc && !covered(S, i) && f(S.t[i]))).slice(0, n).map(i => S.t[i]);
+  if (!S.ecl && !has('pat') && S.god != 'sleep') { S.disc.push(...S.hand); S.hand = []; } if (S.ecl) S.wrath += S.ecl; S.ecl = 0; pull(S, 5 + (last ? 2 : 0) + (has('draw') ? 1 : 0) - (has('pat') ? 1 : 0));
   if (has('cold')) for (const t of any(4, t => t.b && t.def != 'heat')) { t.ice = Math.max(t.ice, 1); t.wet = 0; } if (has('leak')) for (const t of any(4, t => !t.wet && !t.ice)) t.oil = 1;
 }
 
@@ -527,6 +640,7 @@ const MEAL = 35, power = S => Math.min(3, 1 + Math.floor((S.eat || 0) / MEAL)); 
 const down = (S, i, n) => { const o = []; let x = X(i), y = Y(i); const [a, b] = D4[S.wind]; while (n-- > 0) { const j = at(x, y); if (j < 0) break; o.push(j); x += a; y += b; } return o; };
 function topple(S, i, d) { const o = [i], n = high_(S, i) + (high_(S, i) ? (S.god == 'arch' ? 1 : 0) + (S.rel.includes('steep') ? 1 : 0) + (S.rel.includes('heavy') ? 1 : 0) : 0); for (let z = 1; z <= n; z++) { const j = at(X(i) + D4[d][0] * z, Y(i) + D4[d][1] * z); if (j >= 0) o.push(j); } return o; }
 function beamTo(a, b) { const o = [], n = Math.max(1, Math.abs(X(a) - X(b)), Math.abs(Y(a) - Y(b))); for (let z = 0; z <= n; z++) { const j = Math.round(Y(a) + (Y(b) - Y(a)) * z / n) * N + Math.round(X(a) + (X(b) - X(a)) * z / n); if (!o.includes(j)) o.push(j); } return o; }
+const nearN = (S, i, n) => S.t.map((_, j) => j).filter(j => S.t[j].b).sort((a, b) => gap(i, a) - gap(i, b) || a - b).slice(0, n);
 function aim(S, k, i) {
   if (k.id == 'again') return S.last ? aim(S, S.last, i) : [];
   const u = k.u; switch (k.id) {
@@ -534,6 +648,10 @@ function aim(S, k, i) {
     case 'meteor': return plus(i); case 'slide': { const o = [i]; let c = i; while (o.length < (u ? 6 : 4)) { const f = NB[c].filter(j => j >= 0 && !o.includes(j) && S.t[j].h <= S.t[c].h && !S.t[j].volc); if (!f.length) break; f.sort((a, b) => S.t[a].h - S.t[b].h || (S.t[b].b ? 1 : 0) - (S.t[a].b ? 1 : 0) || a - b); o.push(c = f[0]); } return o; } case 'whale': case 'rot': case 'cloud': case 'judge': case 'hail': case 'frogs': return [i, ...N8[i]];
     case 'bill': return [i, ...N8[i]]; case 'spire': { const o = down(S, i, N).filter(j => !S.t[j].b && !solid(S, j) && !covered(S, j) && !(S.beast && S.beast.i == j)); return o.slice(0, u ? 3 : 1); } case 'row': return down(S, i, u ? 7 : 4).filter(j => !S.t[j].b && !solid(S, j) && !covered(S, j)); case 'shove': return S.t[i].b ? topple(S, i, bestWay(S, i)) : [i]; case 'refl': return u ? plus(i) : [i]; case 'ray': return beamTo(i, 48 - i);
     case 'slash': return u ? [i, ...N8[i]] : plus(i); case 'hours': case 'offer': return plus(i); case 'lulla': case 'wallop': case 'relic': return [i, ...N8[i]]; case 'proces': return down(S, i, u ? 6 : 4); case 'tbomb': return [i, ...N8[i]];
+    case 'tilt': { const [a, b] = D4[sideOf(S, i)]; return S.t.map((_, j) => j).filter(j => at(X(j) + a, Y(j) + b) < 0); } case 'scoot': return S.t[i].b ? down(S, i, N) : [i]; case 'stackb': return u ? [i, ...around(i, 2)] : [i, ...N8[i]]; case 'tidy': return S.t[i].b ? [i, ...S.t.map((_, j) => j).filter(j => j != i && S.t[j].b == S.t[i].b)] : [i];
+    case 'plank': { const x = Math.max(1, Math.min(N - 3, X(i))), y = Y(i); return [-1, 0, 1, 2].map(d => at(x + d, y)); } case 'post': { const y = Math.max(1, Math.min(N - 3, Y(i))), x = X(i); return [-1, 0, 1, 2].map(d => at(x, y + d)); } case 'brick': { const x = Math.min(N - 2, X(i)), y = Math.min(N - 2, Y(i)); return [at(x, y), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1)]; } case 'crossb': return plus(i); case 'monol': return [i, ...N8[i]];
+    case 'numb': return nearN(S, i, (S.god == 'fate' && k.p) || 3); case 'pairc': return plus(i);
+    case 'seedl': return u ? [i, ...N8[i]] : plus(i); case 'runner': return down(S, i, u ? 5 : 3); case 'flyt': return S.t[i].root ? [i, ...N8[i]] : [i]; case 'oak': { const o = [i]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) for (let z = 1; z < 4; z++) { const j = at(X(i) + a * z, Y(i) + b * z); if (j >= 0) o.push(j); } return o; }
     case 'slith': return S.snake ? route(S, S.snake.b[0], i).slice(0, u ? 7 : SPAN) : [i]; case 'dash': return S.snake ? route(S, S.snake.b[0], i) : [i]; case 'fangb': return beside(S).includes(i) || S.snake && S.snake.b.includes(i) ? [i] : [];
     case 'gust': return down(S, i, u ? 5 : 3); case 'tornado': return down(S, i, u ? 7 : 5);
     case 'wave': { const [a, b] = D4[S.wind], o = []; for (let s = -1; s < 2; s++) { let x = X(i), y = Y(i); if (a) { y += s; x = a > 0 ? 0 : N - 1; } else { x += s; y = b > 0 ? 0 : N - 1; } for (let k = 0; k < (u ? 5 : 3); k++) { const j = at(x, y); if (j >= 0) o.push(j); x += a; y += b; } } return o; }
@@ -560,26 +678,38 @@ const crawl = (b, way, len) => { for (const j of way) b = [j, ...b.filter(x => x
 const needsTile = (S, k) => k.id == 'again' ? !!S.last && C[S.last.id].t != 'none' : C[k.id].t != 'none';
 const canPlay = (S, k) => S.phase == 'play' && costOf(S, k) <= S.wrath && !(k.id == 'again' && !S.last) && !(k.id == 'grem' && S.grem) && !(k.id == 'refr' && !S.lastKind) && !(C[k.id].x && !k.free && S.wrath < 1) && !(C[k.id].f && S.faith < C[k.id].f);
 
+/* ---- the Child: sliding and joining ---- */
+const stuck = (S, i) => covered(S, i) || S.t[i].def == 'glue' && !S.mute;
+function join(S, w, i, to, t, half) { const n = sizeOf(S.t[i]) + sizeOf(S.t[to]), o = lift(S, i), q = S.t[to]; q.big = n; q.hp = B[q.b].hp; q.def = q.def || o.def; q.gold = Math.max(q.gold || 0, o.gold || 0); q.owe = (q.owe || 0) + (o.owe || 0); S.joins = (S.joins || 0) + 1; if (S.rel.includes('spurt') && S.joins % 3 == 0) { S.wrath++; w.ev.push({ t: t + .3, k: 'wrath', i: to }); } w.ev.push({ t, k: 'glide', i, to, b: q.b, join: n }); }
+function slide(S, w, d, one = -1, hurt = 0, both = 0) {
+  const [a, b] = D4[d], on = j => at(X(j) + a, Y(j) + b), far = j => X(j) * a + Y(j) * b, done = new Set(), edge = Math.max(...[0, 48].map(far)); w.ev.push({ t: 0, k: one < 0 ? 'tilt' : 'nudge', i: one < 0 ? 24 : one, dir: d });
+  for (const j of (one < 0 ? S.t.map((_, j) => j).sort((p, q) => far(q) - far(p)) : [one])) {
+    const t = S.t[j]; if (!t.b || t.b == 'palace' || stuck(S, j)) continue; let k = j, n; while ((n = on(k)) >= 0 && !S.t[n].b && !solid(S, n) && !covered(S, n)) k = n; const at_ = one < 0 ? (edge - far(j)) * .05 : 0, q = n >= 0 && S.t[n].b;
+    if (q && q == t.b && !done.has(n) && !stuck(S, n)) { join(S, w, j, n, at_); done.add(n); continue; }
+    if (k != j) { const o = lift(S, j); put(S, k, o); S.t[k].tree = 0; w.ev.push({ t: at_, k: 'glide', i: j, to: k, b: o.b }); }
+    if (hurt && q && (one >= 0 || k != j)) { w.q.push({ t: at_ + .45, s: w.seq++, f: 'hit', a: [n, hurt, 'blow', d] }); if (both) w.q.push({ t: at_ + .45, s: w.seq++, f: 'hit', a: [k, hurt, 'blow', -1] }); }
+  }
+}
 /* ---- the chain: events wait in time order, each may cause more ---- */
 function play(S, n, i) {
   const h = S.hand.findIndex(c => c.n == n), k = S.hand[h]; if (!k || !canPlay(S, k)) return null;
-  const x = C[k.id].x ? (k.free ? 3 : S.wrath) + k.u : 0; S.wrath -= costOf(S, k); if (C[k.id].f) S.faith -= C[k.id].f; S.played++; S.hand.splice(h, 1); if (!k.free) S.disc.push(k); const dbl = S.rel.includes('last1') && !S.hand.length ? 2 : 1, first = S.rel.includes('twice') && !S.cityPlays; S.cityPlays = (S.cityPlays || 0) + 1;
+  const x = C[k.id].x ? (k.free ? 3 : S.wrath) + k.u : 0; S.paid = costOf(S, k); S.wrath -= S.paid; if (S.god == 'fate') { const on = fits(S, k); S.same = !!S.pip && k.p == S.pip; S.streak = S.pip ? on ? (S.streak || 0) + 1 : 0 : S.streak || 0; S.num = k.p || 3; if (k.id != 'acec') S.pip = k.p; } if (C[k.id].f) S.faith -= C[k.id].f; S.played++; S.hand.splice(h, 1); if (!k.free) S.disc.push(k); const dbl = S.rel.includes('last1') && !S.hand.length ? 2 : 1, first = S.rel.includes('twice') && !S.cityPlays; S.cityPlays = (S.cityPlays || 0) + 1;
   if (S.god == 'trick' && S.tricks) { const q = kindOf(k.id == 'again' && S.last ? S.last.id : k.id); if (q && !S.tricks.includes(q)) { S.tricks.push(q); if (S.rel.includes('luck') && S.tricks.length % 3 == 0) S.wrath++; } }
   let r; if (k.id == 'dice') { const roll = () => { const id = pick(S, DICE), o = S.t.map((_, j) => j).filter(j => S.t[j].b); return [{ id, u: 0 }, o.length ? pick(S, o) : 24]; }, a = roll(); r = run(S, a[0], a[1], 0, 0, dbl); r.as = a; const b = roll(); r.more = run(S, b[0], b[1], 1, 0, dbl); r.more.as = b; }
-  else { r = run(S, k, i, 0, x, dbl); let again = S.echo && C[k.id].el == 'song' && k.id != 'echo'; if (again) S.echo = 0; if (S.rel.includes('fuse') && S.played % 4 == 0 && !ONCE.includes(k.id)) again = 1; if (first && k.id != 'grem' || again) r.more = run(S, k, i, 1, x, dbl); } if (k.id != 'again' && C[k.id].el && C[k.id].el != '') S.last = { id: k.id, u: k.u, x }; if (S.god == 'clock' && S.firsts.length < (S.rel.includes('dejavu') ? 2 : 1) && !ONCE.includes(k.id)) S.firsts.push({ id: k.id == 'again' ? S.last.id : k.id, u: k.u, x, i }); S.rage = Math.min(12, (S.rage || 0) + 1);
+  else { r = run(S, k, i, 0, x, dbl); let again = S.echo && C[k.id].el == 'song' && k.id != 'echo'; if (again) S.echo = 0; if (S.rel.includes('fuse') && S.played % 4 == 0 && !ONCE.includes(k.id)) again = 1; if (first && k.id != 'grem' || again) r.more = run(S, k, i, 1, x, dbl); } if (k.id != 'again' && C[k.id].el && C[k.id].el != '') S.last = { id: k.id, u: k.u, x }; if (S.god == 'clock' && S.firsts.length < (S.rel.includes('dejavu') ? 2 : 1) && !ONCE.includes(k.id)) S.firsts.push({ id: k.id == 'again' ? S.last.id : k.id, u: k.u, x, i }); S.rage = Math.min(12, (S.rage || 0) + 1); if (S.rel.includes('breath_') && !S.hand.length && !S.breathed) { S.breathed = 1; pullDry(S, 2); }
   if (S.city == 'ants' && S.score < S.goal) { const o = shuffle(S, S.t.map((_, j) => j).filter(j => !S.t[j].b && !solid(S, j) && !S.t[j].tree && !(S.beast && S.beast.i == j) && !(S.snake && S.snake.b.includes(j)))).slice(0, 3); for (const j of o) raise(S, j, weigh(S, CITY.ants.pool)); r.built = o; } return r;
 }
 const ONCE = ['dice', 'grem', 'ecl', 'ffwd', 'cloud', 'volcano'];          // never repeated by the Clock or a short fuse
 const pullDry = (S, n) => pull(S, Math.min(n, S.draw.length));          // draws that can't shuffle the used cards back in, so a turn always ends
 const DICE = ['bolt', 'ember', 'gust', 'hail', 'meteor', 'sink', 'tornado', 'locust', 'ball', 'whale', 'kiln', 'toll', 'fork', 'squall', 'pool'];
 const mk = (S, dbl = 1) => ({ S, q: [], ev: [], t: 0, chain: 0, from: 0, gain: 0, fell: 0, kinds: {}, plus: 0, zap: new Set(), fire: new Set(), crack: new Set(), iced: new Set(), seq: 0, dbl });
-function chainStart(S) { let c = (S.rel.includes('three') ? 2 : 0) + (S.god == 'trick' ? tricks(S) : 0); if (S.rel.includes('eleven') && S.turn >= S.turns) c = 7; if (S.omen) { c = Math.max(c, S.omen - 1); S.omen = 0; } if (S.rel.includes('keep')) c = Math.max(c, S.carry); return c; }
+function chainStart(S) { let c = (S.rel.includes('three') ? 2 : 0) + (S.god == 'trick' ? tricks(S) : 0) + (S.streak || 0) * (S.rel.includes('roll_') ? 4 : 3) + (S.rel.includes('slowb') ? 2 * (S.turn - 1) : 0) + (S.rel.includes('packb') ? Math.floor(S.deck.length / 5) : 0) + (S.rel.includes('compa') ? S.rel.length >> 1 : 0); if (S.rel.includes('lightt') && S.paid === 0) c = Math.max(c, 3); if (S.rel.includes('eleven') && S.turn >= S.turns) c = Math.max(c, 7); if (S.omen) { c = Math.max(c, S.omen - 1); S.omen = 0; } if (S.rel.includes('keep')) c = Math.max(c, S.carry); return c; }
 // what the Fury's rage and the Idol's faith add to every hit of a card
 const strong = S => S.god == 'fury' ? S.rage || 0 : S.god == 'idol' ? Math.min(6, Math.floor(S.faith / (S.rel.includes('halo') ? 8 : 10))) : 0;
 function run(S, k, i, free, x, dbl = 1) {
   if (k.id == 'again') { k = S.last; x = k.x; } const el = C[k.id].el, u = k.u, has = r => S.rel.includes(r);
   const w = mk(S, dbl), paid = C[k.id].c > 0 && !(k.u && FREEUP.includes(k.id));
-  w.plus = strong(S); const quiet = ['', 'wet', 'oil'].includes(el) && !['wave', 'geyser'].includes(k.id) && !(k.id == 'rain' && has('flow')) || k.id == 'cloud' || C[k.id].q; if (!quiet) w.chain = w.from = chainStart(S); if (!quiet) { w.from += (has('ovat') && el == 'song' ? 3 : 0); w.chain = w.from; } if (el && !free) S.fear[el] = (S.fear[el] || 0) + 1;
+  w.plus = strong(S) + (has('heavyh') && S.paid >= 2 ? 1 : 0) + (has('sharp') && u ? 1 : 0); const quiet = ['', 'wet', 'oil'].includes(el) && !['wave', 'geyser'].includes(k.id) && !(k.id == 'rain' && has('flow')) || k.id == 'cloud' || C[k.id].q && !(k.id == 'tilt' && has('bumpy')); if (!quiet) w.chain = w.from = chainStart(S); if (!quiet) { w.from += (has('ovat') && el == 'song' ? 3 : 0); w.chain = w.from; } if (el && !free) S.fear[el] = (S.fear[el] || 0) + 1;
   const places = [i]; if (S.god == 'mirr' && C[k.id].t != 'none' && !['refl', 'ray', 'again'].includes(k.id)) { places.push(48 - i); if (S.kal || has('first4') && S.played < 2) places.push(Y(i) * N + 6 - X(i), (6 - Y(i)) * N + X(i)); }
   [...new Set(places)].forEach((i, side) => act(S, w, k, i, u, x, has, side * .35));
   settle(w);
@@ -590,6 +720,39 @@ function run(S, k, i, free, x, dbl = 1) {
 function act(S, w, k, i, u, x, has, off = 0) {
   const T = aim(S, k, i), add = (t, f, ...a) => w.q.push({ t: t + off, s: w.seq++, f, a });
   switch (k.id) {
+    // the Child
+    case 'tilt': slide(S, w, sideOf(S, i), -1, has('bumpy') ? 1 : 0, 1); S.tilts = (S.tilts || 0) + 1; if (u) pullDry(S, 1); break;
+    case 'scoot': slide(S, w, S.wind, i, u ? 3 : 1); break;
+    case 'smash': { const z = sizeOf(S.t[i]); add(0, 'hit', i, u ? 5 : 3, 'blow', -1); w.ev.push({ t: 0, k: 'thump', i }); if (z > 1) N8[i].forEach((j, q) => add(.25 + q * .04, 'hit', j, 2, 'blow', towards(i, j))); break; }
+    case 'crayon': { const t = S.t[i], o = NB[i].filter(j => j >= 0 && S.t[j].b && S.t[j].b != t.b && S.t[j].b != 'palace').sort((a, b) => B[S.t[b].b].v - B[S.t[a].b].v)[0]; if (t.b && t.b != 'palace' && o != null && !stuck(S, i)) { t.b = S.t[o].b; t.hp = B[t.b].hp; t.tall = 0; w.ev.push({ t: 0, k: 'paint', i, b: t.b }); } if (u) pullDry(S, 1); break; }
+    case 'stackb': case 'tidy': { const kinds = k.id == 'tidy' ? [S.t[i].b] : [...new Set(T.map(j => S.t[j].b))]; let z = 0; for (const b of kinds) { if (!b || b == 'palace') continue; const o = T.filter(j => S.t[j].b == b && !stuck(S, j)).sort((p, q) => square(i, p) - square(i, q) || gap(i, p) - gap(i, q)); for (const j of o.slice(1)) join(S, w, j, o[0], z++ * .07); } break; }
+    case 'copyc': if (S.t[i].b && S.t[i].b != 'palace') (u ? N8[i] : NB[i]).filter(j => j >= 0 && !S.t[j].b && !solid(S, j) && !covered(S, j)).forEach((j, z) => { raise(S, j, S.t[i].b); w.ev.push({ t: z * .1, k: 'build', i: j, b: S.t[i].b }); }); break;
+    case 'globe': { const from = S.t.map((_, j) => j).filter(j => S.t[j].b && S.t[j].b != 'palace' && !stuck(S, j)), o = from.map(j => lift(S, j)), to = shuffle(S, S.t.map((_, j) => j).filter(j => !S.t[j].b && !solid(S, j) && !covered(S, j))); w.ev.push({ t: 0, k: 'globe' }); from.forEach((j, z) => { put(S, to[z], o[z]); S.t[to[z]].tree = 0; w.ev.push({ t: .1, k: 'hopto', i: j, to: to[z], b: o[z].b }); add(1.5 + z * .05, 'hit', to[z], u ? 2 : 1, 'blow', -1); }); break; }
+    case 'tantr': S.t.map((_, j) => j).filter(j => sizeOf(S.t[j]) > 1 && S.t[j].b).forEach((j, z) => { add(z * .3, 'hit', j, 9, 'blow', -1); w.ev.push({ t: z * .3, k: 'thump', i: j }); N8[j].forEach((m, q) => add(z * .3 + .2 + q * .03, 'hit', m, u ? 3 : 2, 'blow', towards(j, m))); }); break;
+    // the Mason
+    case 'plank': case 'post': case 'brick': case 'crossb': case 'monol': case 'pebb': { const d = { pebb: u ? 3 : 1, crossb: u ? 3 : 2, monol: u ? 5 : 3 }[k.id] || (u ? 2 : 1); T.forEach((j, z) => add(z * .07, 'slab', j, d)); add(T.length * .07 + .3, 'lines'); break; }
+    case 'mortar': { const q = gapsOf(S).filter(q => q.gaps.length).sort((a, b) => a.gaps.length - b.gaps.length || b.l.reduce((v, j) => v + (S.t[j].b ? B[S.t[j].b].v : 0), 0) - a.l.reduce((v, j) => v + (S.t[j].b ? B[S.t[j].b].v : 0), 0))[0]; if (q) q.gaps.slice(0, u ? 5 : 3).forEach((j, z) => add(z * .12, 'slab', j, 1)); add(.9, 'lines'); break; }
+    case 'weight': S.t.map((_, j) => j).filter(j => S.t[j].slab && S.t[j].b).forEach((j, z) => add(.1 + z * .05, 'hit', j, u ? 2 : 1, 'blow', -1)); break;
+    case 'rainst': shuffle(S, S.t.map((_, j) => j).filter(j => !S.t[j].slab && !solid(S, j))).slice(0, u ? 11 : 8).forEach((j, z) => add(z * .12, 'slab', j, 1)); add((u ? 11 : 8) * .12 + .3, 'lines'); break;
+    // the Dealer
+    case 'numb': T.forEach((j, z) => add(z * .1, 'hit', j, u ? 2 : 1, 'blow', -1)); w.ev.push({ t: 0, k: 'dealt', i, n: S.num }); break;
+    case 'hicard': add(0, 'pierce', i, (S.num || 3) + (u ? 2 : 0)); w.ev.push({ t: 0, k: 'dealt', i, n: S.num }); break;
+    case 'acec': pullDry(S, u ? 2 : 1); w.ev.push({ t: 0, k: 'draw' }); break;
+    case 'loadd': for (const c of S.hand) c.p = S.pip || S.num || 3; if (u) pullDry(S, 1); w.ev.push({ t: 0, k: 'draw' }); break;
+    case 'redeal': { const n = S.hand.length + (u ? 1 : 0), old = S.hand; S.hand = []; pullDry(S, n); S.disc.push(...old); w.ev.push({ t: 0, k: 'draw' }); break; }
+    case 'cutd': { const n = S.hand.length; pullDry(S, u ? 2 : 1); for (const c of S.hand.slice(n)) c.p = S.pip || 3; w.ev.push({ t: 0, k: 'draw' }); break; }
+    case 'pairc': T.forEach((j, z) => add(z * .07, 'hit', j, S.same ? (u ? 5 : 3) : 1, 'blow', z ? towards(i, j) : -1)); w.ev.push({ t: 0, k: 'dealt', i, n: S.num }); break;
+    case 'straig': { const o = shuffle(S, S.t.map((_, j) => j).filter(j => S.t[j].b)); for (let z = 0; z < 4 * (S.streak || 0) && o.length; z++) add(z * .14, 'hit', o[z % o.length], u ? 2 : 1, 'blow', -1); w.ev.push({ t: 0, k: 'dealt', i: 24, n: S.num, big: 1 }); break; }
+    case 'flushc': case 'royal': { const d = k.id == 'royal' ? Math.min(S.streak || 0, u ? 9 : 4) : S.streak >= 3 ? (u ? 3 : 2) : 1; if (d) S.t.forEach((t, j) => t.b && add(.1 + square(24, j) * .22 + (j % 5) * .03, 'hit', j, d, 'blow', -1)); w.ev.push({ t: 0, k: 'dealt', i: 24, n: S.num, big: 1 }); if (k.id == 'royal') { S.streak = 0; S.pip = 0; } break; }
+    // the Garden
+    case 'seedl': case 'runner': T.forEach((j, z) => add(z * .08, 'root', j)); add(T.length * .08 + .2, 'under'); break;
+    case 'goodr': { const o = spread(S, u ? 10 : 6); w.ev.push({ t: 0, k: 'drizzle' }); o.forEach((j, z) => add(.2 + z * .1, 'root', j)); add(.4 + o.length * .1, 'under'); break; }
+    case 'flyt': { const had = S.t[i].root; add(0, 'hit', i, u ? 5 : 3, 'root', -1); w.ev.push({ t: 0, k: 'chomp', i }); if (had) N8[i].forEach((j, z) => add(.25 + z * .04, 'hit', j, 1, 'root', -1)); break; }
+    case 'thorns': S.t.map((_, j) => j).filter(j => S.t[j].root && S.t[j].b).forEach((j, z) => add(.1 + z * .06, 'hit', j, u ? 2 : 1, 'root', -1)); break;
+    case 'pollen': shuffle(S, S.t.map((_, j) => j).filter(j => S.t[j].b && !S.t[j].root && !covered(S, j))).slice(0, u ? 4 : 2).forEach((j, z) => add(z * .15, 'root', j)); add(.7, 'under'); break;
+    case 'harv': { const n = Math.min(5, Math.floor(S.t.filter(t => t.root).length / (u ? 6 : 9))); S.wrath += n; w.ev.push({ t: 0, k: 'harvest', n, to: S.t.map((_, j) => j).filter(j => S.t[j].root) }); break; }
+    case 'burno': { const o = S.t.map((_, j) => j).filter(j => S.t[j].root), near = [...new Set(o.flatMap(j => [j, ...NB[j]]))].filter(j => j >= 0); w.ev.push({ t: 0, k: 'burnoff', to: o }); for (const j of o) S.t[j].root = 0; near.filter(j => S.t[j].b).forEach((j, z) => add(.35 + z * .07, 'hit', j, u ? 5 : 3, 'fire', -1)); break; }
+    case 'oak': T.forEach(j => { const d = square(i, j); add(d * .18, 'root', j); add(d * .18 + .08, 'hit', j, u ? 3 : 2, 'root', d ? towards(i, j) : -1); }); add(1.1, 'under'); break;
     case 'jab': add(0, 'hit', i, u ? 2 : 1, 'blow', -1); pullDry(S, 1); break;
     case 'slash': T.forEach((j, z) => add(z * .08, 'hit', j, 1, 'blow', z ? towards(i, j) : -1)); w.ev.push({ t: 0, k: 'swipe', i }); break;
     case 'temper': S.rage += u ? 3 : 2; w.ev.push({ t: 0, k: 'fume2', i: 24 }); break;
@@ -758,7 +921,7 @@ function tickAll(S, w, t0) { let z = 0; S.t.forEach((q, j) => { if (!q.tnt) retu
 function owe(S, w, j, n, t) { if (!S.t[j].b || covered(S, j)) return; S.t[j].owe = (S.t[j].owe || 0) + n; w.ev.push({ t, k: 'owe', i: j, n: S.t[j].owe }); }
 function settle(w) { let n = 0; while (w.q.length && n++ < 4000) { let b = 0; for (let a = 1; a < w.q.length; a++) { const p = w.q[a], q = w.q[b]; if (p.t < q.t || p.t == q.t && p.s < q.s) b = a; } const e = w.q.splice(b, 1)[0]; w.t = e.t; DO[e.f](w, ...e.a); } }
 function close(S, w, k, i) {
-  let gain = w.gain; const kinds = Object.keys(w.kinds).length, mix = S.rel.includes('mix') && kinds >= 3; if (mix) gain *= 2; gain *= w.dbl || 1;
+  let gain = w.gain + (S.rel.includes('finale') && w.last ? w.last * 2 : 0); const kinds = Object.keys(w.kinds).length, mix = S.rel.includes('mix') && kinds >= 3; if (mix) gain *= 2; gain *= w.dbl || 1;
   S.score += gain; S.total += gain; S.best = Math.max(S.best, gain); S.bestChain = Math.max(S.bestChain, w.chain); if (w.fell) S.carry = w.chain;
   return { k: k && k.id, i, ev: w.ev, gain, fell: w.fell, chain: w.chain, from: w.from, mix, kinds, dom: w.dom || 0, dbl: w.dbl == 2 && w.gain > 0 };
 }
@@ -781,7 +944,7 @@ function split(S, i, n, o) {
 const high_ = (S, j) => S.t[j].tall || S.t[j].b && B[S.t[j].b].tall || 0;
 // which way a tall building does the most when it topples
 function bestWay(S, i) { const n = high_(S, i) + (S.god == 'arch' ? 1 : 0) + (S.rel.includes('steep') ? 1 : 0) + (S.rel.includes('heavy') ? 1 : 0); let b = S.wind, bv = -1; D4.forEach(([a, c], d) => { let v = d == S.wind ? .1 : 0; for (let z = 1; z <= n; z++) { const j = at(X(i) + a * z, Y(i) + c * z); if (j >= 0 && S.t[j].b) v += 1 + (high_(S, j) ? 1.5 : 0) + B[S.t[j].b].v / 200; } if (v > bv) { bv = v; b = d; } }); return b; }
-const GUARD = { blow: 'brace', wind: 'brace', ice: 'brace', water: 'brace', beast: 'fence', snake: 'fence' }, SHUT = { dream: 'alarm', debt: 'lawyer', light: 'curtain', song: 'muff', ghost: 'salt', bug: 'spray', pull: 'anchor' };
+const GUARD = { blow: 'brace', wind: 'brace', ice: 'brace', water: 'brace', beast: 'fence', snake: 'fence' }, SHUT = { dream: 'alarm', debt: 'lawyer', light: 'curtain', song: 'muff', ghost: 'salt', bug: 'spray', pull: 'anchor', root: 'weedk' };
 const DO = {
   blowup(w, i, more) { const S = w.S, t = S.t[i], n = (t.tnt || 0) + (more || 0) + (S.rel.includes('wound') ? 1 : 0); if (!t.tnt) return; t.tnt = t.tick = 0; say(w, 'boom', i, { b: 1 }); [i, ...N8[i]].forEach(j => DO.hit(w, j, n, 'blow', j == i ? -1 : towards(i, j))); },
   slither(w, j, n) { const S = w.S, q = S.snake; if (!q) return; const from = q.b[0]; q.b = crawl(q.b, [j], q.len); say(w, 'slither', j, { from, len: q.len }); DO.hit(w, j, n, 'snake', from == j ? -1 : towards(from, j)); },
@@ -791,7 +954,7 @@ const DO = {
     if (kind == 'wind' && t.b && S.god == 'gale') return toss(w, i, dir < 0 ? S.wind : dir, n + (S.gusty || 0) + (S.rel.includes('head') ? 1 : 0));
     if (ice && !['zap', 'fire', 'water', 'pull', 'ghost', 'bug'].includes(kind)) later(w, .1, 'crack', i, 1);
     if (t.tree && ['wind', 'blow', 'beast'].includes(kind)) { t.tree = 0; say(w, 'tree', i); }
-    if (!t.b) return; const b = B[t.b]; let d = n; if (kind == 'zap' && b.m == 'steel') d++; if (kind == 'wind') d += (S.gusty || 0) + (S.rel.includes('head') ? 1 : 0); if (kind == 'fire') d += (b.m == 'wood' ? 1 : 0) + (S.god == 'furnace' ? 1 : 0); d += w.plus; if (ice) d *= 2; if (t.zzz) d *= 2; const df = safe(S, t); if (df && df == GUARD[kind]) d--; if (d <= 0 || df && df == SHUT[kind]) { say(w, 'block', i); return; }
+    if (!t.b) return; const b = B[t.b]; let d = n; if (kind == 'zap' && b.m == 'steel') d++; if (kind == 'wind') d += (S.gusty || 0) + (S.rel.includes('head') ? 1 : 0); if (kind == 'fire') d += (b.m == 'wood' ? 1 : 0) + (S.god == 'furnace' ? 1 : 0); d += w.plus; if (S.city == 'wall' && NB[i].filter(j => j >= 0 && S.t[j].b).length > 2) d--; if (ice) d *= 2; if (t.zzz) d *= 2; const df = safe(S, t); if (df && df == GUARD[kind]) d--; if (d <= 0 || df && df == SHUT[kind]) { say(w, 'block', i); return; }
     w.kinds[kind] = 1; if (dir >= 0) t.dir = dir;
     if ((kind == 'wind' || push) && (b.tall || t.tall)) d = Math.max(d, t.hp);                                                    // wind knocks tall things straight over
     t.hp -= d; if (t.hp <= 0) fall(w, i, dir, kind); else say(w, 'crack', i, { hp: t.hp });
@@ -857,6 +1020,12 @@ const DO = {
     let all = n; for (const [j, k, left] of g) { say(w, 'bees', j, { from: o.seen.length == g.length ? o.from ?? i : i, n: k, left, all }); all -= k + left; later(w, .45, 'sting', j, k * o.mul * (S.t[j].honey ? 2 : 1)); o.out++; later(w, .75, 'seek', j, left, o); } },
   sting(w, i, n) { DO.hit(w, i, n, 'bug', -1); },
   spout(w, i, n) { const t = w.S.t[i], was = t.wet; if (t.wet == 1) t.wet = 0; say(w, was ? 'spout' : 'steam', i); DO.hit(w, i, n, 'blow', -1); },
+  slab(w, i, n) { const S = w.S, t = S.t[i]; if (solid(S, i)) return; say(w, 'stone', i); if (!covered(S, i)) { t.slab = 1; t.tree = 0; } DO.hit(w, i, n, 'blow', -1); },
+  lines(w) { const S = w.S, o = gapsOf(S).filter(q => q.gaps.length <= (S.rel.includes('grout') ? 1 : 0)); if (!o.length) return; const T = [...new Set(o.flatMap(q => q.l))]; if (!S.lines && perk(S, 2) && S.god == 'mason') S.wrath += 2; S.lines = (S.lines || 0) + o.length; if (S.rel.includes('mark')) S.wrath += o.length; say(w, 'lines', T[0], { to: T, n: o.length }); T.forEach((j, z) => { S.t[j].slab = 0; later(w, .4 + z * .04, 'hit', j, 6, 'blow', -1); }); w.chain += 3 * o.length; },
+  pierce(w, i, n) { const S = w.S, t = S.t[i], hp = t.b ? t.hp : 0; DO.hit(w, i, n, 'blow', -1); const rest = n + w.plus - Math.max(1, hp); if (rest - w.plus < 1 || t.b) return; const j = nearest(S, i, j => j != i); if (j >= 0) later(w, .3, 'pierce', j, rest - w.plus); },
+  root(w, i) { const S = w.S, t = S.t[i]; if (solid(S, i) || covered(S, i) || t.root) return; if (t.b && safe(S, t) == 'weedk') { say(w, 'block', i); return; } t.root = 1; say(w, 'root', i); },
+  under(w) { swallowed(w.S).forEach((j, z) => later(w, .1 + z * .12, 'pulld', j)); },
+  pulld(w, i) { if (!w.S.t[i].b) return; say(w, 'under', i); DO.hit(w, i, 12, 'root', -1); },
   owed(w, i, n) { const S = w.S, t = S.t[i]; if (!t.b || covered(S, i)) return; t.owe = (t.owe || 0) + n; say(w, 'owe', i, { n: t.owe }); },
   pay(w, i, mul, keep) { const S = w.S, t = S.t[i], n = (t.owe || 0) * mul; if (!n || !t.b) return; if (safe(S, t) == 'lawyer') { say(w, 'block', i); return; } w.due = [i, t.owe]; t.owe = keep ? Math.floor(t.owe / 2) : 0; say(w, 'pay', i, { n }); DO.hit(w, i, n, 'debt', -1); w.due = null; },
   shove(w, i, d) { const S = w.S, t = S.t[i]; if (!t.b) return; const dir = d ?? bestWay(S, i); say(w, 'shove', i, { dir }); DO.hit(w, i, 1, 'domino', dir, high_(S, i) ? 1 : 0); },
@@ -865,8 +1034,8 @@ const DO = {
   spin(w, i) { const S = w.S, t = S.t[i]; say(w, 'spin', i); if (!w.load) w.load = t.oil ? 'oil' : t.wet ? 'flood' : t.volc ? 'fire' : ''; DO.hit(w, i, 1, 'wind', S.wind); if (w.fire.size && !w.load) w.load = 'fire'; if (w.load == 'fire') later(w, .1, 'fire', i, 1); else if (w.load) later(w, .1, w.load, i); },
   bugs(w, i, n) { const S = w.S, t = S.t[i]; say(w, 'bugs', i); if (t.tree) { t.tree = 0; say(w, 'tree', i); } if (t.b && B[t.b].m == 'wood') DO.hit(w, i, 2, 'bug', -1); else if (t.b) DO.hit(w, i, 1, 'bug', -1); if (n > 0) { const o = S.t.map((_, j) => j).filter(j => S.t[j].b && B[S.t[j].b].m == 'wood'); if (o.length) { o.sort((a, b) => Math.hypot(X(a) - X(i), Y(a) - Y(i)) - Math.hypot(X(b) - X(i), Y(b) - Y(i))); later(w, .7, 'bugs', o[0], n - 1); } } }
 };
-const KEEP = ['b', 'hp', 'def', 'gold', 'rot', 'owe', 'tall', 'zzz'];
-const lift = (S, i) => { const t = S.t[i], o = {}; for (const k of KEEP) o[k] = t[k]; t.b = null; t.hp = 0; t.def = null; t.gold = 0; t.rot = 0; t.flo = 0; t.owe = t.tall = t.zzz = 0; return o; }, put = (S, i, o) => { for (const k of KEEP) S.t[i][k] = o[k]; S.t[i].rub = 0; };
+const KEEP = ['b', 'hp', 'def', 'gold', 'rot', 'owe', 'tall', 'zzz', 'big'];
+const lift = (S, i) => { const t = S.t[i], o = {}; for (const k of KEEP) o[k] = t[k]; t.b = null; t.hp = 0; t.def = null; t.gold = 0; t.rot = 0; t.flo = 0; t.owe = t.tall = t.zzz = t.big = 0; return o; }, put = (S, i, o) => { for (const k of KEEP) S.t[i][k] = o[k]; S.t[i].rub = 0; };
 function toss(w, i, dir, n) {                    // the Gale: hit by wind, thrown to the next tile
   const S = w.S, t = S.t[i]; if (safe(S, t) == 'brace') { say(w, 'block', i); w.kinds.wind = 1; t.hp -= n; if (t.hp <= 0) fall(w, i, dir, 'wind'); return; } let j = i; do j = at(X(j) + D4[dir][0], Y(j) + D4[dir][1]); while (j >= 0 && !S.t[j].b && !solid(S, j)); const far = j < 0 ? 0 : gap(i, j); w.kinds.wind = 1; if (t.tree) t.tree = 0;
   if (j < 0) { if (S.rel.includes('stones')) t.gold = Math.max(1, t.gold) * 2; say(w, 'toss', i, { to: -1, dir, b: t.b, dt: 1.3 }); fall(w, i, -1, 'wind', 1); t.rub = 0; return; }
@@ -876,7 +1045,7 @@ function boom(w, i, n, dt) { n += w.more || 0; const S = w.S, big = S.rel.includ
 DO.boomNow = (w, i, n, big) => { const S = w.S; say(w, 'boom', i); if (big) for (const j of NB[i]) if (j >= 0 && !S.t[j].wet && !S.t[j].volc && !S.t[j].sea) S.t[j].oil = 1; (S.rel.includes('blast') ? N8[i] : NB[i]).forEach((j, d) => { if (j < 0) return; DO.hit(w, j, n, 'blow', S.rel.includes('blast') ? towards(i, j) : d); later(w, .3, 'fire', j, 1); }); };
 function fall(w, i, dir, kind, fly) {          // a building comes down
   const S = w.S, t = S.t[i], k = t.b, b = B[k]; if (!k) return; const had = t.def; t.b = null; t.hp = 0; t.rub = t.sea ? 0 : 1; t.def = null; t.flo = 0; t.zzz = 0; w.fell++; S.lastKind = k; if (S.god == 'clock') S.fallen.push([i, k]); if (S.tithe && ++S.tithed % S.tithe == 0) { S.faith++; w.ev.push({ t: w.t, k: 'faith', n: 1, i }); } if (S.snake && kind == 'snake' && ++S.snake.ate % 3 == 0 && S.snake.len < 18) S.snake.len++; if (S.god == 'grave' && kind != 'ghost') t.gho = 1; if (S.god == 'hive' && kind == 'bug') { t.honey = 1; w.ev.push({ t: w.t + .3, k: 'honey', i }); }
-  const ice = t.ice, gold = t.gold; t.gold = 0; t.rot = 0; w.chain += Math.max(1, t.frog); if (b.tall && S.rel.includes('sky')) w.chain++; if (w.chain >= 15 && S.rel.includes('snow')) w.chain++; if (had && S.rel.includes('grudge')) w.chain += 4; let v = k == 'spire' && S.rel.includes('marble') ? 80 : b.v; if (kind == 'debt' && S.rel.includes('seize')) v *= 2; if (S.rel.includes('homes') && ['hut', 'barn', 'house'].includes(k)) v *= 3; if (S.rel.includes('steel') && b.m == 'steel') v *= 2; if (gold) v *= gold; const got = v * w.chain; w.gain += got; say(w, 'fall', i, { b: k, dir, x: w.chain, got, sum: w.gain, fly, kind });
+  const ice = t.ice, gold = t.gold; t.gold = 0; t.rot = 0; const big = sizeOf(t); t.big = 0; w.chain += Math.max(1, t.frog) + big - 1; if (S.rel.includes('change') && (S.tally = (S.tally || 0) + 1) % 15 == 0) { S.faith++; w.ev.push({ t: w.t, k: 'faith', n: 1, i }); } if (b.tall && S.rel.includes('sky')) w.chain++; if (w.chain >= 15 && S.rel.includes('snow')) w.chain++; if (had && S.rel.includes('grudge')) w.chain += 4; let v = k == 'spire' && S.rel.includes('marble') ? 80 : b.v; if (kind == 'debt' && S.rel.includes('seize')) v *= 2; if (S.rel.includes('homes') && ['hut', 'barn', 'house'].includes(k)) v *= 3; if (S.rel.includes('steel') && b.m == 'steel') v *= 2; if (gold) v *= gold; if (big > 1) v *= (2 * big - 1) * (big > 2 && S.rel.includes('favt') ? 2 : 1); if (S.rel.includes('lucky7') && w.fell % 7 == 0) v *= 5; const got = v * w.chain; w.gain += got; w.last = got; if (S.rel.includes('rattle') && w.fell % 4 == 0) for (const j of NB[i]) if (j >= 0) later(w, .3, 'hit', j, 1, 'blow', towards(i, j)); say(w, 'fall', i, { big, b: k, dir, x: w.chain, got, sum: w.gain, fly, kind });
   if (S.god == 'choir' && !(w.sung = w.sung || []).includes(k) && w.sung.length < (S.rel.includes('canon') ? 2 : 1)) { w.sung.push(k); const o = S.t.map((_, j) => j).filter(j => j != i && S.t[j].b == k); if (o.length) say(w, 'sing', i, { all: 1 }); for (const j of o) { w.ev.push({ t: w.t + .5, k: 'sing', i: j }); later(w, .6, 'hit', j, S.rel.includes('reson') ? 2 : 1, 'song', -1); } }
   { const o = w.due && w.due[0] == i ? w.due[1] : t.owe || 0; t.owe = 0; if (o && w.crash) for (const j of NB[i]) if (j >= 0 && S.t[j].b && !covered(S, j)) { later(w, .3, 'owed', j, Math.max(1, Math.ceil(o / 2)) + w.crash - 1); later(w, .6, 'pay', j, 1); } if (o && S.rel.includes('heirs')) { const j = nearest(S, i); if (j >= 0) later(w, .3, 'owed', j, 2); } }
   if (S.rel.includes('match') && !solid(S, 48 - i) && S.t[48 - i].b == k) later(w, .5, 'hit', 48 - i, 2, 'light', -1);
@@ -905,7 +1074,7 @@ function lava(w, i, more) {                      // lava never runs uphill, and 
 const CREEP = 8;
 /* ---- the city's turn ---- */
 function endTurn(S) {
-  const log = { chains: [], built: [], def: [], wind: 0, walk: null }; const keep = S.ecl || S.rel.includes('pat') || S.god == 'sleep'; if (S.god == 'sleep') S.kept = S.wrath + (S.rel.includes('dayoff') && !S.played ? 2 : 0); if (S.rel.includes('vault')) S.faith += 2; S.hand = S.hand.filter(k => !k.free); if (!keep) { S.disc.push(...S.hand); S.hand = []; }
+  const log = { chains: [], built: [], def: [], wind: 0, walk: null }; S.paid = null; if (S.god == 'fate') { S.streak = 0; S.pip = 0; } const keep = S.ecl || S.rel.includes('pat') || S.god == 'sleep'; if (S.god == 'sleep') S.kept = S.wrath + (S.rel.includes('dayoff') && !S.played ? 2 : 0); if (S.rel.includes('vault')) S.faith += 2; S.hand = S.hand.filter(k => !k.free); if (!keep) { S.disc.push(...S.hand); S.hand = []; }
   for (let i = 0; i < NN; i++) if (S.t[i].volc) { const w = mk(S); w.chain = w.from = chainStart(S); lava(w, i, 0); settle(w); log.chains.push(close(S, w, { id: 'volcano' }, i)); }
   for (const q of S.clouds || []) { const o = shuffle(S, [q.i, ...N8[q.i]].filter(j => S.t[j].b)).slice(0, q.n), w = mk(S); if (!o.length) continue; w.chain = w.from = chainStart(S); o.forEach((j, z) => w.q.push({ t: z * 1.2, s: w.seq++, f: 'zap', a: [j, 1] })); settle(w); log.chains.push(close(S, w, { id: 'cloud' }, q.i)); }
   // what the gods leave behind keeps working: frost bites, floating things drop, ghosts, nests, the black hole
@@ -920,21 +1089,24 @@ function endTurn(S) {
   if (S.hole != null) after('hole', S.hole, (w, add) => add(0, 'suck', S.hole, 1 + (S.reach || 0), 0)); if (S.once) { S.once = 0; S.reach--; }
   { const o = all(t => t.gho); if (o.length && S.god == 'grave') after('ghosts', o[0], (w, add) => o.forEach((i, z) => add(z * .22, 'haunt', i, 0))); }
   { const o = all(t => t.nest); if (o.length && S.god == 'hive') after('nests', o[0], (w, add) => o.forEach((i, z) => add(z * .5, 'seek', i, Math.max(2, S.t[i].nest) * (S.jelly ? 2 : 1), { seen: [], mul: 1, from: i }))); S.extra = S.jelly = 0; }
+  if (S.god == 'root') after('roots', S.t.findIndex(t => t.root), (w, add) => { const o = spread(S, GROW + (S.rel.includes('mulch') ? 2 : 0) + (perk(S, 2) ? 1 : 0)); o.forEach((j, z) => add(z * .15, 'root', j)); add(o.length * .15 + .2, 'under'); });
   if (S.score >= S.goal) { win(S); return log; }
   S.turn++; if (S.turn > S.turns) { S.over = -1; S.phase = 'over'; return log; }
   // debts grow, water dries, ice thaws, rubble is rebuilt
   if (S.god == 'debt') for (const t of S.t) if (t.owe && t.b) t.owe += S.rel.includes('usury') ? 2 : 1;
   if (S.god == 'winter') { const e = shuffle(S, all((t, i) => !t.ice && !t.volc && !covered(S, i) && t.def != 'heat' && NB[i].some(j => j >= 0 && S.t[j].ice))).slice(0, CREEP + (S.rel.includes('black') ? 6 : 0)); for (const i of e) { S.t[i].ice = S.t[i].wet == 2 && !S.t[i].sea ? 2 : 1; S.t[i].wet = 0; S.t[i].oil = 0; } log.creep = e; }
-  for (const t of S.t) { if (t.ice == 1 && S.god != 'winter') { t.ice = 0; t.wet = t.sea ? 2 : 1; t.age = 0; } else if (t.wet == 1 && S.god != 'tide' && (t.age = (t.age || 0) + 1) > (CITY[S.city].hot ? 0 : 1)) { t.wet = 0; t.age = 0; } t.frog = 0; t.flo = 0; if (t.b && !t.rot && !t.zzz && !S.stopped && !t.ice && !(t.wet && S.god == 'tide')) t.hp = Math.min(B[t.b].hp, t.hp + 1); }
+  for (const t of S.t) { if (t.ice == 1 && S.god != 'winter') { t.ice = 0; t.wet = t.sea ? 2 : 1; t.age = 0; } else if (t.wet == 1 && S.god != 'tide' && (t.age = (t.age || 0) + 1) > (CITY[S.city].hot ? 0 : 1)) { t.wet = 0; t.age = 0; } t.frog = 0; t.flo = 0; if (t.b && t.b != 'palace' && !S.rel.includes('norep') && !t.rot && !t.zzz && !S.stopped && !t.ice && !(t.wet && S.god == 'tide')) t.hp = Math.min(B[t.b].hp, t.hp + 1); }
+  { const K = CITY[S.city], some = (n, f) => shuffle(S, all((t, i) => !solid(S, i) && !covered(S, i) && f(t))).slice(0, n); if (K.frost) for (const i of some(K.frost, t => !t.ice && t.wet < 2 && t.def != 'heat')) { S.t[i].ice = 1; S.t[i].wet = 0; S.t[i].oil = 0; } if (K.pour) for (const i of some(K.pour, t => !t.wet && !t.ice)) { S.t[i].wet = 1; S.t[i].age = 0; S.t[i].oil = 0; }
+    if (K.sink && all(t => !t.sea).length > 22) { log.sunk = shuffle(S, all((t, i) => !solid(S, i) && !t.nest && !(S.beast && S.beast.i == i) && !(S.snake && S.snake.b.includes(i)) && NB[i].some(j => j < 0 || S.t[j].sea))).sort((a, b) => S.t[a].h - S.t[b].h).slice(0, K.sink); for (const i of log.sunk) S.t[i] = { ...tile(), sea: 1, wet: 2, h: 0 }; } }
   const rub = shuffle(S, S.t.map((_, i) => i).filter(i => !S.t[i].b && !solid(S, i) && !S.t[i].tree && !(S.beast && S.beast.i == i) && !(S.snake && S.snake.b.includes(i)))), full = S.t.filter(t => t.b).length, n = Math.min(rub.length, Math.max(3, Math.round(((22 + Math.min(12, S.stage)) * Math.min(1, S.t.filter(t => !t.sea).length / 46) - full) * .55))) * (S.stopped ? 0 : 1); for (const i of rub.slice(0, n)) { raise(S, i, weigh(S, CITY[S.city].pool)); log.built.push(i); }
   if (!(S.rel.includes('slow') && S.turn <= 3) && !S.stopped) { const f = Object.entries(S.fear).filter(([e]) => Object.values(DEF).some(d => d.el == e)).sort((a, b) => b[1] - a[1])[0]; if (f) { const d = Object.keys(DEF).find(k => DEF[k].el == f[0]); for (let z = 0; z < 1 + Math.floor((S.stage + 1) / 3); z++) { const i = protect(S, d); if (i >= 0) log.def.push([i, d]); } } } S.fear = {};
   if (S.rel.includes('tide')) S.t.map((_, i) => i).filter(i => !S.t[i].wet && !S.t[i].ice && !S.t[i].volc).sort((a, b) => S.t[a].h - S.t[b].h).slice(0, 4).forEach(i => { S.t[i].wet = 1; S.t[i].age = 0; });
-  if (S.city == 'walk') { log.walk = S.wind; const [a, b] = D4[S.wind], K = ['b', 'hp', 'def', 'tree', 'rub', 'gold', 'rot', 'owe', 'tall', 'zzz'], old = S.t.map(t => K.map(k => t[k])); for (let i = 0; i < NN; i++) { if (solid(S, i)) continue; let x = X(i), y = Y(i), g = 0, j; do { x = (x - a + N) % N; y = (y - b + N) % N; j = at(x, y); } while (solid(S, j) && g++ < 8); K.forEach((k, z) => { S.t[i][k] = old[j][z]; }); } }
+  if (S.city == 'walk') { log.walk = S.wind; const [a, b] = D4[S.wind], K = ['b', 'hp', 'def', 'tree', 'rub', 'gold', 'rot', 'owe', 'tall', 'zzz', 'big'], old = S.t.map(t => K.map(k => t[k])); for (let i = 0; i < NN; i++) { if (solid(S, i)) continue; let x = X(i), y = Y(i), g = 0, j; do { x = (x - a + N) % N; y = (y - b + N) % N; j = at(x, y); } while (solid(S, j) && g++ < 8); K.forEach((k, z) => { S.t[i][k] = old[j][z]; }); } }
   const nw = Math.floor(rand(S) * 4); if (nw != S.wind) { S.wind = nw; log.wind = 1; }
   deal(S); return log;
 }
 const won = S => S.score >= S.goal;
-function win(S) { S.phase = 'won'; const left = S.turns - S.turn, over = S.score / S.goal; S.pay = { base: 4 + Math.floor(S.stage / 2), left: left * 3, over: Math.min(5, Math.floor(Math.log2(over) * 2)), saved: Math.min(5, Math.floor(S.faith / 5)), plate: S.rel.includes('plate') ? 5 : 0 }; if (S.god == 'hive') { S.pay.bees = Math.floor(S.t.filter(t => t.honey).length / HONEY); S.bees += S.pay.bees; } S.faith += S.pay.base + S.pay.left + S.pay.over + S.pay.saved + S.pay.plate; const bossy = CITY[S.city].boss; S.stage++; S.gift = bossy ? rels(S, 3) : null; if (S.stage >= RUN && !S.endless) { S.over = 1; S.phase = 'over'; return; } S.offer = cards(S, S.lv > 9 && S.god == 'trick' ? 4 : 3, S.stage); }
+function win(S) { S.phase = 'won'; const left = S.turns - S.turn, over = S.score / S.goal; S.pay = { base: 4 + Math.floor(S.stage / 2), left: left * 3, over: Math.min(5, Math.floor(Math.log2(over) * 2)), saved: Math.min(5, Math.floor(S.faith / 5)), plate: S.rel.includes('plate') ? 5 : 0, early: S.rel.includes('early') && S.turn == 1 ? 6 : 0 }; if (S.god == 'hive') { S.pay.bees = Math.floor(S.t.filter(t => t.honey).length / HONEY); S.bees += S.pay.bees; } S.faith += S.pay.base + S.pay.left + S.pay.over + S.pay.saved + S.pay.plate + S.pay.early; const bossy = CITY[S.city].boss; S.stage++; S.gift = bossy ? rels(S, 3) : null; if (S.stage >= RUN && !S.endless) { S.over = 1; S.phase = 'over'; return; } S.offer = cards(S, S.lv > 9 && S.god == 'trick' ? 4 : 3, S.stage); }
 function goOn(S) { S.endless = 1; S.over = 0; S.phase = 'won'; S.gift = rels(S, 3); S.offer = cards(S, S.lv > 9 && S.god == 'trick' ? 4 : 3, S.stage); }          // a finished run can carry on without an end
 /* ---- rewards and the temple ---- */
 function mine(S) { const g = GOD[S.god], l = g.learn.split(' '), k0 = learnt(S.god, S.lv ?? 6); return Object.keys(C).filter(k => C[k].own == S.god ? !l.includes(k) || k0.includes(k) : g.own.split(' ').includes(k) && isOpen(S, k)); }
@@ -953,13 +1125,13 @@ function next(S) { S.phase = 'map'; const o = shuffle(S, Object.keys(CITY).filte
 function once(S, k, i, z) {
   const c = JSON.parse(JSON.stringify(S)), dice = c.rng = 40503 * (z + 1) | 0; if (c.mist) c.t.forEach((t, j) => { if (c.mist[j]) { t.b = null; t.hp = 0; t.tree = 0; t.def = null; } });          // what's under the mist can't be known
   const was = c.t.map(t => t.b && t.hp), r = play(c, k.n, i); if (!r) return null; const ev = [...r.ev, ...(r.more ? r.more.ev : [])], down = [...new Set(ev.filter(e => e.k == 'fall').map(e => e.i))].sort((a, b) => a - b);
-  return { dice: c.rng != dice, fell: r.fell + (r.more ? r.more.fell : 0), gain: c.score - S.score, down, hurt: c.t.filter((t, j) => t.b && was[j] && t.hp < was[j]).length, glass: S.dome - c.dome, any: ev.some(e => ['hit', 'zap', 'fire', 'boom'].includes(e.k)) };
+  return { dice: c.rng != dice, fell: r.fell + (r.more ? r.more.fell : 0), gain: c.score - S.score, down, hurt: ev.some(e => ['glide', 'hopto'].includes(e.k)) ? new Set(ev.filter(e => e.k == 'crack' && c.t[e.i].b).map(e => e.i)).size : c.t.filter((t, j) => t.b && was[j] && t.hp < was[j]).length, glass: S.dome - c.dome, any: ev.some(e => ['hit', 'zap', 'fire', 'boom'].includes(e.k)), joins: ev.filter(e => e.join).length, rows: ev.reduce((a, e) => a + (e.k == 'lines' ? e.n : 0), 0), roots: ev.filter(e => e.k == 'root').length, slabs: ev.filter(e => e.k == 'stone').length };
 }
 function foresee(S, k, i) {
   if (!canPlay(S, k)) return null; let o; try { o = [once(S, k, i, 0)]; if (!o[0]) return null; } catch { return null; } const key = r => [r.fell, r.gain, r.hurt, r.down].join(); if (o[0].dice) for (let z = 1; z < 10; z++) o.push(once(S, k, i, z)); const chance = o.some(r => key(r) != key(o[0]));
   const min = f => Math.min(...o.map(f)), max = f => Math.max(...o.map(f)), sure = o[0].down.filter(j => o.every(r => r.down.includes(j))), maybe = [...new Set(o.flatMap(r => r.down))].filter(j => !sure.includes(j));
-  return { chance, lo: min(r => r.fell), hi: max(r => r.fell), gain: o.reduce((a, r) => a + r.gain, 0) / o.length, least: min(r => r.gain), most: max(r => r.gain), hurt: max(r => r.hurt), glass: max(r => r.glass), any: o.some(r => r.any), sure, maybe, blind: !!S.mist && S.mist.some(Boolean) };
+  return { chance, lo: min(r => r.fell), hi: max(r => r.fell), gain: o.reduce((a, r) => a + r.gain, 0) / o.length, least: min(r => r.gain), most: max(r => r.gain), hurt: max(r => r.hurt), glass: max(r => r.glass), any: o.some(r => r.any), joins: max(r => r.joins), rows: max(r => r.rows), roots: max(r => r.roots), slabs: max(r => r.slabs), sure, maybe, blind: !!S.mist && S.mist.some(Boolean) };
 }
 const leads = (S, j) => S.t[j].wet || S.t[j].b && B[S.t[j].b].m == 'steel';
-const API = { ashore, route, coast, kindOf, tricks, LOOT, strong, beside, cutOff, crawl, foresee, needs, high_, bestWay, topple, GIFT, gifts, giftAt, MEAL, LEVELS, levelOf, PERKS, PERKAT, learnt, learnAt, flock, flight, BASIC, QUEST, FREEUP, power, solid, nearest, towards, gap, square, around, path, safe, mine, GOD, TRACK, need, NEW, opened, isOpen, covered, RUN, goalAt, bossAt, goOn, burns, leads, N, NN, NB, N8, D4, X, Y, B, C, Q, DEF, CITY, GOAL, rand, newRun, startCity, play, run, aim, needsTile, canPlay, costOf, endTurn, win, won, take, stock, next, rels, cards, RCOST, CCOST };
+const API = { spread, swallowed, gapsOf, LINES, fits, sideOf, sizeOf, CHEAPER, ashore, route, coast, kindOf, tricks, LOOT, strong, beside, cutOff, crawl, foresee, needs, high_, bestWay, topple, GIFT, gifts, giftAt, MEAL, LEVELS, levelOf, PERKS, PERKAT, learnt, learnAt, flock, flight, BASIC, QUEST, FREEUP, power, solid, nearest, towards, gap, square, around, path, safe, mine, GOD, TRACK, need, NEW, opened, isOpen, covered, RUN, goalAt, bossAt, goOn, burns, leads, N, NN, NB, N8, D4, X, Y, B, C, Q, DEF, CITY, GOAL, rand, newRun, startCity, play, run, aim, needsTile, canPlay, costOf, endTurn, win, won, take, stock, next, rels, cards, RCOST, CCOST };
 if (typeof module != 'undefined') module.exports = API;

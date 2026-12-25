@@ -238,3 +238,24 @@ def serpent(m): m.ball(0, 0, .02, .2, '#6fb04e', 3, (1, 1.15, .82)); m.ball(0, -
 def tbomb(m): m.ball(0, 0, .16, .16, '#3a3444', 3, gloss=.6); m.cyl(0, -.14, .16, .11, .04, 'cream', 22, rot=(math.pi / 2, 0, 0)); m.box(0, -.184, .16, .02, .012, .075, 'dark', 0); m.box(.025, -.184, .15, .06, .012, .02, 'red', 0); [m.ball(a * .09, 0, .31, .05, 'gold', 2, (1, 1, .75), gloss=.8) for a in (-1, 1)]; m.box(0, 0, .3, .02, .02, .06, 'gold', .004); [m.cyl(a * .08, 0, 0, .018, .05, 'gold', 6) for a in (-1, 1)]
 @model
 def alarm(m): m.cyl(0, 0, .15, .13, .09, 'red', 22, rot=(math.pi / 2, 0, 0), bev=.015); m.cyl(0, -.08, .15, .1, .02, 'cream', 22, rot=(math.pi / 2, 0, 0)); m.box(0, -.104, .15, .018, .012, .065, 'dark', 0); m.box(.022, -.104, .14, .05, .012, .018, 'dark', 0); [m.ball(a * .08, 0, .29, .045, 'gold', 2, (1, 1, .7), gloss=.8) for a in (-1, 1)]; [m.cyl(a * .07, 0, 0, .016, .05, 'gold', 6) for a in (-1, 1)]
+# ---- added with the Child, the Mason, the Dealer and the Garden
+@model
+def ruin(m): m.push(0, 0, 0, 0, 1, .02, .05); m.box(0, .06, 0, .56, .5, .36, '#b7a78f', .015); m.gable(0, .06, .35, .56, .5, .3, '#7b6a60'); m.wedge(0, .06, .35, .54, .48, .28, '#a8977f'); m.pop(); m.ball(.1, -.17, .52, .09, '#2f2830', 2, (1, .5, .8)); m.box(-.06, -.195, .02, .13, .03, .24, '#3a3036', 0); [m.box(-.06, -.215, z, .24, .025, .045, 'wood', .005, (0, a, 0)) for z, a in ((.07, .22), (.16, -.18))]; m.box(.16, -.195, .13, .12, .03, .12, '#3a3036', 0); m.box(.16, -.215, .17, .17, .02, .035, 'wood', .004, (0, .5, 0)); m.cyl(-.3, -.2, 0, .03, .16, 'wood2', 6, .02, rot=(.2, .3, 0)); [m.ball(x, y, .03, .05, '#8f9a5a', 1) for x, y in ((.32, -.2), (-.2, -.32), (.05, -.36))]
+@model
+def palace(m):
+    m.box(0, .02, 0, .88, .74, .1, 'cream', .02); m.box(0, .06, .1, .58, .48, .46, '#fff0cc', .015); m.box(0, .06, .54, .64, .54, .06, 'gold', .015, gloss=.8); m.box(0, .06, .6, .4, .32, .16, '#fff0cc', .015); m.box(0, .06, .75, .46, .38, .05, 'gold', .012, gloss=.8)
+    m.cyl(0, .06, .8, .15, .1, 'gold', 7, .19, gloss=.9); [(m.cyl(.17 * math.cos(a), .06 + .17 * math.sin(a), .88, .042, .13, 'gold', 6, 0, gloss=.9), m.ball(.17 * math.cos(a), .06 + .17 * math.sin(a), 1.03, .028, 'red', 1)) for a in [k * math.tau / 7 for k in range(7)]]; m.ball(0, .06, .9, .11, '#7a2436', 2, (1, 1, .8))
+    [(m.box(a * .36, b, .08, .19, .19, .5, '#fff0cc', .015), m.box(a * .36, b, .57, .23, .23, .05, 'gold', .01, gloss=.8), m.cyl(a * .36, b, .62, .16, .24, '#3f6cb5', 4, 0, rot=(0, 0, math.pi / 4)), m.cyl(a * .36, b, .84, .008, .14, 'gold2', 5), m.box(a * .36 + .05, b, .92, .09, .012, .055, 'red', 0)) for a in (-1, 1) for b in (-.24, .32)]
+    [m.box(-.18 + k * .12, -.19, .26, .055, .03, .14, 'win', .004, emit=.4) for k in range(4)]; m.box(0, -.31, .1, .24, .14, .05, 'cream', .01); m.box(0, -.2, .1, .14, .04, .13, 'red', .015)
+@model
+def glue(m): m.cyl(0, 0, 0, .13, .2, 'white', 18, bev=.02); m.cyl(0, 0, .2, .13, .08, 'white', 18, .06); m.cyl(0, 0, .27, .05, .12, '#f08a3a', 12, .018); m.cyl(0, 0, .05, .134, .1, '#4aa8e8', 18); m.ball(.13, -.1, .02, .08, 'white', 2, (1.4, 1, .35), gloss=.7)
+@model
+def weedk(m): m.cyl(0, 0, 0, .12, .24, '#6a9a4a', 16, bev=.02); m.cyl(0, 0, .24, .05, .06, 'dark', 10); m.box(.05, 0, .29, .2, .06, .05, 'red', .01); m.cyl(0, 0, .07, .124, .11, 'cream', 16); [m.box(0, -.125, .115, .14, .015, .025, 'red', 0, (0, a, 0)) for a in (.7, -.7)]
+@model
+def stoneslab(m): m.box(0, 0, 0, .97, .97, .1, '#b3aa9c', .03); m.box(0, 0, .085, .82, .82, .03, '#c8bfb0', .012); [m.box(x, y, .1, a, b, .02, '#8f877b', 0) for x, y, a, b in ((-.28, -.36, .16, .04), (.3, -.36, .1, .04), (.36, .2, .04, .16), (-.36, .1, .04, .2), (.1, .36, .2, .04))]
+@model
+def rootmat(m):
+    R_ = random.Random(3)
+    for k in range(8):
+        a = k * math.tau / 8 + .2; r = .52 if k % 2 else .6; m.tube([(r * t * math.cos(a + .5 * math.sin(t * 4 + k)), r * t * math.sin(a + .5 * math.sin(t * 4 + k)), .02 + .055 * math.sin(math.pi * t) + .01 * (k % 3)) for t in [q / 7 for q in range(8)]], [.045 - .03 * q / 7 for q in range(8)], '#7a5a3a' if k % 3 else '#8b6a44', 7)
+    for k in range(9): a = R_.random() * math.tau; r = .2 + R_.random() * .26; x, y = r * math.cos(a), r * math.sin(a); m.ball(x, y, .08, .055, '#7fb84a' if k % 2 else '#96cc5c', 1, (1.5, .8, .5), rot=(0, 0, a)); 
