@@ -4,7 +4,7 @@ A turn-based 3D game where you are the disaster.
 
 Each turn you get a hand of disaster cards to play on a small toy city. Disasters set each other off, and every building in a chain is worth more than the one before. Bring the city down before its rocket launches, pick a new card and a blessing, then move on to the next one. A run is eight cities.
 
-There are twelve gods to play as, and each one breaks things its own way. The Gale throws buildings, the Beast walks the streets and stomps, the Void hangs a black hole over the city.
+There are twelve gods to play as. The Storm, the Tide, the Furnace and Old Winter are open from the start, and the other eight join you once you do what they ask. Each one breaks things its own way. The Gale throws buildings, the Beast walks the streets and stomps, the Void hangs a black hole over the city.
 
 Works with touch, mouse or keyboard, on phones and computers.
 

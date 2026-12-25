@@ -162,7 +162,18 @@ const GOD = {
 };
 const OLDGODS = ['storm', 'tide', 'trick', 'furnace', 'winter', 'mount'];
 /* ---- what opens up, in order. The count is buildings brought down over all runs, so a lost run counts too ---- */
-const TRACK = ['god:furnace', 'card:whale', 'rel:flow', 'city:airfield', 'card:midas', 'rel:snow', 'god:winter', 'card:vines', 'card:geyser', 'rel:eleven', 'city:science', 'card:cloud', 'rel:last1', 'god:mount', 'card:rot', 'rel:sky', 'city:mills', 'card:grem', 'rel:plate', 'card:slide', 'rel:cold', 'card:ecl', 'city:damtown', 'rel:pat', 'card:judge', 'rel:leak', 'rel:twice'];
+// the four elements are open from the start. The others join you once you've done what they ask
+const BASIC = ['storm', 'tide', 'furnace', 'winter'], QUEST = {
+  grave: { k: 'lost', n: 1, d: 'Let a rocket get away.' },
+  choir: { k: 'chain', n: 25, d: 'Reach a ×25 chain.' },
+  gale:  { k: 'topple', n: 40, d: 'Topple 40 tall buildings.' },
+  trick: { k: 'kinds', n: 4, d: 'Mix 4 kinds of damage in one chain, like fire, ice, lightning and wind.' },
+  hive:  { k: 'fell', n: 25, d: 'Bring down 25 buildings with one card.' },
+  beast: { k: 'zoo', n: 8, d: 'Break open 8 zoos. Festival city has them.' },
+  mount: { k: 'boss', n: 2, d: 'Destroy 2 boss cities in one run.' },
+  void:  { k: 'empty', n: 1, d: 'Leave nothing standing in a city.' }
+};
+const TRACK = ['card:whale', 'rel:flow', 'city:airfield', 'card:midas', 'rel:snow', 'card:vines', 'card:geyser', 'rel:eleven', 'city:science', 'card:cloud', 'rel:last1', 'card:rot', 'rel:sky', 'city:mills', 'card:grem', 'rel:plate', 'card:slide', 'rel:cold', 'card:ecl', 'city:damtown', 'rel:pat', 'card:judge', 'rel:leak', 'rel:twice'];
 const need = i => Math.round(25 + 30 * i + 1.5 * i * i), NEW = new Set(TRACK.map(k => k.split(':')[1])), opened = down => TRACK.filter((_, i) => down >= need(i)).map(k => k.split(':')[1]);
 const isOpen = (S, k) => !NEW.has(k) || !S.open || S.open.includes(k);
 /* ---- cities ---- */
@@ -346,7 +357,7 @@ function settle(w) { let n = 0; while (w.q.length && n++ < 4000) { let b = 0; fo
 function close(S, w, k, i) {
   let gain = w.gain; const kinds = Object.keys(w.kinds).length, mix = S.rel.includes('mix') && kinds >= 3; if (mix) gain *= 2; gain *= w.dbl || 1;
   S.score += gain; S.total += gain; S.best = Math.max(S.best, gain); S.bestChain = Math.max(S.bestChain, w.chain); if (w.fell) S.carry = w.chain;
-  return { k: k && k.id, i, ev: w.ev, gain, fell: w.fell, chain: w.chain, from: w.from, mix, dbl: w.dbl == 2 && w.gain > 0 };
+  return { k: k && k.id, i, ev: w.ev, gain, fell: w.fell, chain: w.chain, from: w.from, mix, kinds, dbl: w.dbl == 2 && w.gain > 0 };
 }
 const later = (w, dt, f, ...a) => w.q.push({ t: w.t + dt, s: w.seq++, f, a });
 const say = (w, k, i, o) => { w.ev.push({ t: w.t, k, i, ...o }); const m = w.S.mist; if (m && ['hit', 'zap', 'fire', 'fall', 'boom'].includes(k)) for (const j of [i, ...N8[i]]) m[j] = 0; };
@@ -496,5 +507,5 @@ function stock(S) { S.shop = { rel: rels(S, 3).map(k => ({ k, c: RCOST[Q[k].tier
 function next(S) { S.phase = 'map'; const o = shuffle(S, Object.keys(CITY).filter(k => !['hamlet', 'capital', S.city].includes(k) && !CITY[k].boss && isOpen(S, k))), bs = shuffle(S, Object.keys(CITY).filter(k => CITY[k].boss && !(S.boss || []).includes(k))); S.map = S.stage == GOAL.length - 1 ? ['capital'] : (BOSS_AT.includes(S.stage) ? bs : o).slice(0, 2); }
 
 const leads = (S, j) => S.t[j].wet || S.t[j].b && B[S.t[j].b].m == 'steel';
-const API = { FREEUP, power, solid, nearest, towards, gap, square, around, path, safe, mine, GOD, TRACK, need, NEW, opened, isOpen, covered, BOSS_AT, burns, leads, N, NN, NB, N8, D4, X, Y, B, C, Q, DEF, CITY, GOAL, rand, newRun, startCity, play, run, aim, needsTile, canPlay, costOf, endTurn, win, won, take, stock, next, rels, cards, RCOST, CCOST };
+const API = { BASIC, QUEST, FREEUP, power, solid, nearest, towards, gap, square, around, path, safe, mine, GOD, TRACK, need, NEW, opened, isOpen, covered, BOSS_AT, burns, leads, N, NN, NB, N8, D4, X, Y, B, C, Q, DEF, CITY, GOAL, rand, newRun, startCity, play, run, aim, needsTile, canPlay, costOf, endTurn, win, won, take, stock, next, rels, cards, RCOST, CCOST };
 if (typeof module != 'undefined') module.exports = API;

@@ -62,3 +62,6 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:fo
 @media(max-width:760px){#goal{position:relative}#city{line-height:1.25}#city small{font:700 14px/1 Nunito;margin-left:8px}#goal .bar{height:24px;border-radius:12px;margin:4px 0 5px}#goal .bar i{border-radius:12px}
  #num{position:absolute;left:14px;right:14px;top:calc(8px + 23.75px + 4px);height:24px;text-align:center;font-size:16px;line-height:24px;color:#fff;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill;z-index:1}#say{top:108px}#chain{top:162px}}
 @media(max-width:350px){#city{font-size:16px;line-height:23.75px}#city small{font-size:12.5px}#num{font-size:15px}#goal .small{font-size:13px}}
+
+/* what a god asks for before it joins you */
+.asks{display:grid;gap:5px;width:100%;color:var(--ink)}.asks .bar{height:12px;margin:2px 0 0}.asks small{font:800 13px/1.2 Nunito;color:var(--red)}.god.shut div.asks,.god.shut .asks div{color:var(--ink)}.shut .bar i{filter:none}.god .asks{padding:0 6px}.pick.shut{background:#f8ecd2}#card .pick.shut>.pic{background-color:transparent}
