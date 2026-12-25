@@ -2,9 +2,11 @@
 
 A turn-based 3D game where you are the disaster.
 
-Each turn you get a hand of disaster cards to play on a small toy city. Disasters set each other off, and every building in a chain is worth more than the one before. Bring the city down before its rocket launches, pick a new card and a blessing, then move on to the next one. A run is eight cities.
+Each turn you get a hand of disaster cards to play on a small toy island. Disasters set each other off, and every building in a chain is worth more than the one before. Bring the island down before its rocket launches, pick a new card and a blessing, then move on to the next one. A run is twelve islands, or endless: then every island needs more damage than the last, until you miss one.
 
-There are twelve gods to play as. The Storm, the Tide, the Furnace and Old Winter are open from the start, and the other eight join you once you do what they ask. Each one breaks things its own way. The Gale throws buildings, the Beast walks the streets and stomps, the Void hangs a black hole over the city.
+There are fifteen gods to play as. The Storm, the Tide, the Furnace and Old Winter are open from the start, and the other eleven join you once you do what they ask. Each one breaks things its own way. The Gale throws buildings, the Hive raises a swarm that grows over the whole run, the Collector puts everyone in debt and then makes them pay at once.
+
+Every god has its own level. Playing one teaches it new cards and blessings that only it can use, up to level 10.
 
 Works with touch, mouse or keyboard, on phones and computers.
 
@@ -12,7 +14,7 @@ Works with touch, mouse or keyboard, on phones and computers.
 
 | | |
 |---|---|
-| Play a card | Drag it onto the city, or tap the card and then a tile |
+| Play a card | Drag it onto the island, or tap the card and then a tile |
 | End the turn | The End turn button, or `E` |
 | Keyboard | Number keys pick a card, arrow keys move, `Enter` plays it, `Esc` cancels |
 
@@ -35,8 +37,8 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 
 | Where | What |
 |---|---|
-| `src/rules.js` | The whole game without any drawing: cards, gods, cities, chains |
-| `src/stage.js` | The 3D city and every effect |
+| `src/rules.js` | The whole game without any drawing: cards, gods, islands, levels, chains |
+| `src/stage.js` | The 3D islands and every effect |
 | `src/main.js` | Hand, aiming, menus, sound and saving |
 | `src/models.js` | The 3D models, made by the scripts in `art/` |
 | `test/players.js` | Simulated players for checking balance, for example `GOD=beast node test/players.js 50 human` |

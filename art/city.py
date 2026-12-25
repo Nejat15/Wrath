@@ -220,3 +220,14 @@ def spray(m): m.cyl(0, 0, 0, .07, .24, 'green', 14, bev=.012); m.cyl(0, 0, .24, 
 def slab(m): m.box(0, 0, -.02, .5, .98, .95, '#bfe8fb', .05, (0, .12, 0), top=.86, emit=.1, gloss=1); m.box(.24, -.2, 0, .28, .5, .5, '#a9def5', .04, (0, .2, .1), emit=.1, gloss=1); m.box(.22, .26, 0, .26, .4, .62, '#d8f3ff', .04, (0, .15, -.1), emit=.1, gloss=1); [m.cyl(x, y, .8, .09, .3, '#e6f8ff', 5, 0, rot=(a, b, 0), emit=.15, gloss=1) for x, y, a, b in ((-.05, -.3, .1, .2), (.05, .05, -.1, .1), (-.05, .34, -.2, .2))]
 @model
 def note(m): m.ball(-.06, 0, .06, .06, '#ffffff', 2, (1.25, .7, .85), rot=(0, -.35, 0)); m.box(.0, 0, .07, .022, .025, .3, '#ffffff', .004); m.box(.05, 0, .31, .12, .025, .05, '#ffffff', .008, (0, .45, 0))
+# ---- added with levels, the new gods and the new islands ----
+@model
+def spire(m): m.box(0, 0, 0, .5, .5, .08, 'stone2', .02); m.box(0, 0, .08, .34, .34, 1.0, '#e9dcc0', .02, top=.8); [m.box(0, 0, z, .37 - z * .05, .37 - z * .05, .05, '#c9b48a', .01) for z in (.34, .62, .9)]; m.box(0, 0, 1.08, .36, .36, .07, '#c9b48a', .015); m.cyl(0, 0, 1.15, .2, .26, 'teal', 4, 0, rot=(0, 0, math.pi / 4)); m.ball(0, 0, 1.43, .035, 'gold', 1, gloss=.8); [m.box(x, -.165, z, .06, .02, .11, 'dark', .008) for x in (0,) for z in (.18, .46, .74)]; [m.box(.165, y, z, .02, .06, .11, 'dark', .008) for y in (0,) for z in (.46, .74)]
+@model
+def bee(m): m.ball(0, 0, 0, .075, '#ffd23a', 2, (1, 1.4, 1)); m.ball(0, .02, 0, .077, 'dark', 1, (1, .2, 1)); m.ball(0, -.05, 0, .072, 'dark', 1, (1, .18, 1)); m.ball(0, .1, .01, .05, 'dark', 1); [m.ball(a * .075, -.01, .075, .065, '#eef8ff', 1, (1, .7, .25), emit=.3) for a in (-1, 1)]
+@model
+def lawyer(m): m.box(0, 0, 0, .24, .1, .17, '#6b432a', .02); m.box(0, -.052, .08, .25, .012, .03, 'gold', .004, gloss=.8); m.tube([(-.05, 0, .17), (-.05, 0, .22), (.05, 0, .22), (.05, 0, .17)], .013, 'dark', 6)
+@model
+def curtain(m): m.cyl(-.15, 0, .3, .012, .3, 'gold', 8, rot=(0, math.pi / 2, 0), gloss=.8); [m.cyl(-.12 + k * .04, .008 * (k % 2), .02, .028, .28, '#b9432f' if k % 2 else '#d5543f', 8) for k in range(7)]
+@model
+def turret(m): m.cyl(0, 0, -.1, .3, .95, 'stone', 14, .27); m.cyl(0, 0, .85, .34, .16, 'stone2', 14); [m.box(.29 * math.cos(a), .29 * math.sin(a), 1.0, .12, .1, .1, 'stone', .01, (0, 0, a)) for a in [k * math.tau / 7 for k in range(7)]]; m.cyl(0, 0, 1.0, .02, .45, 'dark', 6); m.box(.13, 0, 1.3, .24, .015, .14, 'red', .004)
