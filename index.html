@@ -8,14 +8,14 @@
 <meta name="theme-color" content="#3fa6c9">
 <link rel="icon" href="icon.png?v=795ff5ac">
 <link rel="apple-touch-icon" href="icon.png?v=795ff5ac">
-<link rel="stylesheet" href="style.css?v=5bf936ca">
+<link rel="stylesheet" href="style.css?v=6e3be2fc">
 <style>:root{--pics:url(pics.webp?v=2da3a4d5);--gods:url(gods.webp?v=47231997);--towns:url(towns.webp?v=d9129cf8)}</style>
 </head>
 <body class="menu">
 <canvas id="c" tabindex="0" aria-label="The island. Pick a card with the number keys, move with the arrow keys, press Enter to play it, E to end the turn."></canvas>
 <header id="top">
   <div id="goal"><div class="row"><b id="city"></b><span id="num"></span></div><div class="bar"><i id="fill"></i></div><div class="row small"><span id="turns"></span><span id="faith"></span></div></div>
-  <div class="btns"><button id="deckB" aria-label="Your deck">Deck</button><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path class="on" d="M16 9.2a4 4 0 0 1 0 5.6M18.8 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button></div>
+  <div class="btns"><button id="deckB" aria-label="Your deck">Deck</button><button id="snd" aria-label="Volume" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path class="on" d="M16 9.2a4 4 0 0 1 0 5.6M18.8 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button></div>
   <div id="rels"></div>
 </header>
 <div id="chain" aria-live="polite"><b></b><span></span></div>
@@ -27,6 +27,6 @@
   <div id="play"><div id="wrath" aria-label="Wrath left"></div><div id="hand"></div><button id="end">End turn</button></div>
 </footer>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
-<script type="module" src="game.js?v=1e06635f"></script>
+<script type="module" src="game.js?v=2947a43a"></script>
 </body>
 </html>

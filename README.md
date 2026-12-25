@@ -8,6 +8,8 @@ There are fifteen gods to play as. The Storm, the Tide, the Furnace and Old Wint
 
 Every god has its own level. Playing one teaches it new cards and blessings that only it can use, up to level 10.
 
+While you aim, the game shows what the card would bring down and what that's worth. If chance plays a part, it shows the range. The first island teaches the basics, and How to play in the menu brings it back.
+
 Works with touch, mouse or keyboard, on phones and computers.
 
 ## Controls
@@ -31,7 +33,7 @@ You need [Node.js](https://nodejs.org).
 ```
 npm install
 npm run build    # writes game.js, run this before you commit
-npm test         # plays every card with every god and looks for impossible results
+npm test         # plays every card with every god, and checks that the preview tells the truth
 npm start        # optional, tries your changes at http://localhost:8000 before you push
 ```
 
@@ -40,6 +42,8 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 | `src/rules.js` | The whole game without any drawing: cards, gods, islands, levels, chains |
 | `src/stage.js` | The 3D islands and every effect |
 | `src/main.js` | Hand, aiming, menus, sound and saving |
+| `src/lesson.js` | The first island and its steps |
+| `src/music.js` | The music, written as notes and played by small synths |
 | `src/models.js` | The 3D models, made by the scripts in `art/` |
 | `test/players.js` | Simulated players for checking balance, for example `GOD=beast node test/players.js 50 human` |
 | `art/` | Python scripts that build every model and picture in Blender. `art/build.sh` redoes all of them |

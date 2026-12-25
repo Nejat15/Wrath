@@ -170,7 +170,7 @@ Object.assign(C, {
   bomb:    { own: 'mount', n: 'Lava bombs', c: 2, t: 'none', el: 'fire', tier: 2, d: u => `Volcanoes hit the ${u ? 6 : 4} nearest buildings for 2 and light them.` },
   pyro:    { own: 'mount', n: 'Fire cloud', c: 3, t: 'none', el: 'fire', tier: 3, d: u => `Everything within 2 tiles of a volcano is hit for ${u ? 4 : 2} and burns.` },
   // the Hive: a swarm that grows over the whole run. The number on the card is how many bees would fly right now
-  swarm:   { own: 'hive', n: 'Swarm', c: 1, t: 'tile', el: 'bug', tier: 0, d: (u, S) => `${herBees(S, u ? 4 : 0)} sting once each. Those left over fly on, up to 2 tiles.` },
+  swarm:   { own: 'hive', n: 'Swarm', c: 1, t: 'tile', el: 'bug', tier: 0, d: (u, S) => `${herBees(S, u ? 4 : 0)} sting once each. The rest split up and fly on.` },
   nest:    { own: 'hive', n: 'Nest', c: 1, t: 'tile', el: 'bug', q: 1, tier: 0, d: u => `${u ? 4 : 2} more bees on this island. After every turn they go out and sting.` },
   hatch:   { own: 'hive', n: 'Hatch', c: 1, t: 'none', el: 'bug', q: 1, tier: 1, d: u => `Every ${u ? 3 : 4} honey on the map hatch 1 bee, for good.` },
   pot:     { own: 'hive', n: 'Honey pot', c: 1, t: 'nine', el: 'bug', q: 1, tier: 1, d: u => `Pour honey on 9 tiles. Bees sting twice as hard there.${u ? ' Free.' : ''}` },
@@ -276,7 +276,7 @@ const GOD = {
   void:    { n: 'The Void', d: 'A black hole hangs over the island. After every turn it swallows everything next to it.', deck: 'tug tug tug tug dense dense dense sink flick flick', own: 'sink', learn: 'float crush horizon flip moon' },
   choir:   { n: 'The Choir', d: 'The first building to fall in a chain shakes every other of its kind for 1.', deck: 'toll toll toll toll refr refr refr flick flick prayer', own: '', learn: 'hush echo shock high bass' },
   grave:   { n: 'The Grave', d: 'Every building that falls leaves a ghost, unless a ghost did it. After every turn, each ghost attacks the nearest building.', deck: 'poss poss haunt wake flick flick flick ember bolt rain', own: '', learn: 'rot split reap bane army' },
-  hive:    { n: 'The Hive', d: 'Your swarm stays with you for the whole run. What it brings down leaves honey, and honey hatches more bees.', deck: 'swarm swarm swarm swarm nest nest hatch hatch drone drone', own: '', learn: 'pot scat waggle dive jelly' },
+  hive:    { n: 'The Hive', d: 'Your swarm stays with you for the whole run and splits up to attack. What it brings down leaves honey, and honey hatches more bees.', deck: 'swarm swarm swarm swarm nest nest hatch hatch drone drone', own: '', learn: 'pot scat waggle dive jelly' },
   furnace: { n: 'The Furnace', d: 'Fire does 1 more damage.', deck: 'ember ember ember ember oil oil oil flick flick turn', own: 'ember oil meteor volcano', learn: 'dry seep kiln stars nova' },
   winter:  { n: 'Old Winter', d: 'Ice never melts, and it creeps further after every turn.', deck: 'frost frost frost frost spike spike spike hail hail flick', own: 'frost hail', learn: 'glac deepf bliz bigice snap' },
   debt:    { n: 'The Collector', d: 'You put buildings in debt. After every turn they owe 1 more, until you make them all pay at once.', deck: 'bill bill bill bill loan loan dun dun dun prayer', own: '', learn: 'share tax rate bailiff crash' },
@@ -477,7 +477,7 @@ function act(S, w, k, i, u, x, has, off = 0) {
     case 'wake': (u ? S.t.map((_, j) => j) : T).forEach((j, z) => { if (S.t[j].rub && !S.t[j].b && !S.t[j].gho) { S.t[j].gho = 1; w.ev.push({ t: z * .08, k: 'rise', i: j }); } }); break;
     case 'poss': if (S.t[i].b && !covered(S, i)) { const p = S.t[i].hp; w.ev.push({ t: 0, k: 'possess', i }); T.slice(1).forEach((j, z) => add(.6 + z * .12, 'hit', j, p, 'ghost', towards(i, j))); add(1.1, 'die', i); } else add(0, 'hit', i, 1, 'ghost', -1); break;
     case 'erupt': S.t.forEach((t, j) => t.volc && lava(w, j, u ? 3 : 0)); break;
-    case 'swarm': case 'dive': { const n = flock(S) + (u && k.id == 'swarm' ? 4 : 0); add(0, 'seek', i, n, { seen: [], mul: k.id == 'dive' ? 3 : 1, from: homeNest(S, i), all: n, again: S.waggle }); S.waggle = 0; if (k.id == 'dive') { const d = Math.floor(S.bees / (u ? 8 : 4)); S.bees -= d; w.ev.push({ t: 0, k: 'dive', i, n: d }); } break; }
+    case 'swarm': case 'dive': { const n = flock(S) + (u && k.id == 'swarm' ? 4 : 0); add(0, 'seek', i, n, { seen: [], mul: k.id == 'dive' ? 3 : 1, from: homeNest(S, i), all: n, again: S.waggle, at0: i }); S.waggle = 0; if (k.id == 'dive') { const d = Math.floor(S.bees / (u ? 8 : 4)); S.bees -= d; w.ev.push({ t: 0, k: 'dive', i, n: d }); } break; }
     case 'nest': if (!solid(S, i) && !covered(S, i)) { S.t[i].nest = (S.t[i].nest || 0) + (u ? 4 : 2); w.ev.push({ t: 0, k: 'nest', i }); } break;
     case 'hatch': { const o = S.t.map((_, j) => j).filter(j => S.t[j].honey).sort((a, b) => (S.t[a].b ? 1 : 0) - (S.t[b].b ? 1 : 0)), per = u ? 3 : 4, n = Math.floor(o.length / per); o.slice(0, n * per).forEach((j, z) => { S.t[j].honey = 0; w.ev.push({ t: z * .1, k: 'lick', i: j }); }); S.bees += n; w.ev.push({ t: n * per * .1 + .3, k: 'hatch', i: homeNest(S, i), n }); break; }
     case 'bill': T.forEach((j, z) => owe(S, w, j, u ? 5 : 3, z * .1)); break;
@@ -590,7 +590,12 @@ const homeNest = (S, i) => S.t.map((_, j) => j).filter(j => S.t[j].nest).sort((a
 const need_ = (S, j, mul) => covered(S, j) ? Math.max(1, Math.ceil(S.dome / mul)) : Math.max(1, Math.ceil(S.t[j].hp / (mul * (S.t[j].honey ? 2 : 1) * (S.t[j].ice ? 2 : 1))));
 function prey(S, i, seen, first, hp) { const ok = j => (hp ? hp[j] > 0 : S.t[j].b) && !seen.includes(j) && safe(S, S.t[j]) != 'spray'; if (first && ok(i)) return i; let b = -1; for (let j = 0; j < NN; j++) if (ok(j) && (b < 0 || gap(i, j) < gap(i, b) || gap(i, j) == gap(i, b) && S.t[j].hp < S.t[b].hp)) b = j; return b; }
 // where a swarm would go if nothing else happened on the way: shown while aiming
-function flight(S, k, i) { let n = flock(S) + (k.u && k.id == 'swarm' ? 4 : 0), at_ = i; const mul = k.id == 'dive' ? 3 : 1, seen = []; while (n > 0) { const j = prey(S, at_, seen, !seen.length); if (j < 0 || seen.length && gap(at_, j) > REACH + (S.rel.includes('scout') ? 2 : 0)) break; n -= need_(S, j, mul); seen.push(j); at_ = j; } return seen; }
+function flight(S, k, i) { const o = { seen: [], mul: k.id == 'dive' ? 3 : 1 }; let q = [[i, flock(S) + (k.u && k.id == 'swarm' ? 4 : 0)]]; while (q.length) { const next = []; let spare = 0; for (const [a, n] of q) { const g = split(S, a, n + spare, o); spare = 0; if (!g.length) spare = n; for (const [j, , left] of g) if (left) next.push([j, left]); } if (spare && next.length) next[0][1] += spare; q = next; } return o.seen; }
+// a swarm divides itself: up to four groups, each to a building of its own within reach. Every group gets what it needs to bring its building down, the rest is shared out and flies on
+function split(S, i, n, o) {
+  const first = !o.seen.length, far = REACH + (S.rel.includes('scout') ? 2 : 0), g = []; if (n < 1) return g; const c = [], seen = o.seen.slice(); for (;;) { const j = prey(S, i, seen, first); if (j < 0 || c.length > 3 || first && c.length || !first && gap(i, j) > far) break; c.push(j); seen.push(j); }
+  for (const j of c) { if (n < 1) break; const k = Math.min(n, need_(S, j, o.mul)); n -= k; g.push([j, k, 0]); o.seen.push(j); } for (let z = 0; n > 0 && g.length; n--) g[z++ % g.length][2]++; return g;
+}
 const high_ = (S, j) => S.t[j].tall || S.t[j].b && B[S.t[j].b].tall || 0;
 // which way a tall building does the most when it topples
 function bestWay(S, i) { const n = high_(S, i) + (S.god == 'arch' ? 1 : 0) + (S.rel.includes('steep') ? 1 : 0) + (S.rel.includes('heavy') ? 1 : 0); let b = S.wind, bv = -1; D4.forEach(([a, c], d) => { let v = d == S.wind ? .1 : 0; for (let z = 1; z <= n; z++) { const j = at(X(i) + a * z, Y(i) + c * z); if (j >= 0 && S.t[j].b) v += 1 + (high_(S, j) ? 1.5 : 0) + B[S.t[j].b].v / 200; } if (v > bv) { bv = v; b = d; } }); return b; }
@@ -658,8 +663,12 @@ const DO = {
   haunt(w, i, stay) { const S = w.S, t = S.t[i]; if (!t.gho) return; const j = nearest(S, i, j => safe(S, S.t[j]) != 'salt'); if (j < 0) return; if (!stay && S.rel.includes('linger') && rand(S) < .34) stay = 1; if (!stay) t.gho = 0; say(w, 'ghost', i, { to: j, stay }); later(w, .7, 'hit', j, S.rel.includes('rest') ? 2 : 1, 'ghost', -1); },
   // bees: as many as a building needs sting it, the others look for the nearest one that's still standing
   seek(w, i, n, o) {
-    const S = w.S, j = prey(S, i, o.seen, !o.seen.length); if (j < 0 || n < 1 || o.seen.length && gap(i, j) > REACH + (S.rel.includes('scout') ? 2 : 0)) { if (o.again) { o.again = 0; later(w, .7, 'seek', i, o.all, { ...o, seen: [], again: 0 }); } return; }
-    const t = S.t[j], q = need_(S, j, o.mul), k = Math.min(n, q); say(w, 'bees', j, { from: o.from, n: k, left: n - k }); o.seen.push(j); o.from = j; later(w, .45, 'sting', j, k * o.mul * (t.honey ? 2 : 1)); later(w, .75, 'seek', j, n - k, o); },
+    const S = w.S; o.out = (o.out || 1) - 1; n += o.spare || 0; o.spare = 0; const g = split(S, i, n, o);
+    if (!g.length) { o.spare = n; if (o.out > 0) return;                    // nothing left around here: these join the next group that's still looking
+      for (const j of o.seen.slice().reverse()) if (n > 0 && prey(S, j, o.seen) >= 0 && gap(j, prey(S, j, o.seen)) <= REACH) { o.out = 1; later(w, .3, 'seek', j, 0, o); return; }
+      { const up = o.seen.filter(j => S.t[j].b); if (n > 0 && up.length && (o.pass = (o.pass || 0) + 1) < 3) { o.seen = o.seen.filter(j => !S.t[j].b); o.out = 1; later(w, .5, 'seek', up[0], 0, o); return; } }          // spare bees go back and finish what a smaller group left standing
+      if (o.again) { o.out = 1; o.spare = 0; later(w, .7, 'seek', o.at0, o.all, { ...o, seen: [], again: 0, out: 1, spare: 0, from: null }); } return; }
+    let all = n; for (const [j, k, left] of g) { say(w, 'bees', j, { from: o.seen.length == g.length ? o.from ?? i : i, n: k, left, all }); all -= k + left; later(w, .45, 'sting', j, k * o.mul * (S.t[j].honey ? 2 : 1)); o.out++; later(w, .75, 'seek', j, left, o); } },
   sting(w, i, n) { DO.hit(w, i, n, 'bug', -1); },
   spout(w, i, n) { const t = w.S.t[i], was = t.wet; if (t.wet == 1) t.wet = 0; say(w, was ? 'spout' : 'steam', i); DO.hit(w, i, n, 'blow', -1); },
   pay(w, i, mul, keep) { const S = w.S, t = S.t[i], n = (t.owe || 0) * mul; if (!n || !t.b) return; if (safe(S, t) == 'lawyer') { say(w, 'block', i); return; } t.owe = keep ? Math.floor(t.owe / 2) : 0; say(w, 'pay', i, { n }); DO.hit(w, i, n, 'debt', -1); if (S.t[i].b && w.crash) t.owe = 0; },
@@ -747,6 +756,18 @@ function take(S, c) { if (c) S.deck.push({ id: c.id, u: c.u, n: S.id++ }); S.off
 function stock(S) { S.shop = { rel: rels(S, 3).map(k => ({ k, c: RCOST[Q[k].tier] })), cards: cards(S, 2, S.stage + 1).map(x => ({ ...x, c: CCOST[C[x.id].tier] + x.u * 2 })), burn: 3, up: 4, roll: 2 }; }
 function next(S) { S.phase = 'map'; const o = shuffle(S, Object.keys(CITY).filter(k => !['hamlet', 'capital', S.city].includes(k) && !CITY[k].boss && isOpen(S, k))), B_ = Object.keys(CITY).filter(k => CITY[k].boss); let bs = shuffle(S, B_.filter(k => !(S.boss || []).includes(k))); if (bs.length < 2) bs = shuffle(S, B_.filter(k => !(S.boss || []).slice(-2).includes(k))); const seen = (S.seen || []).slice(-6), f = o.filter(k => !seen.includes(k)); S.map = lastOf(S.stage) ? ['capital'] : (bossAt(S.stage) ? bs : [...f, ...o.filter(k => !f.includes(k))]).slice(0, 2); S.seen = [...seen, ...S.map]; }
 
+/* ---- looking ahead: what a card would do if it were played now ---- */
+// Chance stays chance: it tries the card with dice of its own, never the ones the game will roll. Same result each time means it's certain.
+function once(S, k, i, z) {
+  const c = JSON.parse(JSON.stringify(S)), dice = c.rng = 40503 * (z + 1) | 0; if (c.mist) c.t.forEach((t, j) => { if (c.mist[j]) { t.b = null; t.hp = 0; t.tree = 0; t.def = null; } });          // what's under the mist can't be known
+  const was = c.t.map(t => t.b && t.hp), r = play(c, k.n, i); if (!r) return null; const ev = [...r.ev, ...(r.more ? r.more.ev : [])], down = [...new Set(ev.filter(e => e.k == 'fall').map(e => e.i))].sort((a, b) => a - b);
+  return { dice: c.rng != dice, fell: r.fell + (r.more ? r.more.fell : 0), gain: c.score - S.score, down, hurt: c.t.filter((t, j) => t.b && was[j] && t.hp < was[j]).length, glass: S.dome - c.dome, any: ev.some(e => ['hit', 'zap', 'fire', 'boom'].includes(e.k)) };
+}
+function foresee(S, k, i) {
+  if (!canPlay(S, k)) return null; let o; try { o = [once(S, k, i, 0)]; if (!o[0]) return null; } catch { return null; } const key = r => [r.fell, r.gain, r.hurt, r.down].join(); if (o[0].dice) for (let z = 1; z < 10; z++) o.push(once(S, k, i, z)); const chance = o.some(r => key(r) != key(o[0]));
+  const min = f => Math.min(...o.map(f)), max = f => Math.max(...o.map(f)), sure = o[0].down.filter(j => o.every(r => r.down.includes(j))), maybe = [...new Set(o.flatMap(r => r.down))].filter(j => !sure.includes(j));
+  return { chance, lo: min(r => r.fell), hi: max(r => r.fell), gain: o.reduce((a, r) => a + r.gain, 0) / o.length, least: min(r => r.gain), most: max(r => r.gain), hurt: max(r => r.hurt), glass: max(r => r.glass), any: o.some(r => r.any), sure, maybe, blind: !!S.mist && S.mist.some(Boolean) };
+}
 const leads = (S, j) => S.t[j].wet || S.t[j].b && B[S.t[j].b].m == 'steel';
-const API = { needs, high_, bestWay, topple, GIFT, gifts, giftAt, MEAL, LEVELS, levelOf, PERK, learnt, learnAt, flock, flight, BASIC, QUEST, FREEUP, power, solid, nearest, towards, gap, square, around, path, safe, mine, GOD, TRACK, need, NEW, opened, isOpen, covered, RUN, goalAt, bossAt, goOn, burns, leads, N, NN, NB, N8, D4, X, Y, B, C, Q, DEF, CITY, GOAL, rand, newRun, startCity, play, run, aim, needsTile, canPlay, costOf, endTurn, win, won, take, stock, next, rels, cards, RCOST, CCOST };
+const API = { foresee, needs, high_, bestWay, topple, GIFT, gifts, giftAt, MEAL, LEVELS, levelOf, PERK, learnt, learnAt, flock, flight, BASIC, QUEST, FREEUP, power, solid, nearest, towards, gap, square, around, path, safe, mine, GOD, TRACK, need, NEW, opened, isOpen, covered, RUN, goalAt, bossAt, goOn, burns, leads, N, NN, NB, N8, D4, X, Y, B, C, Q, DEF, CITY, GOAL, rand, newRun, startCity, play, run, aim, needsTile, canPlay, costOf, endTurn, win, won, take, stock, next, rels, cards, RCOST, CCOST };
 if (typeof module != 'undefined') module.exports = API;
