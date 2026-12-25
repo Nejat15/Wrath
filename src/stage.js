@@ -47,7 +47,9 @@ const MOOD = {
   fort: ['#ffe6c0', 3.2, [-6, 5.8, 3.6], '#8a9cb4', '#eee4cc', '#a8a088', '#47889c', .9], launch: ['#c8d4ff', 2.9, [-4, 6.5, 4.5], '#4a5a94', '#9a90b8', '#76749c', '#34588c', 2],
   resort: ['#fff0dc', 3.2, [-5, 6.5, 4], '#8cc4f0', '#eef7ff', '#cfdcea', '#4fa9d0', .9], finance: ['#b4c4ff', 2.8, [-4, 6.5, 4.5], '#3a4a8a', '#7a7ab8', '#6a6a98', '#2f4c8c', 2.2], capital: ['#ffa37a', 4.2, [-6, 5.4, 4], '#7a4f70', '#f79a70', '#a87070', '#4d5c92', 1.7] };
 let mood = null, storm = 0, stormTo = 0;
+let lost; export const onLost = f => { lost = f; };
 export function start(cv) {
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost?.(); });
   ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.02;
   sun = new THREE.DirectionalLight('#fff', 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = c.bottom = -7; c.right = c.top = 7; c.near = 1; c.far = 30; sun.shadow.bias = -.0006; sun.shadow.normalBias = .025; sun.shadow.radius = 4; scene.add(sun, sun.target);
   hemi = new THREE.HemisphereLight('#bcd8ff', '#c9b48a', 1.35); scene.add(hemi); flash = new THREE.PointLight('#cfe6ff', 0, 9, 1.4); scene.add(flash);
@@ -333,7 +335,7 @@ export function show(e, S, card) {
     case 'smash': for (let k = 0; k < 60; k++) { const a = Math.random() * 6.28, q = Math.random() * 3.2; chips.add({ x: Math.cos(a) * q, y: rnd(1.4, 2.6), z: Math.sin(a) * q, vx: Math.cos(a) * rnd(0, 2), vz: Math.sin(a) * rnd(0, 2), vy: rnd(-.5, 2), g: 8, s: rnd(.05, .16), life: rnd(.9, 1.5), c: ['#e8f8ff', '#bfe6fa', '#ffffff'][k % 3], spin: 8, floor: .3 }); } glow(0, 1.8, 0, '#ffffff', 8, .6, .9); snd('shatter'); snd('bell'); shake(1); break;
     // the Fury
     case 'swipe': { const m = new THREE.Mesh(new THREE.TorusGeometry(e.big ? 1.3 : .95, .1, 6, 30, Math.PI * .9).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffb39a', transparent: true, opacity: .95, toneMapped: false })); m.position.set(x, y + .4, z); scene.add(m); anim(.34, t => { m.rotation.y = -t * Math.PI * 1.7; m.material.opacity = .95 * (1 - t * t); m.scale.setScalar(.7 + t * .5); }, () => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); snd('whoosh'); if (e.big) shake(.6); break; }
-    case 'fume2': glow(0, 1.6, 0, '#ff5a3a', 9, .7, .5); for (let k = 0; k < 18; k++) { const a = Math.random() * 6.28, q = rnd(1, 3.4); smoke.add({ x: Math.cos(a) * q, y: .4, z: Math.sin(a) * q, vx: 0, vz: 0, vy: rnd(1.5, 3), s: rnd(.08, .16), life: .7, c: '#ffd9cc', drag: 1.2, grow: 1.5 }); } snd('roar'); shake(.5); break;
+    case 'fume2': for (let k = 0; k < 3; k++) setTimeout(() => ring(0, .4 + k * .15, 0, '#ff6a4a', 1.6 + k * .9, .5, .9), k * 90); puff(0, .4, 0, '#ffd9cc', 10, 2.4, .14, .8, 1.4); snd('stomp'); shake(.3); break;
     case 'prank': for (let k = 0; k < 40; k++) chips.add({ x: rnd(-3, 3), y: rnd(2.6, 3.6), z: rnd(-3, 3), vx: rnd(-.6, .6), vz: rnd(-.6, .6), vy: rnd(-.4, .8), g: 3, s: rnd(.03, .07), life: 1.4, c: ['#ff5a6a', '#ffd24a', '#6fd0ff', '#b78aff', '#8fce6a'][k % 5], spin: 8, floor: .3 }); snd('pop'); snd('chime'); break;
     // the Sleeper
     case 'zzz': setZ(c, 1, true); if (c.b) { c.b.material = MAT.doze; squash(c, .1); } snd('hush'); break;
