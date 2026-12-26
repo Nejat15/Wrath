@@ -446,6 +446,7 @@ export function show(e, S, card) {
     case 'horizon': if (hole) { hole.userData.big = 1 + (S.reach || 0) * .28; hole.userData.p = 1; } shrink(x, y, z, '#c79bf0', 3, .8); snd('suck'); break;
     case 'reap': { const m = new THREE.Mesh(new THREE.TorusGeometry(1.25, .09, 6, 30, Math.PI * 1.1).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c8ffe0', transparent: true, opacity: .95, toneMapped: false })); m.position.set(x, y + .45, z); scene.add(m); anim(.5, t => { m.rotation.y = -t * Math.PI * 2.4; m.material.opacity = .95 * (1 - t * t); m.scale.setScalar(.6 + t * .6); }, () => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); snd('whoosh'); snd('boo'); break; }
     case 'fume': puff(x, y + 1, z, '#7a6a6c', 10, .8, .22, 1.5, 1.8); glow(x, y + .9, z, '#ff7a2a', 2, .6, .9); snd('hiss'); shake(.3); break;
+    case 'quake': shake(.9); snd('grind'); for (let k = 0; k < 6; k++) puff(rnd(-3, 3), .15, rnd(-3, 3), '#d8c4a4', 3, .9, .12, .6); break;
     case 'heave': if (!c.open) c.yTo = HT[2]; puff(x, y + .1, z, '#b98a5c', 12, 1.5, .18, 1); bits(x, y + .1, z, ['#a9744a', '#8a5a38', '#8fc25c'], 10, 2.4, .08, y); shake(.7); snd('stomp'); snd('grind'); break;
     case 'nest': setProp(c, 'nst', 'nest', true, c.b ? -.34 : 0, c.b ? .33 : 0, c.b ? .78 : 1.1); puff(x, y + .15, z, '#f2d58a', 4, .6, .09, .6); snd('buzz'); break;
     case 'heat': glow(0, 2, 0, '#ffb03a', 12, 1, .5); snd('fire'); break;

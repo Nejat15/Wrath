@@ -8,7 +8,9 @@ There are twenty-four gods to play as. The Storm, the Tide, the Furnace and Old 
 
 Every god has its own level. Playing one teaches it new cards and blessings that only it can use, and gives it head starts of its own, up to level 10.
 
-Chains charge a huge move, one for every god, that works once on every island. Some islands fight back: a cannon shoots cards out of your hand, a wizard locks them, balloons carry buildings away, and one island has a god of its own. Between the islands you may come across a strange place, and in the temple or at a forge you can melt two cards into one that does both.
+Chains charge a huge move, one for every god, that works once on every island. Some islands fight back: a cannon shoots cards out of your hand, a wizard locks them, balloons carry buildings away, and one island has a god of its own. After every island there's a temple to spend your faith in, with an altar that takes whatever you have left. Between the islands you may come across a strange place. One of them is a forge, where two cards melt into one that does both.
+
+There's a new daily island every day. Everyone gets the same god, island and cards, has one try, and can share the score.
 
 Win with a god to see its ending and to unlock new colours for its disasters.
 
@@ -54,6 +56,7 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 | `src/stage.js` | The 3D islands and every effect |
 | `src/main.js` | Hand, aiming, menus, sound and saving |
 | `src/lesson.js` | The first island and its steps |
+| `src/days.js` | The daily islands and what their medals are measured against, written by `test/days.js` |
 | `src/music.js` | The music, written as notes and played by small synths |
 | `tools/sw.src.js` | Keeps the game on the device for playing offline, and swaps in new versions |
 | `src/models.js` | The 3D models, made by the scripts in `art/` |
