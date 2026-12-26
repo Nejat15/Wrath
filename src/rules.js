@@ -245,7 +245,7 @@ Object.assign(C, {
   // the Child: slides the island's buildings together like toys
   tilt:    { own: 'kid', n: 'Tilt', c: 1, t: 'side', el: 'kid', tint: '#e79a4e', q: 1, tier: 0, d: u => `Everything slides to the side you tap.${u ? ' Draw 1.' : ''}` },
   smash:   { own: 'kid', n: 'Smash', c: 1, t: 'tile', el: 'hit', tint: '#e79a4e', tier: 0, d: u => `Hit a tile for ${u ? 5 : 3}. A joined building also hits the 8 around it for 2.` },
-  scoot:   { own: 'kid', n: 'Scoot', c: 0, t: 'line', el: 'kid', tint: '#e79a4e', tier: 0, d: u => `Slide a building, downwind if it can. What it bumps into is hit for ${u ? 3 : 1}.` },
+  scoot:   { own: 'kid', n: 'Scoot', c: 0, t: 'line', el: 'kid', tint: '#e79a4e', tier: 0, d: u => `Slide a building, downwind if it can. A bump hits for ${u ? 3 : 1}.` },
   crayon:  { own: 'kid', n: 'Crayon', c: 0, t: 'tile', el: 'kid', tint: '#e79a4e', q: 1, tier: 0, d: u => `A building turns into the best one next to it.${u ? ' Draw 1.' : ''}` },
   stackb:  { own: 'kid', n: 'Building blocks', c: 1, t: 'nine', el: 'kid', tint: '#e79a4e', q: 1, tier: 1, d: u => `Everything of the same kind on ${u ? 25 : 9} tiles is joined.` },
   copyc:   { own: 'kid', n: 'One more', c: 1, t: 'tile', el: 'kid', tint: '#e79a4e', q: 1, tier: 1, d: u => `Put the same building on the free tiles next to it${u ? ', corners too' : ''}.` },
