@@ -1,0 +1,1 @@
+pinb,lspin,bump,bowl,plung,tablep,multib,sling,jackp,chop,fpan,taste,soup,tipp,spicy,spoon,takea,bakeo,banq,track,aboard,derail,coal,whist,goods,steamc,tunnelc,express,runaw,q_extrab,q_rubberb,q_hisc,q_sauce,q_bigp,q_star3,q_sleeprs,q_dining,q_ringl,d_wood,d_brick,d_steel,d_menu,d_rest,g_pin,g_cook,g_rail

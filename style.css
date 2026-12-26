@@ -157,3 +157,6 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:fo
 #menu .fresh{position:relative}#menu .fresh::after{content:"";position:absolute;right:-3px;top:-3px;width:15px;height:15px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px #fff}
 .pick .coin.big{width:62px;height:62px;margin:4px 8px;align-self:center;box-shadow:0 0 0 4px var(--ink),inset 0 0 0 6px rgba(255,255,255,.35)}
 @media(max-width:350px){.cards .dc h3{font-size:13.6px}.pick h3{font-size:18px}}
+.fold.pot{display:flex;align-items:center;gap:5px;padding:0 10px}.fold.pot i{width:15px;height:15px;border-radius:5px;box-shadow:0 0 0 2px var(--ink)}.fold.pot .none{background:none;box-shadow:none;border:2px dashed #b9a386}.fold.pot .wood{background:#a8683a}.fold.pot .brick{background:#d2603c}.fold.pot .steel{background:#a9b9cc}
+#pops .dish{position:absolute;left:0;top:0;display:grid;justify-items:center}#pops .dish .pic{width:84px;height:84px}#pops .dish b{position:static;font:400 24px/1 Lilita;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;margin-top:-8px;white-space:nowrap}
+.pic.who_{display:grid;place-items:center;background:#3a2620;color:#ffd24a;font:400 46px/1 Lilita}

@@ -276,3 +276,27 @@ def paw(m): m.cyl(0, .55, 0, .3, 1.5, '#e08a4a', 18, .24, rot=(-math.pi / 2, 0, 
 def wolf(m): c, c2 = '#6a6a92', '#8a8ab0'; m.ball(0, .04, .3, .15, c, 2, (.8, 1.5, .9)); m.ball(0, -.22, .42, .11, c, 2); m.cyl(0, -.3, .36, .055, .12, c2, 8, .03, rot=(math.pi / 2, 0, 0)); m.ball(0, -.42, .37, .025, 'dark', 1); [m.cyl(a * .06, -.2, .49, .035, .1, c, 4, 0) for a in (-1, 1)]; [m.ball(a * .05, -.31, .45, .016, '#fff3b0', 1, emit=1) for a in (-1, 1)]; [m.cyl(a * .07, y, 0, .032, .24, c, 6) for a in (-1, 1) for y in (-.12, .2)]; m.tube([(0, .24, .34), (0, .4, .36), (0, .5, .46)], [.05, .055, .015], c2, 7)
 @model
 def catm(m): c, c2, w = '#e08a4a', '#c06a30', '#f4e3cc'; m.ball(0, .06, .3, .15, c, 2, (.85, 1.6, .85)); m.ball(0, -.26, .44, .14, c, 2, (1.1, .95, .95)); [m.cyl(a * .085, -.25, .53, .05, .1, c, 4, 0) for a in (-1, 1)]; m.ball(0, -.38, .4, .05, w, 1, (1.4, .8, .8)); [m.ball(a * .06, -.375, .47, .026, 'dark', 1) for a in (-1, 1)]; [m.cyl(a * .075, y, 0, .035, .24, w, 6) for a in (-1, 1) for y in (-.14, .24)]; m.tube([(0, .28, .36), (0, .44, .42), (0, .46, .66)], [.045, .042, .025], c2, 7); [m.ring(0, y, .3, .132, .022, c2, 14, 5, (math.pi / 2, 0, 0)) for y in (-.02, .12)]
+# ---- the last three gods: pinball bumpers, a toy railway, and a pot
+@model
+def bumper(m): m.cyl(0, 0, 0, .3, .07, 'dark', 26, bev=.02); m.cyl(0, 0, .06, .2, .16, '#f4e3cc', 22); m.ring(0, 0, .2, .3, .055, '#e0466e', 34, 10, emit=.12); m.cyl(0, 0, .22, .27, .09, '#ffd24a', 28, .19, bev=.02, gloss=.5); m.ball(0, 0, .33, .1, 'white', 2, (1, 1, .55), emit=.35); [m.ball(.235 * math.cos(a), .235 * math.sin(a), .285, .028, 'white', 1, emit=.9) for a in [k * math.tau / 8 for k in range(8)]]
+@model
+def loco(m):
+    R_, D_, G_ = '#c9402f', '#2f3440', 'gold'; m.box(0, 0, .09, .74, .3, .07, D_, .02); m.cyl(-.02, 0, .3, .135, .42, R_, 20, rot=(0, math.pi / 2, 0), bev=.01, gloss=.35); m.cyl(.36, 0, .3, .1, .05, D_, 18, rot=(0, math.pi / 2, 0)); m.ring(.4, 0, .3, .135, .02, G_, 22, 7, (0, math.pi / 2, 0), gloss=.8); m.ball(.42, 0, .3, .05, '#fff3b0', 2, emit=1)
+    m.box(-.22, 0, .16, .27, .32, .34, R_, .02, gloss=.2); m.box(-.22, 0, .49, .34, .38, .05, D_, .015); [m.box(-.22, a * .163, .31, .13, .012, .12, 'win', 0, emit=.6) for a in (-1, 1)]; m.cyl(.24, 0, .42, .045, .15, D_, 14, .055); m.cyl(.24, 0, .56, .075, .04, G_, 14, .06, gloss=.8); m.ball(.08, 0, .44, .055, G_, 2, gloss=.8); [m.ring(x, 0, .3, .138, .014, G_, 20, 6, (0, math.pi / 2, 0), gloss=.8) for x in (.0, .16)]
+    [(m.cyl(x, a * .13 - .02 * (a > 0) + .02 * (a < 0) + a * .035, .075, .075, .04, D_, 16, rot=(math.pi / 2, 0, 0)), m.cyl(x, a * .185 + .012 * a, .075, .03, .02, G_, 10, rot=(math.pi / 2, 0, 0))) for x in (-.24, -.04, .16) for a in (-1, 1)]; flatp = [(.32, -.14), (.5, 0), (.32, .14)]; m.poly(flatp, .04, .06, G_, bev=.01)
+@model
+def wagon(m): D_ = '#2f3440'; m.box(0, 0, .09, .62, .28, .06, D_, .02); m.box(0, 0, .14, .56, .32, .2, '#3f8f7a', .02); m.box(0, 0, .3, .5, .26, .05, '#241c18', .01); [m.ball(x, y, .34, .075, c, 1, jig=.02) for x, y, c in ((-.16, .04, '#b8743a'), (.02, -.05, '#8f9aa6'), (.17, .05, '#c96a4a'), (-.05, .06, '#b8743a'), (.12, -.06, '#c96a4a'))]; [m.box(x, a * .165, .15, .03, .012, .18, 'gold', 0, gloss=.7) for x in (-.18, .18) for a in (-1, 1)]; [m.cyl(x, a * .16 + .02 * (1 if a < 0 else 0), .07, .07, .035, D_, 16, rot=(math.pi / 2, 0, 0)) for x in (-.17, .17) for a in (-1, 1)]
+@model
+def railS(m): [m.box(-.375 + k * .25, 0, .005, .1, .56, .035, 'wood2', .006) for k in range(4)]; [m.box(0, a * .15, .038, 1.0, .045, .04, 'steel', .008, gloss=.6) for a in (-1, 1)]
+@model
+def railC(m):          # joins the side at -x with the side at -y
+    P = [(-.5 + .5 * math.cos(a), -.5 + .5 * math.sin(a), a) for a in [k * math.pi / 24 for k in range(13)]]; [m.box(-.5 + .5 * math.cos(a), -.5 + .5 * math.sin(a), .005, .56, .1, .035, 'wood2', .006, (0, 0, a)) for a in (.2, .59, .98, 1.37)]
+    for r in (.35, .65): m.tube([(-.5 + r * math.cos(a), -.5 + r * math.sin(a), .056) for _, _, a in P], .026, 'steel', 6, gloss=.6)
+@model
+def halt(m): m.box(0, 0, 0, .5, .2, .09, 'stone2', .015); m.box(0, .02, .32, .56, .24, .05, '#c9402f', .015); [m.cyl(x, .02, .08, .022, .26, 'wood', 8) for x in (-.2, .2)]; m.box(0, -.09, .22, .26, .02, .08, 'cream', .005)
+@model
+def cauldron(m): m.ball(0, 0, .34, .4, '#33333f', 3, (1, 1, .82), gloss=.35); m.cyl(0, 0, .56, .36, .07, '#4a4a58', 30, .39, bev=.015, gloss=.4); m.cyl(0, 0, .6, .33, .035, '#1e1e26', 28); [m.cyl(.24 * math.cos(a), .24 * math.sin(a), -.02, .045, .14, '#33333f', 8) for a in (.5, 2.6, 4.7)]; [m.ring(a * .42, 0, .5, .09, .025, '#4a4a58', 18, 7, (math.pi / 2, 0, 0), gloss=.4) for a in (-1, 1)]; [m.cyl(.2 * math.cos(a), .2 * math.sin(a), -.08, .045, .42, 'wood', 8, rot=(1.35, 0, a + 1.57)) for a in (.2, 1.5, 2.8, 4.2, 5.4)]
+@model
+def cleaver(m): m.box(.0, 0, .0, .62, .05, .42, 'steel', .02, gloss=.8); m.box(0, 0, -.03, .62, .02, .06, 'white', .004, gloss=.9); m.cyl(.3, 0, .32, .05, .4, 'wood2', 12, rot=(0, math.pi / 2, 0)); m.cyl(.22, -.03, .33, .035, .06, 'dark', 12, rot=(math.pi / 2, 0, 0))
+@model
+def frypan(m): m.cyl(0, 0, 0, .62, .1, '#33333f', 36, .7, bev=.02, gloss=.4); m.cyl(0, 0, .07, .6, .02, '#4a4a58', 34, gloss=.5); m.cyl(.64, 0, .07, .055, .8, 'wood2', 12, rot=(0, math.pi / 2 - .12, 0))

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "esbuild src/main.js --bundle --format=esm --target=es2020 --outfile=game.js --servedir=. --serve=8000",
     "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=game.js && node tools/stamp.js",
-    "test": "node test/rules.js && node test/blessings.js && node test/ahead.js"
+    "test": "node test/rules.js && node test/blessings.js && node test/gods.js && node test/ahead.js"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
