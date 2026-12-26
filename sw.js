@@ -1,6 +1,6 @@
 // Written by tools/stamp.js from tools/sw.src.js. Keeps the whole game on the device. The game always starts from there, so it never needs internet to open,
 // and it's always one complete version: the page and its files are never mixed. A new version is fetched on the side and takes over once every file of it has arrived.
-const V = '8eb4d076', FILES = ["style.css?v=844031c7","game.js?v=2d5ffd10","pics.webp?v=5670398f","gods.webp?v=d3ab566e","towns.webp?v=7fb4080d","icon.png?v=bc1b7fe4","manifest.webmanifest?v=e60bb297","lilita.woff2","nunito700.woff2","nunito800.woff2","icon512.png","icon-mask.png"], CACHE = 'wrath-' + V;
+const V = '2d900949', FILES = ["style.css?v=450ee01b","game.js?v=677822c7","pics.webp?v=0ea0b7ae","gods.webp?v=d3ab566e","towns.webp?v=7fb4080d","icon.png?v=bc1b7fe4","manifest.webmanifest?v=e60bb297","lilita.woff2","nunito700.woff2","nunito800.woff2","icon512.png","icon-mask.png"], CACHE = 'wrath-' + V;
 const tell = async m => { for (const w of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) w.postMessage(m); };
 // game.js?v=1a2b3c4d: the last part is a fingerprint of the file, so a file that's cut short or out of date is noticed
 async function good(f, r) { const v = /\?v=(\w+)$/.exec(f); if (!r.ok || !v) return r.ok; const h = await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()); return [...new Uint8Array(h)].slice(0, 4).map(b => b.toString(16).padStart(2, '0')).join('') == v[1]; }
