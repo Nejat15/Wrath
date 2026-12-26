@@ -243,9 +243,9 @@ Object.assign(C, {
 });
 Object.assign(C, {
   // the Child: slides the island's buildings together like toys
-  tilt:    { own: 'kid', n: 'Tilt', c: 1, t: 'side', el: 'kid', tint: '#e79a4e', q: 1, tier: 0, d: u => `Every building slides to one side.${u ? ' Draw 1.' : ''}` },
+  tilt:    { own: 'kid', n: 'Tilt', c: 1, t: 'side', el: 'kid', tint: '#e79a4e', q: 1, tier: 0, d: u => `Everything slides to the side you tap.${u ? ' Draw 1.' : ''}` },
   smash:   { own: 'kid', n: 'Smash', c: 1, t: 'tile', el: 'hit', tint: '#e79a4e', tier: 0, d: u => `Hit a tile for ${u ? 5 : 3}. A joined building also hits the 8 around it for 2.` },
-  scoot:   { own: 'kid', n: 'Scoot', c: 0, t: 'line', el: 'kid', tint: '#e79a4e', tier: 0, d: u => `Slide a building downwind. What it bumps into is hit for ${u ? 3 : 1}.` },
+  scoot:   { own: 'kid', n: 'Scoot', c: 0, t: 'line', el: 'kid', tint: '#e79a4e', tier: 0, d: u => `Slide a building, downwind if it can. What it bumps into is hit for ${u ? 3 : 1}.` },
   crayon:  { own: 'kid', n: 'Crayon', c: 0, t: 'tile', el: 'kid', tint: '#e79a4e', q: 1, tier: 0, d: u => `A building turns into the best one next to it.${u ? ' Draw 1.' : ''}` },
   stackb:  { own: 'kid', n: 'Building blocks', c: 1, t: 'nine', el: 'kid', tint: '#e79a4e', q: 1, tier: 1, d: u => `Everything of the same kind on ${u ? 25 : 9} tiles is joined.` },
   copyc:   { own: 'kid', n: 'One more', c: 1, t: 'tile', el: 'kid', tint: '#e79a4e', q: 1, tier: 1, d: u => `Put the same building on the free tiles next to it${u ? ', corners too' : ''}.` },
@@ -307,7 +307,7 @@ Object.assign(C, {
   naps:    { own: 'cat', n: 'Cat nap', c: 0, t: 'none', el: '', tint: '#e08a5a', tier: 1, d: u => `Keep up to ${u ? 4 : 2} wrath for your next turn.` },
   zoom:    { own: 'cat', n: 'Zoomies', c: 2, t: 'cross', el: 'hit', tint: '#e08a5a', tier: 2, d: u => `Runs along a row and a column. Everything there is hit for ${u ? 3 : 2}.` },
   lives:   { own: 'cat', n: 'Nine lives', c: 1, t: 'none', el: '', tint: '#e08a5a', tier: 2, d: u => `The rocket waits 1 more turn. Works once on every island.${u ? ' Draw 2.' : ''}` },
-  tablec:  { own: 'cat', n: 'Clear the table', c: 3, t: 'side', el: 'hit', tint: '#e08a5a', tier: 3, d: u => `Push everything ${u ? 2 : 1} ${u ? 'tiles' : 'tile'} to one side.` },
+  tablec:  { own: 'cat', n: 'Clear the table', c: 3, t: 'side', el: 'hit', tint: '#e08a5a', tier: 3, d: u => `Push everything ${u ? 2 : 1} ${u ? 'tiles' : 'tile'} to the side you tap.` },
   // the Glitch: nothing stays what it is
   pixel:   { own: 'glitch', n: 'Dead pixel', c: 1, t: 'tile', el: 'hit', tint: '#3fae9e', tier: 0, d: u => `Hit a tile for a random number from ${u ? 4 : 1} to 6.` },
   infl:    { own: 'glitch', n: 'Endless loop', c: 1, t: 'tile', el: 'hit', tint: '#3fae9e', tier: 0, d: u => `Hit a tile for 1, then the next one, until it stops.${u ? ' It stops later.' : ''}` },
@@ -726,7 +726,7 @@ function aim1(S, k, i) {
     case 'bill': return [i, ...N8[i]]; case 'spire': { const o = down(S, i, N).filter(j => !S.t[j].b && !solid(S, j) && !covered(S, j) && !(S.beast && S.beast.i == j)); return o.slice(0, u ? 3 : 1); } case 'row': return down(S, i, u ? 7 : 4).filter(j => !S.t[j].b && !solid(S, j) && !covered(S, j)); case 'shove': return S.t[i].b ? topple(S, i, bestWay(S, i)) : [i]; case 'refl': return u ? plus(i) : [i]; case 'ray': return beamTo(i, 48 - i);
     case 'slash': return u ? [i, ...N8[i]] : plus(i); case 'hours': case 'offer': return plus(i); case 'lulla': case 'wallop': case 'relic': return [i, ...N8[i]]; case 'proces': return down(S, i, u ? 6 : 4); case 'tbomb': return [i, ...N8[i]];
     case 'moonb': return plus(i); case 'silver': case 'moonf': case 'knead': return [i, ...N8[i]]; case 'wolves': return nearN(S, i, u ? 6 : 4); case 'swat': return S.t[i].b ? rowTo(S, i, edgeDir(S, i)) : [i]; case 'yarn': return down(S, i, N); case 'zoom': return S.t.map((_, j) => j).filter(j => X(j) == X(i) || Y(j) == Y(i)); case 'delrow': return S.t.map((_, j) => j).filter(j => Y(j) == Y(i));
-    case 'tablec': case 'u_cat': case 'tilt': { const [a, b] = D4[sideOf(S, i)]; return S.t.map((_, j) => j).filter(j => at(X(j) + a, Y(j) + b) < 0); } case 'scoot': return S.t[i].b ? down(S, i, N) : [i]; case 'stackb': return u ? [i, ...around(i, 2)] : [i, ...N8[i]]; case 'tidy': return S.t[i].b ? [i, ...S.t.map((_, j) => j).filter(j => j != i && S.t[j].b == S.t[i].b)] : [i];
+    case 'tablec': case 'u_cat': case 'tilt': { const [a, b] = D4[sideOf(S, i)]; return S.t.map((_, j) => j).filter(j => { const n = at(X(j) + a, Y(j) + b); return !S.t[j].sea && (n < 0 || S.t[n].sea); }); } case 'scoot': { const d = scootDir(S, i); return d < 0 ? [i] : [i, ...runOf(S, i, d).all]; } case 'stackb': return u ? [i, ...around(i, 2)] : [i, ...N8[i]]; case 'tidy': return S.t[i].b ? [i, ...S.t.map((_, j) => j).filter(j => j != i && S.t[j].b == S.t[i].b)] : [i];
     case 'plank': { const x = Math.max(1, Math.min(N - 3, X(i))), y = Y(i); return [-1, 0, 1, 2].map(d => at(x + d, y)); } case 'post': { const y = Math.max(1, Math.min(N - 3, Y(i))), x = X(i); return [-1, 0, 1, 2].map(d => at(x, y + d)); } case 'brick': { const x = Math.min(N - 2, X(i)), y = Math.min(N - 2, Y(i)); return [at(x, y), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1)]; } case 'crossb': return plus(i); case 'monol': return [i, ...N8[i]];
     case 'numb': return nearN(S, i, (S.god == 'fate' && k.p) || 3); case 'pairc': return plus(i);
     case 'seedl': return u ? [i, ...N8[i]] : plus(i); case 'runner': return down(S, i, u ? 5 : 3); case 'flyt': return S.t[i].root ? [i, ...N8[i]] : [i]; case 'oak': { const o = [i]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) for (let z = 1; z < 4; z++) { const j = at(X(i) + a * z, Y(i) + b * z); if (j >= 0) o.push(j); } return o; }
@@ -798,6 +798,18 @@ function slide(S, w, d, one = -1, hurt = 0, both = 0) {
     if (k != j) { const o = lift(S, j); put(S, k, o); S.t[k].tree = 0; w.ev.push({ t: at_, k: 'glide', i: j, to: k, b: o.b }); }
     if (hurt && q && (one >= 0 || k != j)) { w.q.push({ t: at_ + .45, s: w.seq++, f: 'hit', a: [n, hurt, 'blow', d] }); if (both) w.q.push({ t: at_ + .45, s: w.seq++, f: 'hit', a: [k, hurt, 'blow', -1] }); }
   }
+}
+// how far one building would slide, and what it would meet. Under the mist nobody knows
+function runOf(S, i, d) { const [a, b] = D4[d], all = []; let j = at(X(i) + a, Y(i) + b), n = 0; while (j >= 0 && !solid(S, j) && !covered(S, j) && (!S.t[j].b || S.mist?.[j])) { all.push(j); n++; j = at(X(j) + a, Y(j) + b); } const hit = j >= 0 && S.t[j].b ? j : -1; if (hit >= 0) all.push(hit); return { n, hit, all }; }
+// Scoot goes with the wind. Where that's no use, at the edge or at the water, it takes the best other way: to its own kind, then the longest slide
+function scootDir(S, i) { const t = S.t[i]; if (!t.b || UNIQ.has(t.b) || stuck(S, i)) return -1; const o = [0, 1, 2, 3].map(q => (S.wind + q) % 4).map(d => ({ d, ...runOf(S, i, d) })).filter(r => r.n || r.hit >= 0); if (!o.length) return -1; if (o[0].d == S.wind) return S.wind; const v = r => r.hit >= 0 && S.t[r.hit].b == t.b && !stuck(S, r.hit) ? 100 - r.n : r.n + (r.hit >= 0 ? .5 : 0); return o.reduce((m, r) => v(r) > v(m) ? r : m).d; }
+// which way a card is going to move things: shown as an arrow while it's aimed
+function wayOf(S, k, i) { const id = k.id; if (['tilt', 'tablec', 'u_cat'].includes(id)) return { d: sideOf(S, i), all: 1 }; if (id == 'scoot') { const d = scootDir(S, i); return d < 0 ? null : { d, i }; } if (id == 'swat' && S.t[i].b && !heavy_(S, i)) return { d: edgeDir(S, i), i }; return k.f ? wayOf(S, k.f, i) : null; }
+// a card that only moves or changes buildings, played where there's nothing to move: says why, so that it isn't wasted
+const MOVERS = ['tilt', 'scoot', 'crayon', 'copyc', 'stackb', 'tidy', 'swat', 'tablec'];
+function dud(S, k, i) {
+  if (k.f || !MOVERS.includes(k.id) || !canPlay(S, k) || C[k.id].t != 'side' && S.mist?.[i]) return ''; const see = c => JSON.stringify([c.t, c.score, c.wrath, c.faith, c.dome, c.hand.length]), c = JSON.parse(JSON.stringify(S)), a = JSON.parse(JSON.stringify(S)); const cost = costOf(S, k); if (!play(c, k.n, i)) return ''; a.hand.pop(); a.wrath -= cost; if (see(a) != see(c)) return '';
+  if (C[k.id].t == 'side') return 'Nothing would move that way.'; const t = S.t[i]; if (!t.b) return 'There’s no building here.'; if (covered(S, i)) return 'It’s under the glass.'; if (UNIQ.has(t.b)) return `${B[t.b].n} can’t be moved or changed.`; if (t.def == 'glue') return 'It’s glued down and can’t move.'; return k.id == 'crayon' ? 'There’s nothing different next to it.' : k.id == 'copyc' ? 'There’s no free tile next to it.' : k.id == 'scoot' ? 'It can’t move at all.' : 'There’s no other one like it.';
 }
 /* ---- the chain: events wait in time order, each may cause more ---- */
 function play(S, n, i) {
@@ -894,7 +906,7 @@ function act(S, w, k, i, u, x, has, off = 0) {
     case 'u_glitch': w.ev.push({ t: 0, k: 'glitch', i: 24, big: 1 }); for (let z = 0; z < 6; z++) { const o = S.t.map((_, j) => j).filter(j => S.t[j].b), j = o.length ? pick(S, o) : 24; act(S, w, { id: pick(S, DICE), u: 0 }, j, 0, 0, has, .3 + z * 1.1); } break;
     // the Child
     case 'tilt': slide(S, w, sideOf(S, i), -1, has('bumpy') ? 1 : 0, 1); S.tilts = (S.tilts || 0) + 1; if (u) pullDry(S, 1); break;
-    case 'scoot': slide(S, w, S.wind, i, u ? 3 : 1); break;
+    case 'scoot': { const d = scootDir(S, i); if (d >= 0) slide(S, w, d, i, u ? 3 : 1); break; }
     case 'smash': { const z = sizeOf(S.t[i]); add(0, 'hit', i, u ? 5 : 3, 'blow', -1); w.ev.push({ t: 0, k: 'thump', i }); if (z > 1) N8[i].forEach((j, q) => add(.25 + q * .04, 'hit', j, 2, 'blow', towards(i, j))); break; }
     case 'crayon': { const t = S.t[i], o = NB[i].filter(j => j >= 0 && S.t[j].b && S.t[j].b != t.b && !UNIQ.has(S.t[j].b)).sort((a, b) => B[S.t[b].b].v - B[S.t[a].b].v)[0]; if (t.b && !UNIQ.has(t.b) && o != null && !stuck(S, i)) { t.b = S.t[o].b; t.hp = B[t.b].hp; t.tall = 0; w.ev.push({ t: 0, k: 'paint', i, b: t.b }); } if (u) pullDry(S, 1); break; }
     case 'stackb': case 'tidy': { const kinds = k.id == 'tidy' ? [S.t[i].b] : [...new Set(T.map(j => S.t[j].b))]; let z = 0; for (const b of kinds) { if (!b || UNIQ.has(b)) continue; const o = T.filter(j => S.t[j].b == b && !stuck(S, j)).sort((p, q) => square(i, p) - square(i, q) || gap(i, p) - gap(i, q)); for (const j of o.slice(1)) join(S, w, j, o[0], z++ * .07); } break; }
@@ -1354,5 +1366,5 @@ function foresee(S, k, i) {
   return { chance, lo: min(r => r.fell), hi: max(r => r.fell), gain: o.reduce((a, r) => a + r.gain, 0) / o.length, least: min(r => r.gain), most: max(r => r.gain), hurt: max(r => r.hurt), glass: max(r => r.glass), any: o.some(r => r.any), joins: max(r => r.joins), rows: max(r => r.rows), roots: max(r => r.roots), slabs: max(r => r.slabs), sure, maybe, blind: !!S.mist && S.mist.some(Boolean) };
 }
 const leads = (S, j) => S.t[j].wet || S.t[j].b && B[S.t[j].b].m == 'steel';
-const API = { PLACE, choices, choose, onward, riseOn, fusable, fuse, strengthen, hugeOf, hugeReady, FULLP, foeUp, locked, edgeDir, rowTo, UNIQ, LASTGOAL, placeDue, makePlace, spread, swallowed, gapsOf, LINES, fits, sideOf, sizeOf, CHEAPER, ashore, route, coast, kindOf, tricks, LOOT, strong, beside, cutOff, crawl, foresee, needs, high_, bestWay, topple, GIFT, gifts, giftAt, MEAL, LEVELS, levelOf, PERKS, PERKAT, learnt, learnAt, flock, flight, BASIC, QUEST, FREEUP, power, solid, nearest, towards, gap, square, around, path, safe, mine, GOD, TRACK, need, NEW, opened, isOpen, covered, RUN, goalAt, bossAt, goOn, burns, leads, N, NN, NB, N8, D4, X, Y, B, C, Q, DEF, CITY, GOAL, rand, newRun, startCity, play, run, aim, needsTile, canPlay, costOf, endTurn, win, won, take, stock, next, rels, cards, RCOST, CCOST };
+const API = { wayOf, dud, scootDir, PLACE, choices, choose, onward, riseOn, fusable, fuse, strengthen, hugeOf, hugeReady, FULLP, foeUp, locked, edgeDir, rowTo, UNIQ, LASTGOAL, placeDue, makePlace, spread, swallowed, gapsOf, LINES, fits, sideOf, sizeOf, CHEAPER, ashore, route, coast, kindOf, tricks, LOOT, strong, beside, cutOff, crawl, foresee, needs, high_, bestWay, topple, GIFT, gifts, giftAt, MEAL, LEVELS, levelOf, PERKS, PERKAT, learnt, learnAt, flock, flight, BASIC, QUEST, FREEUP, power, solid, nearest, towards, gap, square, around, path, safe, mine, GOD, TRACK, need, NEW, opened, isOpen, covered, RUN, goalAt, bossAt, goOn, burns, leads, N, NN, NB, N8, D4, X, Y, B, C, Q, DEF, CITY, GOAL, rand, newRun, startCity, play, run, aim, needsTile, canPlay, costOf, endTurn, win, won, take, stock, next, rels, cards, RCOST, CCOST };
 if (typeof module != 'undefined') module.exports = API;
