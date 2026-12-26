@@ -333,3 +333,19 @@ def fist(m):
 @model
 def tablet(m):
     m.box(0, 0, 0, 1.0, .16, .8, 'stone', .03); m.cyl(0, .08, .78, .5, .16, 'stone', 30, rot=(math.pi / 2, 0, 0), bev=.02); m.box(0, -.075, .1, .82, .03, .7, 'stone2', .01); [m.box(x, -.095, z, w, .02, .055, 'gold', .006, emit=.35, gloss=.6) for x, z, w in ((0, .92, .4), (0, .74, .62), (-.08, .56, .46), (0, .38, .62), (-.1, .2, .42))]
+
+# the Grandmaster's pieces, and the Snowball
+IVO, IVO2 = '#54447c', '#7a68a8'
+def foot(m, r=.23): m.cyl(0, 0, 0, r, .07, IVO, 26, r * .94, bev=.015); m.ring(0, 0, .075, r * .86, .022, 'gold', 28, 7, gloss=.8); m.cyl(0, 0, .07, r * .82, .08, IVO, 24, r * .52, bev=.01)
+@model
+def man_p(m): foot(m, .19); m.cyl(0, 0, .13, .1, .2, IVO, 20, .065); m.cyl(0, 0, .31, .12, .035, IVO2, 22, .1, bev=.008); m.ball(0, 0, .43, .115, IVO, 3)
+@model
+def man_r(m): foot(m, .24); m.cyl(0, 0, .13, .15, .34, IVO, 22, .125); m.cyl(0, 0, .45, .16, .05, IVO2, 24, .19, bev=.01); m.cyl(0, 0, .49, .19, .12, IVO, 24, bev=.01); [m.box(.15 * math.cos(a), .15 * math.sin(a), .59, .085, .085, .09, IVO, .012, (0, 0, a)) for a in [k * math.tau / 6 for k in range(6)]]
+@model
+def man_b(m): foot(m, .22); m.cyl(0, 0, .13, .13, .34, IVO, 22, .07); m.cyl(0, 0, .45, .135, .04, IVO2, 24, .11, bev=.01); m.ball(0, 0, .6, .125, IVO, 3, (1, 1, 1.3)); m.box(.06, 0, .6, .03, .3, .16, IVO2, .004, (0, .55, 0)); m.ball(0, 0, .79, .035, 'gold', 2, gloss=.8)
+@model
+def man_n(m): foot(m, .24); m.tube([(0, .06, .13), (0, .1, .32), (0, .05, .5), (0, -.02, .6)], [.15, .13, .125, .11], IVO, 14); m.push(0, -.1, .58, 0, 1, .5); m.box(0, -.04, -.08, .17, .34, .17, IVO, .05); m.box(0, -.2, -.07, .15, .1, .13, IVO2, .035); m.pop(); [m.box(a * .055, .03, .66, .045, .04, .11, IVO, .012, (-.2, a * .15, 0)) for a in (-1, 1)]; [m.ball(a * .085, -.1, .61, .022, 'dark', 1) for a in (-1, 1)]; [m.box(0, .17 - k * .025, .26 + k * .1, .05, .07, .1, 'gold', .015, (.2, 0, 0), gloss=.6) for k in range(4)]
+@model
+def man_q(m): foot(m, .26); m.cyl(0, 0, .13, .15, .44, IVO, 24, .085); m.cyl(0, 0, .55, .16, .045, IVO2, 26, .13, bev=.01); m.cyl(0, 0, .59, .1, .18, IVO, 24, .18, bev=.01); [m.ball(.165 * math.cos(a), .165 * math.sin(a), .8, .042, 'gold', 2, gloss=.8) for a in [k * math.tau / 8 for k in range(8)]]; m.ball(0, 0, .8, .1, IVO, 2, (1, 1, .8)); m.ball(0, 0, .91, .045, 'gold', 2, gloss=.8)
+@model
+def sball(m): m.ball(0, 0, .5, .5, '#f6fbff', 4, jig=.012); r = random.Random(4); [m.ball(.5 + 0 - .5 + .47 * math.cos(a) * math.cos(b), .47 * math.sin(a) * math.cos(b), .5 + .47 * math.sin(b), .1, '#dcecf8', 2, (1, 1, 1)) for a, b in ((.4, .3), (2.2, -.4), (4.0, .5), (5.2, -.2), (3.0, .9))]
