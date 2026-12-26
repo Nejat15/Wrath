@@ -6,7 +6,7 @@ def fit(im, w): im = im.astype(np.float32); a = im[..., 3:] / 255; im[..., :3] *
 n = names('names.txt') + [k for f in ('names2.txt', 'names3.txt', 'names4.txt', 'names5.txt', 'names6.txt', 'names7.txt', 'names8.txt', 'names9.txt') for k in names(f) if not k.startswith('g_')]; W, cols = 192, 12; rows = (len(n) + cols - 1) // cols; sheet = np.zeros((rows * W, cols * W, 4), np.float32); at = {}
 for i, k in enumerate(n): r, c = divmod(i, cols); sheet[r * W:r * W + W, c * W:c * W + W] = fit(cv2.imread(f'{OUT}/pics/{k}.png', -1), W); at[k] = [c, r]
 cv2.imwrite(ROOT + '/pics.webp', sheet.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 86]); json.dump(dict(cols=cols, rows=rows, at=at), open(ROOT + '/src/pics.json', 'w'))
-t = 'hamlet,oiltown,harbour,oldtown,festival,grid,resort,finance,capital,airfield,mills,damtown,science,dome,walk,mist,ants,lagoon,islets,bay,canyon,jungle,desert,crater,needles,fort,launch,sinking,shelf,stairs,treasure,bridge,spiral,monsoon,ghostt,palace,wall,gunner,wizard,fleet,rival,last1,last2,last3,ship,lake,oldv,giant,wreck,shrine,forge'.split(',')          # same order as LOOK in src/main.js
+t = 'hamlet,oiltown,harbour,oldtown,festival,grid,resort,finance,capital,airfield,mills,damtown,science,dome,walk,mist,ants,lagoon,islets,bay,canyon,jungle,desert,crater,needles,fort,launch,sinking,shelf,stairs,treasure,bridge,spiral,monsoon,ghostt,palace,wall,gunner,wizard,fleet,rival,last1,last2,last3,ship,lake,oldv,giant,wreck,shrine,forge,mainl,metro,plain,shores,oldcap'.split(',')          # same order as LOOK in src/main.js
 cv2.imwrite(ROOT + '/towns.webp', np.vstack([cv2.imread(f'{OUT}/towns/t_{k}.png', -1) for k in t]), [cv2.IMWRITE_WEBP_QUALITY, 82])
 def god(k):
     im = cv2.imread(f'{OUT}/gods/g_{k}.png', -1)

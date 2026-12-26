@@ -8,7 +8,7 @@ There are twenty-four gods to play as. The Storm, the Tide, the Furnace and Old 
 
 Every god has its own level. Playing one teaches it new cards and blessings that only it can use, and gives it head starts of its own, up to level 10.
 
-Chains charge a huge move, one for every god, that works once on every island. Some islands fight back: a cannon shoots cards out of your hand, a wizard locks them, balloons carry buildings away, and one island has a god of its own. After every island there's a temple to spend your faith in, with an altar that takes whatever you have left. Between the islands you may come across a strange place. One of them is a forge, where two cards melt into one that does both.
+Chains charge a huge move, one for every god, that works once on every island. A few islands are bigger than the others, and need a lot more. Some fight back: a cannon shoots cards out of your hand, a wizard locks them, balloons carry buildings away, and one island has a god of its own. After every island there's a temple to spend your faith in, with an altar that takes whatever you have left. Between the islands you may come across a strange place. One of them is a forge, where two cards melt into one that does both.
 
 There's a new daily island every day. Everyone gets the same god, island and cards, has one try, and can share the score.
 
