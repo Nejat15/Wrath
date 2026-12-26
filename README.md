@@ -2,11 +2,15 @@
 
 A turn-based 3D game where you are the disaster.
 
-Each turn you get a hand of disaster cards to play on a small toy island. Disasters set each other off, and every building in a chain is worth more than the one before. Bring the island down before its rocket launches, pick a new card and a blessing, then move on to the next one. A run is twelve islands, or endless: then every island needs more damage than the last, until you miss one.
+Each turn you get a hand of disaster cards to play on a small toy island. Disasters set each other off, and every building in a chain is worth more than the one before. Bring the island down before its rocket launches, pick a new card and a blessing, then move on to the next one. A run is twelve islands and then one last, much bigger one that comes in three parts. Or play without an end: then every island needs more damage than the one before, until you miss one.
 
-There are twenty-four gods to play as. The Storm, the Tide, the Furnace and Old Winter are open from the start, and the other twenty join you once you do what they ask. Each one breaks things its own way. The Gale throws buildings, the Hive raises a swarm that grows over the whole run, the Collector puts everyone in debt and then makes them pay at once, the Child slides buildings together like toys.
+There are twenty-four gods to play as. The Storm, the Tide, the Furnace and Old Winter are open from the start, and the other twenty join you once you do what they ask. There are said to be a few more. Each one breaks things its own way. The Gale throws buildings, the Hive raises a swarm that grows over the whole run, the Collector puts everyone in debt and then makes them pay at once, the Child slides buildings together like toys.
 
 Every god has its own level. Playing one teaches it new cards and blessings that only it can use, and gives it head starts of its own, up to level 10.
+
+Chains charge a huge move, one for every god, that works once on every island. Some islands fight back: a cannon shoots cards out of your hand, a wizard locks them, balloons carry buildings away, and one island has a god of its own. Between the islands you may come across a strange place, and in the temple or at a forge you can melt two cards into one that does both.
+
+Win with a god to see its ending and to unlock new colours for its disasters.
 
 While you aim, the game shows what the card would bring down and what that's worth. If chance plays a part, it shows the range. The first island teaches the basics, and How to play in the menu brings it back.
 
@@ -17,6 +21,7 @@ Works with touch, mouse or keyboard, on phones and computers.
 | | |
 |---|---|
 | Play a card | Drag it onto the island, or tap the card and then a tile |
+| Huge move | Tap your god next to End turn, or press `Q` |
 | End the turn | The End turn button, or `E` |
 | Keyboard | Number keys pick a card, arrow keys move, `Enter` plays it, `Esc` cancels |
 
