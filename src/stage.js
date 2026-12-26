@@ -104,8 +104,11 @@ const slab = (() => { const s = new THREE.Shape(), q = .485, r = .07; s.moveTo(-
 const blob = (() => { const s = new THREE.Shape(); for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 2, r = .43 + .045 * Math.sin(a * 3 + 1) + .03 * Math.sin(a * 5); k ? s.lineTo(r * Math.cos(a), r * Math.sin(a)) : s.moveTo(r * Math.cos(a), r * Math.sin(a)); } return new THREE.ExtrudeGeometry(s, { depth: .012, bevelEnabled: true, bevelSize: .015, bevelThickness: .008, bevelSegments: 2 }).rotateX(-Math.PI / 2); })();
 let marks, marks2, marks3, finger;
 const proxM = new THREE.MeshBasicMaterial({ visible: false });
+// whatever is still flying about when the island changes comes to its end at once. Its end is what takes it out of the scene: without it, a bolt of lightning would hang there for good
+function finishAll() { const s = snd; snd = () => {}; for (let k = 0; k < 6 && anims.size; k++) for (const a of [...anims]) { anims.delete(a); try { a.f(1); a.end && a.end(); } catch {} } anims.clear(); snd = s; }
+export const things = () => scene.children.length;
 function board() {
-  const pm = proxM; for (const c of cells) world.remove(c.g); for (const p of prox) scene.remove(p); cells.length = prox.length = 0; anims.clear();
+  finishAll(); const pm = proxM; for (const c of cells) world.remove(c.g); for (const p of prox) scene.remove(p); cells.length = prox.length = 0;
   for (let i = 0; i < NN; i++) {
     const g = new THREE.Group(); g.position.set(TX(i), 0, TZ(i)); world.add(g); const block = M('block0', groundMat); block.castShadow = false; g.add(block); const wet = new THREE.Mesh(slab, waterMat), ice = new THREE.Mesh(slab, iceMat), oil = new THREE.Mesh(blob, oilMat), cr = M('ice'); for (const o of [wet, ice, oil, cr]) { o.visible = false; o.receiveShadow = true; g.add(o); }
     const px = new THREE.Mesh(new THREE.BoxGeometry(.98, .5, .98), pm); px.position.set(TX(i), -.25, TZ(i)); px.userData.i = i; scene.add(px); prox.push(px); const px2 = new THREE.Mesh(new THREE.BoxGeometry(.56, 1, .5), pm); px2.userData.i = i; scene.add(px2); prox.push(px2);
