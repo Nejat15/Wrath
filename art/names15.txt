@@ -1,0 +1,1 @@
+gshot,gtwo,gload,gfire,gric,gspin,gsilv,gblast,gfan,gnoon,lc_gun,q_barrel,q_notch,q_spurs,scut,sdeep,sharpn,sbreath,sround,sheavy,siaido,swounds,snine,lc_sam,q_steadyh,q_calmm,q_bloss,g_gun,g_sam,q_lb_gun,q_lb_sam

@@ -1,6 +1,6 @@
 # puts single models from fused.py into models.js without making the hundreds of others again: python3 export_add.py magnet plug
 import sys, base64, json, re; HERE = __import__('os').path.dirname(__import__('os').path.abspath(__file__)); sys.path.insert(0, HERE)
-import fused, numpy as np
+import fused, more14, numpy as np
 from kit import *
 F = HERE + '/../src/models.js'; s = open(F).read(); head = json.loads(re.search(r'MODEL_INDEX=(\{.*?\});', s).group(1)); data = base64.b64decode(re.search(r'MODEL_DATA="([^"]*)"', s).group(1))
 blobs = [data]; off = len(data)
