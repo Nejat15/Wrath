@@ -88,6 +88,39 @@ def gship(m):
 @a('berg')
 def berg(m):
     I, I2 = '#e6f7ff', '#a9dcf2'; m.cyl(0, 0, -.05, .78, .22, I2, 9, .62, gloss=.8); m.cyl(-.08, .05, .14, .6, .75, I, 7, .1, gloss=.8, rot=(.05, -.08, .3)); m.cyl(.34, -.12, .12, .34, .52, '#d2effc', 6, .05, gloss=.8, rot=(0, .18, 0)); m.cyl(-.42, -.18, .12, .26, .34, '#d2effc', 5, .04, gloss=.8); m.cyl(-.06, .04, .72, .2, .24, 'white', 7, .02)
+# props for the big scenes. These face the player (-y)
+@a('magnet')
+def magnet(m):
+    R = '#d8372f'; m.push(0, 0, 0, 0, 1, math.pi / 2); m.tube([(-.46, .06, 0), (-.46, .34, 0)] + [(.46 * CO(q), .62 + .46 * S(q), 0) for q in [math.pi - k * math.pi / 14 for k in range(15)]] + [(.46, .34, 0), (.46, .06, 0)], .2, R, 16, gloss=.4); m.pop()
+    for q in (-1, 1): m.cyl(q * .46, 0, -.22, .215, .32, 'steel', 18, gloss=.8, bev=.03)
+@a('plug')
+def plug(m):
+    m.cyl(0, 0, -.1, .4, .3, '#3a3440', 28, .5, bev=.03); m.cyl(0, 0, .2, .56, .09, '#4a4452', 28, bev=.03); m.cyl(0, 0, .29, .12, .06, 'steel', 14, gloss=.8); m.ring(0, 0, .45, .11, .03, 'steel', 16, 7, (math.pi / 2, 0, 0), gloss=.8)
+    [m.ring(.03 * S(k * 1.3), 0, .62 + k * .145, .085, .024, 'steel', 14, 6, (math.pi / 2, 0, (k % 2) * math.pi / 2), gloss=.8) for k in range(9)]
+@a('hglass')
+def hglass(m):
+    W, W2, Y = '#b5733a', '#8a5226', '#f4c74a'
+    for q in (-1, 1): m.cyl(0, 0, q * .92 - .07, .62, .14, W, 28, bev=.03); m.cyl(0, 0, q * .8 - .04, .54, .08, W2, 28); m.ball(0, 0, q * .4, .4, '#d4f1fb', 3, (1, 1, .98), gloss=1, emit=.12)
+    m.cyl(0, 0, -.14, .1, .28, '#d4f1fb', 14, gloss=1, emit=.12); m.ball(0, 0, .27, .392, Y, 3, (1, 1, .42), emit=.3); m.ball(0, 0, -.55, .392, Y, 3, (1, 1, .5), emit=.3)
+    [m.tube([(.52 * CO(q), .52 * S(q), -.86), (.46 * CO(q), .46 * S(q), 0), (.52 * CO(q), .52 * S(q), .86)], [.055, .04, .055], W2, 9) for q in (math.pi / 6, math.pi * 5 / 6, math.pi * 3 / 2 - 1.0, math.pi * 3 / 2 + 1.0)]
+@a('slot')
+def slot(m):
+    R, R2, G = '#d8352f', '#a8241f', '#ffc83a'; m.push(0, 0, 0, 0, .9)
+    m.box(0, .12, 0, 1.9, .5, 1.95, R, .06); m.box(0, 0, 0, 2.0, .9, .42, R2, .05); m.box(0, -.18, .42, 1.9, .44, .16, R, .03); m.box(0, -.12, 1.42, 1.9, .5, .5, R, .05); [m.box(q * .87, -.16, .5, .18, .44, 1.0, R, .03) for q in (-1, 1)]; [m.box(q * .255, -.2, .56, .07, .36, .9, G, .015, gloss=.5) for q in (-1, 1)]
+    m.box(0, -.4, .54, 1.66, .06, .07, G, .015, gloss=.5); m.box(0, -.4, 1.38, 1.66, .06, .07, G, .015, gloss=.5); m.cyl(0, .1, 1.86, .7, .16, G, 28, .5, gloss=.5, bev=.03); m.ball(0, .1, 2.0, .17, '#ff5a4a', 3, emit=.7)
+    [m.ball(-.8 + k * .2, -.38, 1.66, .06, ['#fff3b0', '#ffd23a'][k % 2], 2, emit=1) for k in range(9)]; m.box(0, -.46, .1, .9, .1, .2, 'dark', .03); m.box(0, -.52, .06, 1.0, .16, .06, G, .015, gloss=.5)
+    m.cyl(1.0, 0, .75, .12, .14, 'steel', 14, gloss=.8, rot=(0, math.pi / 2, 0)); m.tube([(1.1, 0, .75), (1.16, -.02, 1.45)], .04, 'steel', 8, gloss=.8); m.ball(1.16, -.02, 1.52, .13, '#ffd23a', 3, gloss=.5); m.pop()
+@a('kraken')
+def kraken(m):
+    P1, P2 = '#a8447a', '#8a2f62'
+    m.ball(0, .1, .5, .8, P1, 4, (1.05, .85, 1.05)); m.ball(0, .3, 1.05, .52, P1, 3, (1, .9, .9)); [m.ball(x, y, z, r, P2, 2, (1, .8, 1)) for x, y, z, r in ((-.35, -.34, 1.05, .1), (.1, -.42, 1.16, .08), (.42, -.24, 1.1, .11), (-.1, -.2, 1.45, .09))]
+    for q in (-1, 1): m.ball(q * .4, -.52, .62, .26, '#ffe04a', 3, (1, .6, 1), emit=.7); m.ball(q * .37, -.68, .6, .1, 'dark', 2, (.7, .5, 1.5)); m.box(q * .4, -.56, .8, .56, .34, .14, P2, .05, (0, q * -.38, 0))
+    [m.tube([(q * .3, -.3, .1), (q * .75, -.6, -.1), (q * 1.05, -.62, .12), (q * 1.12, -.6, .42)], [.17, .15, .11, .05], P1, 10) for q in (-1, 1)]
+@a('candle')
+def candle(m):
+    m.cyl(0, 0, 0, .3, .06, 'wood2', 14, .26); m.cyl(0, 0, .05, .15, .52, 'cream', 14, .14, bev=.02); [m.ball(.145 * CO(q), .145 * S(q), z, .045, 'cream', 2, (.8, .8, 1.9)) for q, z in ((-1.2, .42), (-2.2, .34), (.4, .46), (2.4, .38))]; m.tube([(0, 0, .56), (.01, 0, .66)], .014, 'dark', 5); m.ball(0, 0, .74, .075, '#c8a0ff', 2, (.8, .8, 1.8), emit=1)
 if __name__ == '__main__':
     import numpy as np
-    for k, f in A.items(): m = Model('z_' + k); f(m); P, N, K = finish(m, 24, .3, False, .62); np.savez(f'{HERE}/npz/z_{k}.npz', P=np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1), N=np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1), K=K); print(k, len(P) // 3, 'max', round(float(abs(P).max()), 2))
+    for k, f in A.items():
+        if len(sys.argv) > 1 and k not in sys.argv[1:]: continue
+        m = Model('z_' + k); f(m); P, N, K = finish(m, 24, .3, False, .62); np.savez(f'{HERE}/npz/z_{k}.npz', P=np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1), N=np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1), K=K); print(k, len(P) // 3, 'max', round(float(abs(P).max()), 2))

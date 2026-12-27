@@ -56,6 +56,7 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 |---|---|
 | `src/rules.js` | The whole game without any drawing: cards, gods, islands, levels, chains |
 | `src/stage.js` | The 3D islands and every effect |
+| `src/scenes.js` | The big animated scenes of the 36 fused cards |
 | `src/main.js` | Hand, aiming, menus, sound and saving |
 | `src/lesson.js` | The first island and its steps |
 | `src/days.js` | The daily islands and what their medals are measured against, written by `test/days.js` |
