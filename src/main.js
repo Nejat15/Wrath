@@ -51,13 +51,13 @@ G3.onSound(snd); G3.onShout(t => shout_(t)); G3.onHush(v => document.body.classL
 G3.onLost(() => { save(); let n = 0; try { n = +sessionStorage.lost || 0; sessionStorage.lost = n + 1; } catch { n = 9; } if (n < 2) location.reload(); else oops(new Error('the graphics were lost ' + n + ' times'), 'picture'); });
 
 /* ---- saving: this device at once, the viewer's own account when there is one. Never written before the stored copy has been read ---- */
-const at0 = D.at || 0; let cloud = null, dirty = 0, next = 0, sending = false;
-function save() { if (S?.day) D.day = { n: S.day, run: S.over ? null : S }; else if (S?.lesson == null) D.run = S && !S.over ? S : null; D.at = Date.now(); dirty = 1; store.set(D); }
-async function push() { if (!cloud || !dirty || sending || Date.now() < next) return; dirty = 0; sending = true; try { await cloud.set({ at: D.at, json: JSON.stringify(D) }); next = Date.now() + 9000; } catch { dirty = 1; next = Date.now() + 60000; } sending = false; }
+const at0 = D.at || 0; let cloud = null, dirty = 0, next = 0, sending = false, trying = 0;          // trying: something's only being tried out, and nothing of it is kept
+function save() { if (trying) return; if (S?.day) D.day = { n: S.day, run: S.over ? null : S }; else if (S?.lesson == null) D.run = S && !S.over ? S : null; D.at = Date.now(); dirty = 1; store.set(D); }
+async function push() { if (trying || !cloud || !dirty || sending || Date.now() < next) return; dirty = 0; sending = true; try { await cloud.set({ at: D.at, json: JSON.stringify(D) }); next = Date.now() + 9000; } catch { dirty = 1; next = Date.now() + 60000; } sending = false; }
 (async () => { try {
   const db = await window.claude?.use?.('db'), user = await window.claude?.use?.('user'), id = user && await user.id(); if (!db || !id) return; const doc = db.doc(`data/users/${id}/actofgod`); let snap;
   for (let i = 0; i < 3; i++) { snap = await Promise.race([doc.get(), new Promise((_, no) => setTimeout(no, 10000))]); if (!snap.metadata?.fromCache) break; await new Promise(k => setTimeout(k, 3000)); } if (snap.metadata?.fromCache) return;
-  if (snap.exists && snap.data().at > at0) { while (busy) await new Promise(k => setTimeout(k, 200)); D = JSON.parse(snap.data().json); ready(); volumes(); store.set(D); S = D.run || null; sel = null; const was = inMenu; if (was || !S) begin(); else resume(); if (touched && !was) say('Picked up where you left off.'); }
+  if (snap.exists && snap.data().at > at0) { while (busy || trying) await new Promise(k => setTimeout(k, 200)); D = JSON.parse(snap.data().json); ready(); volumes(); store.set(D); S = D.run || null; sel = null; const was = inMenu; if (was || !S) begin(); else resume(); if (touched && !was) say('Picked up where you left off.'); }
   cloud = doc; if (at0 && (!snap.exists || at0 > snap.data().at)) dirty = 1;
 } catch {} })(); setInterval(push, 2000); addEventListener('pagehide', () => { if (S) save(); });
 
