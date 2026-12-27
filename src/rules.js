@@ -803,10 +803,10 @@ const CITY = {
   last3:    { n: 'The Last Rocket', last: 3, turns: 5, full: 1, d: 'The very last rocket. It takes 10 damage, never mends, and pays more the longer your chain is.', pool: { office: 2, flats: 2, power: 1.6, petrol: 1.8, depot: 1, works: 1, bank: .8, house: 1.4 }, trees: 0, hills: 0, guard: 4, map: '~~111~~,~12221~,1222221,1222221,1222221,~12221~,~~111~~' },
   capital:  { n: 'The Capital', d: 'Everything at once, and it’s ready for you.', pool: { office: 3, bank: 2, flats: 2, power: 1.2, petrol: 1.4, depot: 1, works: 1, freezer: .8, church: 1, zoo: .7, tower: .7 }, trees: 3, hills: 1.2, guard: 4 }
 };
-// how much damage each island of a run needs, in thousands. The last one is the Capital. An endless run goes on from there: 15% more each time at first, and slowly faster
-const GOAL = [800, 1600, 2700, 4500, 6800, 10200, 14500, 20000, 27000, 35000, 45000, 90000], TURNS = 4, RUN = GOAL.length;
+// how much damage each island of a run needs, in thousands. The last one is the Capital. An endless run goes on from there: 16% more each time at first, and slowly faster
+const GOAL = [800, 1600, 2700, 4500, 6800, 10200, 14500, 20000, 27000, 35000, 45000, 100000], TURNS = 4, RUN = GOAL.length;
 const bossAt = st => st % 3 == 2 && st % RUN != RUN - 1, lastOf = st => st % RUN == RUN - 1;
-const goalAt = st => { if (st < RUN) return GOAL[st]; let g = 56000; for (let m = 1; m <= st - RUN; m++) g *= 1.15 + .004 * m; return Math.round(g * (lastOf(st) ? 1.8 : 1) / 1000) * 1000; };
+const goalAt = st => { if (st < RUN) return GOAL[st]; let g = 48000; for (let m = 1; m <= st - RUN; m++) g *= 1.16 + .004 * m; return Math.round(g * (lastOf(st) ? 1.8 : 1) / 1000) * 1000; };
 // past the last island people get tired: they rebuild half as fast, don't mend what's damaged, and don't protect more and more
 const weary = S => !!S.endless && S.stage >= RUN;
 
