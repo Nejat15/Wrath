@@ -200,3 +200,5 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:fo
 #chain.low{display:flex;justify-content:center;align-items:center}#chain.low b{font-size:46px;transform-origin:100% 60%}#chain.low{gap:14px}#chain.low span{font-size:27px}
 /* for a moment there is nothing at all */
 #top,#play,#chain,#say,#bot,#pops{transition:opacity .22s}.hush :is(#top,#play,#chain,#say,#bot,#pops){opacity:0;transition-duration:.08s}
+.roads .stop>span{position:absolute;inset:20% 14% 16%;border-radius:50%;pointer-events:auto;cursor:pointer}
+.roads>.pl{z-index:5}
