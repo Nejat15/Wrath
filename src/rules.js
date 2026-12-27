@@ -875,6 +875,8 @@ const FAM = { s: ['Sky', '#5b8fd6'], w: ['Water', '#2f9fc4'], f: ['Fire', '#e862
 const FAMG = { storm: 's', tide: 'w', trick: 'l', gale: 's', beast: 'b', void: 'v', choir: 'g', grave: 'g', hive: 'b', furnace: 'f', winter: 'w', debt: 'l', arch: 'e', mirr: 'g', mount: 'f', fury: 'e', sleep: 'g', clock: 'v', idol: 'g', snake: 'b', kid: 'l', mason: 'e', fate: 'l', root: 'b', luna: 'v', cat: 'b', glitch: 'v', pin: 'l', cook: 'f', rail: 'e', chess: 'l', paint: 'l', flake: 'w', germ: 'b' };
 const FAME = { zap: 's', wet: 'w', ice: 'w', fire: 'f', oil: 'f', bug: 'b', beast: 'b', ghost: 'g', song: 'g', dream: 'g', pull: 'v' }, FAMC = { gust: 's', tornado: 's', turn: 's', hail: 'w', sink: 'e', flick: 'e', meteor: 'v', ecl: 'v', frogs: 'b', vines: 'b', prayer: 'g', omen: 'g', judge: 'g' };
 const famOf = id => FAMC[id] || FAME[C[id].el] || FAMG[C[id].god || C[id].own] || 'e', FAMS = Object.keys(FAM), fusOf = (a, b) => { const [x, y] = [famOf(a), famOf(b)].sort((p, q) => FAMS.indexOf(p) - FAMS.indexOf(q)); return 'fu_' + x + y; };
+// what the slot machine pays: nothing alike, a pair, three of a kind
+const COINS = [0, 6, 12, 30], FLY = 1.5;
 { const F = {
   ss: ['Superstorm', 3, 'none', 'zap', u => `The wind hits everything for 1. Then lightning strikes the ${u ? 8 : 4} priciest buildings for 2.`],
   sw: ['Thunderstorm', 2, 'tile', 'zap', u => `Floods 5 by 5 tiles. Then lightning runs through the water and hits for ${u ? 2 : 1}.`],
@@ -911,7 +913,7 @@ const famOf = id => FAMC[id] || FAME[C[id].el] || FAMG[C[id].god || C[id].own] |
   gl: ['Voodoo doll', 2, 'tile', 'ghost', u => `Hits a building for ${u ? 3 : 2}. Everything made of the same material feels it too.`],
   vv: ['Big bang', 3, 'none', 'pull', u => `Pulls the whole island together twice, then blows it up. Hits for ${u ? 2 : 1}.`],
   vl: ['Extra time', 2, 'none', '', u => `One more turn on this island. Played again, it draws 3 cards.${u ? ' Costs 1.' : ''}`],
-  ll: ['Jackpot', 2, 'none', '', u => `Draw ${u ? 4 : 3}. They’re free this turn.`]
+  ll: ['Jackpot', 2, 'none', 'hit', u => `Fires ${COINS[1]} coins at random buildings, ${COINS[2]} for a pair, ${COINS[3]} for three of a kind. Each hits for ${u ? 2 : 1}. Draw ${u ? 4 : 3}, free this turn.`]
 }, UP = { se: 3, sl: 4, wf: 4, wb: 6, ff: 4, el: 4, bv: 8, gg: 3, bl: 3, fg: 2 }; for (const k in F) { const [n, c, t, el, d] = F[k]; C['fu_' + k] = { own: 'fus', fam: k, n, c, t, el, tint: FAM[k[0]][1], tier: 4, d: UP[k] ? (u, S) => `${d(u, S)} Starts ${UP[k]} higher.` : d, ...(UP[k] && { up: UP[k] }) }; } }
 const LESS = new Set(['fu_wl', 'fu_vl', 'fu_se', 'fu_ff', ...'void grave hive winter mount clock kid root'.split(' ').map(g => 'lc_' + g)]);          // strengthened, these cost 1 less
 /* ---- a run, and an island ---- */
@@ -1264,7 +1266,8 @@ function act(S, w, k, i, u, x, has, off = 0) {
     case 'fu_gl': w.ev.push({ t: 0, k: 'fu', f: 'doll', i, to: T }); T.forEach((j, z) => S.t[j].b && add(j == i ? 1.8 : 2.6 + gap(i, j) * .14, 'hit', j, u ? 3 : 2, 'ghost', -1)); break;
     case 'fu_vv': add(0, 'suck', MID, N, 0); add(2, 'suck', MID, N, 0); add(4, 'bang', u ? 2 : 1); break;
     case 'fu_vl': w.ev.push({ t: 0, k: 'fu', f: 'time', i: MID }); if (!S.xtra) { S.xtra = 1; S.turns++; } else pullDry(S, 3); break;
-    case 'fu_ll': { const n = S.hand.length; w.ev.push({ t: 0, k: 'fu', f: 'reels', i: MID }); pullDry(S, u ? 4 : 3); S.hand = S.hand.map((c, z) => z < n ? c : { ...c, zero: 2 }); break; }
+    case 'fu_ll': { const n = S.hand.length, q = rand(S), m = q < .15 ? 3 : q < .65 ? 2 : 1, [a, b, c] = shuffle(S, [0, 1, 2, 3]), r = m > 2 ? [a, a, a] : m > 1 ? shuffle(S, [a, a, b]) : [a, b, c]; w.ev.push({ t: 0, k: 'fu', f: 'reels', i: MID, r, n: m });
+      for (let z = 0; z < COINS[m]; z++) add(FLY + z * [0, .4, .26, .13][m], 'coin', u ? 2 : 1); pullDry(S, u ? 4 : 3); S.hand = S.hand.map((c, z) => z < n ? c : { ...c, zero: 2 }); break; }
     case 'lc_storm': S.t.forEach((t, j) => t.b && add(.1 + square(MID, j) * .22 + (j % 5) * .03, 'zap', j, u ? 2 : 1)); break;
     case 'lc_tide': w.ev.push({ t: 0, k: 'bigwave', i: MID, dir: S.wind }); S.t.forEach((t, j) => { const d = .2 + square(MID, j) * .3; add(d, 'flood', j); if (t.b) add(d + .15, 'hit', j, u ? 2 : 1, 'water', -1); }); break;
     case 'lc_trick': for (const id of shuffle(S, LOOT.filter(k => C[k].tier > 0)).slice(0, u ? 3 : 2)) if (S.hand.length < 9) S.hand.push({ id, u: 1, n: S.id++, free: 1 }); w.ev.push({ t: 0, k: 'prank', i: MID }); break;
@@ -1757,6 +1760,8 @@ const DO = {
   flows(w, T, n) { const S = w.S, out = j => NB[j].filter(m => m >= 0 && !T.includes(m) && S.t[m].h <= S.t[j].h && !solid(S, m)), i = T.filter(j => out(j).length).sort((a, b) => out(b).filter(m => S.t[m].b).length - out(a).filter(m => S.t[m].b).length || a - b)[0]; if (i == null) return; const t0 = w.t, a = w.q.length, e = w.ev.length, v = S.t[i].volc; lava(w, i, n - v, T.filter(j => j != i)); for (const q of w.q.slice(a)) q.t += t0; for (const q of w.ev.slice(e)) q.t += t0; },
   scorch(w, i, n) { DO.hit(w, i, n, 'fire', -1); DO.fire(w, i, 1, 1); for (const j of NB[i]) if (j >= 0) later(w, .3, 'fire', j, 1); },
   rocket(w, n, z) { const S = w.S, o = S.t.map((_, j) => j).filter(j => S.t[j].b && !lit(S, j)); if (!o.length) return; const j = pick(S, o); say(w, 'fu', j, { f: 'rocket', c: z % 6 }); later(w, 1.5, 'hit', j, n, 'fire', -1); },
+  // a coin out of the slot machine. It left a moment ago, and it only picks what's still standing
+  coin(w, n) { const S = w.S, o = S.t.map((_, j) => j).filter(j => S.t[j].b && !lit(S, j) && !covered(S, j)), j = pick(S, o.length ? o : S.t.map((_, j) => j).filter(j => !S.t[j].sea)); w.ev.push({ t: w.t - FLY, k: 'fu', f: 'coin', i: j, fly: FLY }); if (o.length) later(w, 0, 'hit', j, n, 'blow', -1); },
   aster(w, i, n) { say(w, 'fu', i, { f: 'rock' }); later(w, 1.6, 'hit', i, n, 'blow', -1); for (const j of N8[i]) later(w, 1.75, 'hit', j, 1, 'blow', towards(i, j)); },
   hydra(w, i, from) { const S = w.S; w.aimed = w.aimed || new Set(); if (w.heads < 1) return; if (!S.t[i].b) { i = nearest(S, i, j => !w.aimed.has(j)); if (i < 0) return; } w.heads--; say(w, 'fu', i, { f: 'head', from }); later(w, 1, 'chomp', i); },
   chomp(w, i) { const S = w.S, had = S.t[i].b; DO.hit(w, i, 2, 'beast', -1); w.aimed.delete(i); if (!had || S.t[i].b) return; for (let q = 0; q < 2; q++) { const j = nearest(S, i, j => !w.aimed.has(j)); if (j < 0) return; w.aimed.add(j); later(w, .3 + q * .15, 'hydra', j, i); } },
