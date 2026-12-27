@@ -5,7 +5,7 @@ import towns5; from more10 import *; from city import A
 import more9
 Z = {}
 KEY = dict(h='hut', H='house', j='hut2', J='house2', c='church', f='flats', F='flats2', o='office', O='office2', b='bank', p='petrol', d='depot', P='power', t='tower', w='works', z='freezer', y='zoo', B='barn', m='mill', a='airport', l='lab', s='spire', r='ruin', T='tree1', U='tree2', i='ice', q='turret', x='bee' if False else 'boulder')
-SH, FO, SAND = '#79cfe2', '#f4fdf', '#f0dcaa'
+SH, FO, SAND = '#79cfe2', '#f4fdff', '#f0dcaa'
 def pad(m, x, y, z, t, r, h, c, e=0):          # a tile with round corners that's bigger by r on every side
     m.box(x, y, z, t + 2 * r, t, h, c, 0, emit=e); m.box(x, y, z + .0004, t, t + 2 * r, h, c, 0, emit=e); [m.cyl(x + a * t / 2, y + b * t / 2, z + .0002, r, h, c, 18, emit=e) for a in (-1, 1) for b in (-1, 1)]
 def base(m, L, t, z=0):          # L: (x, y, height, colour). Every tile lies a hair higher than the one before, so that nothing is in the same place twice
@@ -41,7 +41,7 @@ I('harbour', ['dw ', 'Hd ', 'thd'], '#9fc49a', lambda m: (put(m, 'boat', .52, .2
 I('oldtown', ['HcJ', 'JHF', 'cHJ'], '#cfa877')
 I('festival', ['yHf', 'BcH', 'fHy'], '#c495c8', lambda m: [(m.ball(x, y, z, .1, c, 3, (1, 1, 1.15)), m.tube([(x, y, z - .1), (x, y, z - .32)], .007, 'white', 4)) for x, y, z, c in ((-.5, .1, .85, 'red'), (.1, .3, 1.05, 'gold'), (.55, 0, .9, '#5fb8ea'))])
 I('grid', ['PfP', 'oPo', 'PfP'], '#aab4bd')
-I('resort', ['TzT', 'HUh', 'zHT'], '#fbfdf', heights=['221', '110', '000'], side='#c9d6e0')
+I('resort', ['TzT', 'HUh', 'zHT'], '#fbfdff', heights=['221', '110', '000'], side='#c9d6e0')
 I('finance', ['obO', 'bOo', 'Oob'], '#8f97b8', side='#6a6f8c')
 I('airfield', ['t.a', '...', 'afh'], '#a5c27c', lambda m: (m.box(0, 0, .02, 1.45, .3, .012, '#6f7480', .0), [m.box(-.55 + k * .22, 0, .034, .1, .03, .004, 'white', 0, emit=.4) for k in range(6)], put(m, 'plane', .1, .02, .34, .62, .5)))
 I('mills', ['mBm', '.m.', 'Bmh'], '#d3d464')
@@ -68,7 +68,7 @@ I('metro', ['oOfo', 'OobO', 'foOF', 'oFof'], '#9aa3af', side='#7a808c')
 I('plain', ['B..m', '....', '.m.h', 'H..B'], '#d6cb5e', lambda m: [m.box(x * .92, y * .92, .015, .43, .43, .03, c, .01) for x, y, c in ((-.25, .75, '#e6c24a'), (.25, .25, '#8fc25c'), (-.75, -.25, '#e0a83a'), (.25, -.75, '#a8cc5a'), (-.25, .25, '#e6c24a'))])
 I('shores', ['Hf H', 'hc f', 'TH c', 'jf h'], G)
 I('oldcap', ['HJhH', 'JscJ', 'HbPH', 'hJfH'], '#a6c070', heights=['0110', '1331', '1331', '0110'])
-I('dome', ['HfH', 'cOH', 'hHf'], '#a5c8a0', lambda m: ([m.tube([(.95 * math.cos(b) * math.cos(a), .95 * math.cos(b) * math.sin(a), -.05 + 1.0 * math.sin(b)) for b in [math.pi * k / 16 for k in range(17)]], .016, '#d8f2f', 5, .5) for a in [k * math.pi / 4 for k in range(4)]], [m.ring(0, 0, -.05 + 1.0 * math.sin(b), .95 * math.cos(b), .016, '#d8f2f', 44, 5, emit=.5) for b in (.06, .55, 1.05)]))
+I('dome', ['HfH', 'cOH', 'hHf'], '#a5c8a0', lambda m: ([m.tube([(.95 * math.cos(b) * math.cos(a), .95 * math.cos(b) * math.sin(a), -.05 + 1.0 * math.sin(b)) for b in [math.pi * k / 16 for k in range(17)]], .016, '#d8f2ff', 5, .5) for a in [k * math.pi / 4 for k in range(4)]], [m.ring(0, 0, -.05 + 1.0 * math.sin(b), .95 * math.cos(b), .016, '#d8f2ff', 44, 5, emit=.5) for b in (.06, .55, 1.05)]))
 def walk_(m): L = [(x, y, 0, G) for x in (-.36, .36) for y in (0,)]; base(m, [(0, 0, 0, G)], .9); [(m.tube([(a * .34, 0, .32), (a * .42, -.02, .1), (a * .36, 0, -.12)], [.1, .085, .1], '#c98a4a', 10), m.box(a * .36, -.08, -.16, .26, .42, .11, '#a8703f', .05)) for a in (-1, 1)]; isle(m, ['HfH', 'Hch', 'fHj'], G, foam=False, lift=.5, t=.44)
 Z['i_walk'] = walk_
 I('mist', ['HcH', 'fHh', 'hHf'], '#a0b8a4', lambda m: [puff(m, x, y, z, s, '#eef4f8') for x, y, z, s in ((-.55, -.45, .2, .3), (.5, -.5, .18, .32), (.65, .2, .32, .26), (-.65, .15, .36, .26), (0, -.62, .1, .26))])
@@ -104,7 +104,7 @@ Z['i_oldv'] = lambda m: (round_(m, '#77707c'), put(m, 'volcano', 0, 0, 0, .85), 
 Z['i_giant'] = lambda m: (round_(m, '#86b85f', .6), scene(towns5.giant, .4, -.12, -.05, .02)(m))
 Z['i_wreck'] = lambda m: (round_(m, '#f0dcaa', .5), scene(towns5.wreck, .4, 0, -.02, .0)(m))
 Z['i_shrine'] = lambda m: (round_(m, '#74966a'), scene(towns5.shrine, .62, 0, 0, .02)(m))
-Z['i_forge'] = lambda m: (round_(m, '#8a7a6c', .56), scene(towns5.forge, .44, .06, 0, .02)(m))
+Z['i_forge'] = lambda m: (round_(m, '#8fc25c', .56), towns5.smithy(m, -.22, .24, .02, .5, .15), towns5.anvil(m, .12, -.16, .02, .62, .1), towns5.hammer(m, .3, -.16, .86, .5, -.62), [m.ball(x, -.3, z, .03, c, 1, emit=1) for x, z, c in ((-.12, .66, '#5fd4ff'), (.02, .74, '#e4fbff'), (.2, .6, '#5fd4ff'), (-.2, .56, '#e4fbff'))])
 # what else there is on the map
 def ruin_(m): isle(m, ['r..', '.r.', '..r'], '#6f6860', side='#4f4640'); [m.ball(x, y, .02, r, '#4a433e', 2, (1.4, 1.2, .3)) for x, y, r in ((.4, .4, .16), (-.45, -.4, .15), (0, 0, .2))]; [m.ball(x, y, z, r, c, 2) for x, y, z, r, c in ((.02, .1, .5, .13, '#8f8a88'), (.08, .1, .72, .17, '#a5a09e'), (.02, .12, .98, .2, '#bdb8b5'), (-.4, -.35, .3, .1, '#8f8a88'), (-.36, -.33, .5, .13, '#a5a09e'))]
 Z['i_ruin'] = ruin_
