@@ -10,6 +10,8 @@ Every god has its own level. Playing one teaches it new cards and blessings that
 
 Chains charge a huge move, one for every god, that works once on every island. A few islands are bigger than the others, and need a lot more. Some fight back: a cannon shoots cards out of your hand, a wizard locks them, thieves steal them, a bell ends your turn, a lighthouse and a robot keep buildings safe, balloons carry them away, and one island has a god of its own. After every island there's a temple to spend your faith in, with an altar that takes whatever you have left. On the way between two islands you may come across a strange place. One of them is a forge, where two cards melt into something entirely new: every card belongs to one of eight families, and each pair of families makes a card of its own. There are 36 to find, and a forge is rare.
 
+After the last island a run can go on without an end. From then on nobody sells blessings any more, but every island leaves you one, and the Last Harbour comes back as every 13th island, harder each time.
+
 There's a new daily island every day. Everyone gets the same god, island and cards, has one try, and can share the score.
 
 Win with a god to see its ending and to unlock new colours for its disasters.
