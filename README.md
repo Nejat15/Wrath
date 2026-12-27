@@ -8,7 +8,7 @@ There are twenty-six gods to play as. The Storm, the Tide, the Furnace and Old W
 
 Every god has its own level. Playing one teaches it new cards and blessings that only it can use, and gives it head starts of its own, up to level 10. Level 3 brings a legendary blessing and a legendary card. From level 7 on you choose between two huge moves, master one card and pick a blessing to start with. At level 10 a god can ascend: a second form with a twist on its main rule.
 
-Chains charge a huge move, one for every god, that works once on every island. A few islands are bigger than the others, and need a lot more. Some fight back: a cannon shoots cards out of your hand, a wizard locks them, thieves steal them, a bell ends your turn, a lighthouse and a robot keep buildings safe, balloons carry them away, and one island has a god of its own. After every island there's a temple to spend your faith in, with an altar that takes whatever you have left. On the way between two islands you may come across a strange place. One of them is a forge, where two cards melt into something entirely new: every card belongs to one of eight families, and each pair of families makes a card of its own. There are 36 to find, and a forge is rare.
+Chains charge a huge move that works once on every island. The god itself rises out of the sea for it, as big as a mountain, and every one of the 72 huge moves has a scene of its own. A few islands are bigger than the others, and need a lot more. Some fight back: a cannon shoots cards out of your hand, a wizard locks them, thieves steal them, a bell ends your turn, a lighthouse and a robot keep buildings safe, balloons carry them away, and one island has a god of its own. After every island there's a temple to spend your faith in, with an altar that takes whatever you have left. On the way between two islands you may come across a strange place. One of them is a forge, where two cards melt into something entirely new: every card belongs to one of ten families, and each pair of families makes a card of its own. There are 55 to find, and a forge is rare.
 
 After the last island a run can go on without an end. From then on nobody sells blessings any more, but every island leaves you one, and the Last Harbour comes back as every 13th island, harder each time.
 
@@ -56,7 +56,8 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 |---|---|
 | `src/rules.js` | The whole game without any drawing: cards, gods, islands, levels, chains |
 | `src/stage.js` | The 3D islands and every effect |
-| `src/scenes.js` | The big animated scenes of the 36 fused cards |
+| `src/ults.js` | The big animated scenes of the 72 huge moves |
+| `src/scenes.js` | What those scenes are staged with, and a few scenes that some of them are built on |
 | `src/light.js` | What the scenes are made of: clouds, flames, bursts, lightning, lava, stars |
 | `src/main.js` | Hand, aiming, menus, sound and saving |
 | `src/lesson.js` | The first island and its steps |

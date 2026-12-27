@@ -2,7 +2,7 @@ import sys, base64, json, time; HERE = __import__('os').path.dirname(__import__(
 from city import *
 head = {}; blobs = []; off = 0; t0 = time.time(); tot = 0
 SMALL = ('man', 'car', 'cow', 'frog', 'boat', 'rock', 'ice')
-import fused, more14          # what comes out of the forge, to walk, fly and swim over the island
+import fused, more14, more15          # what comes out of the forge, to walk, fly and swim over the island
 for k, f in [*A.items(), *(('z_' + k, f) for k, f in fused.A.items())]:
     m = Model(k); f(m); sm = k in SMALL or k[:2] == 'z_'; P, N, K = finish(m, 24 if sm else 48, .12 if sm else .5, k not in ('block0', 'rock'), .62 if sm else .5)
     np.savez(f'{HERE}/npz/{k}.npz', P=np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1), N=np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1), K=K)
