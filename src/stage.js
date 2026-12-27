@@ -638,7 +638,7 @@ export function wave(T, dir, done) { const g = new THREE.Group(), [a, b] = D4[di
 /* ---- every frame ---- */
 let T = 0; export function frame(dt) {
   if (hue == 'all' && hueN != (T * 9 | 0)) { hueN = T * 9 | 0; const g = RB[hueN % 18]; MAT.look.userData.t.value.set(g.r, g.g, g.b, .5); boltMat2.color.copy(g); }
-  T += dt; for (const a of [...anims]) { a.t += dt / a.d; a.f(Math.min(1, a.t)); if (a.t >= 1) { anims.delete(a); a.end && a.end(); } }
+  T += dt; for (const a of [...anims]) { a.t += dt / a.d; try { a.f(Math.min(1, a.t)); } catch { a.t = 1; } if (a.t >= 1) { anims.delete(a); try { a.end && a.end(); } catch (e) { console.warn(e); } } }
   storm += (stormTo - storm) * Math.min(1, dt * 5); if (mood) { sun.intensity = mood[1] * (1 - storm * .5); hemi.intensity = 1.55 * (1 - storm * .32); sky.material.uniforms.k.value = 1 - storm * .42; sea.material.uniforms.k.value = 1 - storm * .3; }
   flash.intensity *= Math.exp(-dt * 11); waterMat.opacity = .76 + Math.sin(T * 2) * .04;
   for (let i = 0; i < NN; i++) { const c = cells[i]; c.y += (c.yTo - c.y) * Math.min(1, dt * 7); c.g.position.y = c.y; c.wl += ((c.wetTo || 0) - c.wl) * Math.min(1, dt * 6); c.wet.visible = c.wl > .02; if (c.wet.visible) c.wet.position.y = -.035 + c.wl * (.045 + Math.sin(T * 2 + i) * .008); c.ice.position.y = .012; c.oil.position.y = .012; c.px.position.y = c.y - .25; const h = c.px2.userData.h || .001; c.px2.position.set(TX(i), c.y + h / 2, TZ(i)); if (c.burn > 0) { c.burn -= dt; if (Math.random() < dt * 34) fireP(TX(i), c.y + .08, TZ(i), 1, .3); if (Math.random() < dt * 7) puff(TX(i), c.y + .7, TZ(i), '#5a525c', 1, .3, .12, 1.2, 1.4); } }

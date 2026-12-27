@@ -1,11 +1,11 @@
-# puts the rendered pictures together into the three sheets the page loads
+# puts the rendered pictures together into the four sheets the page loads
 import sys, os, json, cv2, numpy as np
 A = os.path.dirname(os.path.abspath(__file__)); ROOT = A + '/..'; OUT = A + '/out'
 names = lambda f: open(f'{A}/{f}').read().strip().split(',')
 def fit(im, w): im = im.astype(np.float32); a = im[..., 3:] / 255; im[..., :3] *= a; im = cv2.resize(im, (w, w), interpolation=cv2.INTER_AREA); a = im[..., 3:] / 255; im[..., :3] = np.where(a > 0, im[..., :3] / np.maximum(a, 1e-4), 0); return im
 n = names('names.txt') + [k for f in ('names2.txt', 'names3.txt', 'names4.txt', 'names5.txt', 'names6.txt', 'names7.txt', 'names8.txt', 'names9.txt', 'names10.txt', 'names11.txt', 'names12.txt', 'names13.txt') for k in names(f) if not k.startswith('g_')]; n = [k for k in n if k not in ('proces', 'alms', 'offer', 'tithe', 'pilgri', 'relic', 'mirac', 'revel')]; W, cols = 192, 12; rows = (len(n) + cols - 1) // cols; sheet = np.zeros((rows * W, cols * W, 4), np.float32); at = {}
 for i, k in enumerate(n): r, c = divmod(i, cols); sheet[r * W:r * W + W, c * W:c * W + W] = fit(cv2.imread(f'{OUT}/pics/{k}.png', -1), W); at[k] = [c, r]
-cv2.imwrite(ROOT + '/pics.webp', sheet.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 86]); json.dump(dict(cols=cols, rows=rows, at=at), open(ROOT + '/src/pics.json', 'w'))
+cv2.imwrite(ROOT + '/pics.webp', sheet.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 86]); I = names('isles.txt'); json.dump(dict(cols=cols, rows=rows, at=at, isles=I), open(ROOT + '/src/pics.json', 'w'))
 t = 'hamlet,oiltown,harbour,oldtown,festival,grid,resort,finance,capital,airfield,mills,damtown,science,dome,walk,mist,ants,lagoon,islets,bay,canyon,jungle,desert,crater,needles,fort,launch,sinking,shelf,stairs,treasure,bridge,spiral,monsoon,ghostt,palace,wall,gunner,wizard,fleet,rival,last1,last2,last3,ship,lake,oldv,giant,wreck,shrine,forge,mainl,metro,plain,shores,oldcap,beam,belfry,thieves,robots'.split(',')          # same order as LOOK in src/main.js
 cv2.imwrite(ROOT + '/towns.webp', np.vstack([cv2.imread(f'{OUT}/towns/t_{k}.png', -1) for k in t]), [cv2.IMWRITE_WEBP_QUALITY, 82])
 def god(k):
@@ -14,3 +14,5 @@ def god(k):
     return cv2.resize(im, (300, 300), interpolation=cv2.INTER_AREA)
 g = [god(k) for k in 'storm,tide,trick,gale,beast,void,choir,grave,hive,furnace,winter,debt,arch,mirr,mount,fury,sleep,clock,idol,snake,kid,mason,fate,root,luna,cat,glitch,pin,cook,rail,chess,paint,flake,germ'.split(',')]; g += [np.zeros_like(g[0])] * (-len(g) % 4)          # same order as GOD in src/rules.js
 cv2.imwrite(ROOT + '/gods.webp', np.vstack([np.hstack(g[i:i + 4]) for i in range(0, len(g), 4)]), [cv2.IMWRITE_WEBP_QUALITY, 88])
+I = [cv2.imread(f'{OUT}/isles/{k}.png', -1) for k in I]; I += [np.zeros_like(I[0])] * (-len(I) % 8)          # the toy islands on the map
+cv2.imwrite(ROOT + '/isles.webp', np.vstack([np.hstack(I[i:i + 8]) for i in range(0, len(I), 8)]), [cv2.IMWRITE_WEBP_QUALITY, 84])
