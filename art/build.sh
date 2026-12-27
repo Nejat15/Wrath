@@ -3,9 +3,9 @@
 set -e
 cd "$(dirname "$0")"; mkdir -p npz out
 python3 export.py                                    # models in the city -> ../src/models.js
-for f in pics more more2 more3 more4 more5 more6 more7 more8 more9 more10 more11 more12 towns towns2 towns3 towns4 towns5 towns6 towns7 isles; do python3 $f.py > /dev/null; done
+for f in pics more more2 more3 more4 more5 more6 more7 more8 more9 more10 more11 more12 more13 towns towns2 towns3 towns4 towns5 towns6 towns7 isles; do python3 $f.py > /dev/null; done
 ls npz | sed 's/\.npz$//' > out/all.txt
-cards=$(cat names.txt names2.txt names3.txt names4.txt names5.txt names6.txt names7.txt names8.txt names9.txt names10.txt names11.txt names12.txt names13.txt | tr ',\n' '\n\n' | grep -v '^g_' | grep . | paste -sd, -)
+cards=$(cat names.txt names2.txt names3.txt names4.txt names5.txt names6.txt names7.txt names8.txt names9.txt names10.txt names11.txt names12.txt names13.txt names14.txt | tr ',\n' '\n\n' | grep -v '^g_' | grep . | paste -sd, -)
 gods=$(cat names2.txt names3.txt names4.txt names5.txt names6.txt names7.txt names8.txt names9.txt names13.txt | tr ',\n' '\n\n' | grep '^g_' | paste -sd, -)
 towns=$(grep '^t_' out/all.txt | paste -sd, -)
 python3 picshot.py "$cards" out/pics 224 20

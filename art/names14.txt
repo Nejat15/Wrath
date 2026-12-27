@@ -1,0 +1,1 @@
+fu_ss,fu_sw,fu_sf,fu_se,fu_sb,fu_sg,fu_sv,fu_sl,fu_ww,fu_wf,fu_we,fu_wb,fu_wg,fu_wv,fu_wl,fu_ff,fu_fe,fu_fb,fu_fg,fu_fv,fu_fl,fu_ee,fu_eb,fu_eg,fu_ev,fu_el,fu_bb,fu_bg,fu_bv,fu_bl,fu_gg,fu_gv,fu_gl,fu_vv,fu_vl,fu_ll
