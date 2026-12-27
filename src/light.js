@@ -21,14 +21,14 @@ vec3 o=c*a+vec3(.72,.86,1.)*sh+mix(vec3(1.,.7,.9),vec3(1.,.6,.3),step(.5,z))*s2+
   glint: `void main(){float x=abs(v.x),y=abs(v.y),r=length(v),a=exp(-r*16.)*1.6+exp(-y*70.)*exp(-x*3.2)+exp(-x*70.)*exp(-y*6.)*.6;a*=(1.-smoothstep(.7,1.,r));gl_FragColor=vec4(vec3(1.,.94,.9)*a*k,clamp(a,0.,1.)*k*.5);}`,
   // a hit: a white core, spikes, torn edges
   burst: `void main(){float r=length(v)*1.35,an=atan(v.y,v.x)/6.28318,q=max(1.-t,0.),R=.95*(1.-pow(q,3.2))+.02,a1=N(vec2(an*4.+s,.31+s)),a2=N(vec2(an*17.+s*3.,.7)),a3=N(vec2(an*8.+s*5.,.1)),f=N(v*1.1+s),g=N(v*2.6-s);
-float sp=smoothstep(.46,.78,a1*.5+a2*.55),L=R*(.35+1.35*a3*a3+.35*a2),ray=sp*(1.-smoothstep(L*.25,L+.03,r))*q*(1.4+a2),core=exp(-r*(3.4+t*15.))*q*2.5,b=r+(f-.5)*.75+(g-.5)*.3,sh=smoothstep(R*.45,R*.8,b)*(1.-smoothstep(R*.8,R*.95,b))*sq(q)*(.3+1.1*g),body=(1.-smoothstep(R*.35,R*.8,b))*sq(q)*.6,e=1.-smoothstep(.85,1.32,r);
+float sp=smoothstep(.46,.78,a1*.5+a2*.55),L=R*(.35+1.35*a3*a3+.35*a2),ray=sp*(1.-smoothstep(L*.25,L+.03,r))*q*(1.4+a2),core=exp(-r*(4.6+t*17.))*q*2.1,b=r+(f-.5)*.75+(g-.5)*.3,sh=smoothstep(R*.45,R*.8,b)*(1.-smoothstep(R*.8,R*.95,b))*sq(q)*(.3+1.1*g),body=(1.-smoothstep(R*.35,R*.8,b))*sq(q)*.6,e=1.-smoothstep(.85,1.32,r);
 vec3 o=vec3(1.,.98,.94)*core+mix(c,vec3(1.),.45)*ray+c*(sh*1.5+body);gl_FragColor=vec4(o*k*e,clamp(max(core,body)*.55,0.,1.)*k*e);}`,
   // lightning, from the top of its sheet to the middle of its lower edge
   bolt: `float way(float y,float q){return ((N(vec2(y*.42+q,q*.7))-.5)*1.5+(N(vec2(y*1.5+q*2.,.3))-.5)*.5+(N(vec2(y*5.+q,.8))-.5)*.13)*smoothstep(0.,.3,y);}
 void main(){float y=v.y*.5+.5,p=way(y,s),d=abs(v.x-p),I=exp(-d*85.)*1.8+exp(-d*24.)*.55+exp(-d*5.5)*.22;for(int q=0;q<4;q++){float Q=float(q),y0=.34+.17*Q+.1*N(vec2(Q*.3+s,.5)),u=y0-y,L=.2+.16*N(vec2(s,Q*.37));if(u>0.&&u<L){float D=(mod(Q,2.)*2.-1.)*(.8+.7*N(vec2(Q*.21,s))),b=way(y0,s)+u*D+(N(vec2(y*2.6+Q,s))-.5)*.35*smoothstep(0.,.08,u),e=abs(v.x-b),w=1.-u/L;I+=(exp(-e*110.)*1.1+exp(-e*22.)*.3)*w;}}
 float ed=(1.-smoothstep(.8,1.,abs(v.x)));I*=ed;vec3 o=mix(c,vec3(1.),clamp(I*.8,0.,1.))*I;gl_FragColor=vec4(o*k,clamp(I*.6,0.,1.)*k);}`,
   // the same on the ground: a front that runs outwards with dust behind it
-  shock: `void main(){float r=length(v),an=atan(v.y,v.x)/6.28318,q=max(1.-t,0.),R=.92*(1.-pow(q,2.6)),f=N(v*1.4+s),g=N(vec2(an*6.+s,r*2.-t));float w=(r-R+(f-.5)*.05),ring=exp(-sq(w/(.012+.03*t)))*q,tr=smoothstep(R-.42,R,r)*(1.-smoothstep(R,R+.02,r))*q*(.15+.75*g*f);
+  shock: `void main(){float r=length(v),an=atan(v.y,v.x)/6.28318,q=max(1.-t,0.),R=.92*(1.-pow(q,2.6)),f=N(v*1.4+s),g=N(vec2(an*6.+s,r*2.-t));float w=(r-R+(f-.5)*.05),ring=exp(-sq(w/(.012+.03*t)))*q,tr=smoothstep(R-.42,R,r)*(1.-smoothstep(R,R+.02,r))*q*(.06+.5*g*f);
 vec3 o=mix(c,vec3(1.),.6)*ring*1.2+c*tr;gl_FragColor=vec4(o*k,clamp(ring*.5+tr*.35,0.,1.)*k);}`,
   // a square of lava that cools down
   lava: `void main(){float f=N(v*.34+s+vec2(t*.1,0.)),g=N(v*.8-vec2(t*.16,s)),h=N(v*1.7+s),d=max(abs(v.x),abs(v.y))+(N(v*.55+s)-.5)*.5,a=1.-smoothstep(.76,.82,d),vein=pow(1.-abs(2.*g-1.),7.);
