@@ -58,6 +58,7 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 | `src/stage.js` | The 3D islands and every effect |
 | `src/ults.js` | The big animated scenes of the 72 huge moves |
 | `src/fused.js` | What each of the 55 fused cards does on screen |
+| `src/guns.js` | How the revolver sounds: every shot is worked out, not recorded |
 | `src/scenes.js` | What those scenes are staged with, and a few scenes that some of them are built on |
 | `src/light.js` | What the scenes are made of: clouds, flames, bursts, lightning, lava, stars |
 | `src/post.js` | The glow, shock waves and colours over the whole picture during a huge move. Turns itself off on phones that are too slow for it |
