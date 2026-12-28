@@ -14,7 +14,7 @@ After the last island a run can go on without an end. From then on nobody sells 
 
 There's a new daily island every day. Everyone gets the same god, island and cards, has one try, and can share the score.
 
-Win with a god to see its ending and to unlock new colours for its disasters.
+Win with a god to see its ending and to unlock new colours for it and its disasters. Tap one to see what it looks like.
 
 While you aim, the game shows what the card would bring down and what that's worth. If chance plays a part, it shows the range. The first island teaches the basics, and How to play in the menu brings it back.
 

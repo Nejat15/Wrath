@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { MODEL_INDEX, MODEL_DATA } from './models.js';
 import R from './rules.js';
-import post from './post.js'; import scenes, { BUILD as FAMS_ } from './scenes.js'; import { TAKES_U } from './ults.js'; import { F as LIGHTS, lit, puffy, flamy, columny } from './light.js';
+import post from './post.js'; import scenes, { BUILD as FAMS_ } from './scenes.js'; import { TAKES_U } from './ults.js'; import { F as LIGHTS, lit, puffy, flamy, columny, FIRE_C } from './light.js';
 const { D4, B } = R; let N = 7, NN = 49, EX = 0; const BIG = 81, X = i => i % N, Y = i => (i / N) | 0, HT = [0, .3, .62], SEA = -.36;
 export const TX = i => X(i) - (N - 1) / 2, TZ = i => Y(i) - (N - 1) / 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a), lerp = (a, b, t) => a + (b - a) * t, out = t => 1 - (1 - t) ** 3;
@@ -18,15 +18,15 @@ function geo(k) {
 }
 const glowU = { value: 1 };
 function mat(tint = [0, 0, 0, 0], gloss = 0, extra = {}) {
-  const m = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0, ...extra }); m.userData.t = { value: new THREE.Vector4(...tint) }; m.userData.g = { value: gloss }; m.userData.r = { value: new THREE.Vector4(0, 0, 0, 0) };
+  const m = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0, ...extra }); m.userData.t = { value: new THREE.Vector4(...tint) }; m.userData.g = { value: gloss }; m.userData.r = { value: new THREE.Vector4(0, 0, 0, 0) }; m.userData.l = { value: 0 };
   m.onBeforeCompile = s => {
-    s.uniforms.uT = m.userData.t; s.uniforms.uGl = m.userData.g; s.uniforms.uE = glowU; s.uniforms.uR = m.userData.r;
+    s.uniforms.uT = m.userData.t; s.uniforms.uGl = m.userData.g; s.uniforms.uE = glowU; s.uniforms.uR = m.userData.r; s.uniforms.uL = m.userData.l;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aC; attribute float aG; varying vec4 vC; varying float vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC = aC; vG = aG;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC; varying float vG; uniform vec4 uT; uniform float uGl; uniform float uE; uniform vec4 uR;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC; varying float vG; uniform vec4 uT; uniform float uGl; uniform float uE; uniform vec4 uR; uniform float uL;')
       .replace('#include <opaque_fragment>', 'outgoingLight += uR.rgb * uR.a * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.4);\n#include <opaque_fragment>')
-      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 bc = pow(vC.rgb, vec3(2.2)); diffuseColor.rgb *= mix(bc, uT.rgb, uT.a);')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 bc = pow(vC.rgb, vec3(2.2)), lw = vec3(.2126, .7152, .0722); vec3 tc = mix(uT.rgb, min(uT.rgb * (dot(bc, lw) + .02) / max(.05, dot(uT.rgb, lw)), vec3(1.)), uL); diffuseColor.rgb *= mix(bc, tc, uT.a);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.88, .2, max(vG, uGl));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vG * .3;')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = bc * vC.a * uE * (1. - uT.a);');
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = mix(bc * (1. - uT.a), mix(bc, tc, uT.a), uL) * vC.a * uE;');
   };
   m.customProgramCacheKey = () => 'aog'; return m;
 }
@@ -285,7 +285,8 @@ const RB = Array.from({ length: 18 }, (_, k) => new THREE.Color().setHSL(k / 18,
 export function setLook(h) { if (hue === h) return; hue = h ?? null; tints.clear(); paintOwn(); }
 // h: a number from 0 to 1 for one colour, 'gold', or 'all' for every colour in turn
 function tintC(c) { if (hue == null || c == null) return c; const step = hue == 'all' ? Math.floor(T * 9) % 18 : 0, key = c + '|' + step; let o = tints.get(key); if (o) return o; tcol.set(c).getHSL(hsl); if (hsl.s < .14 || hsl.l > .985) o = c; else o = '#' + tcol.setHSL(hue == 'all' ? step / 18 : hue == 'gold' ? .115 : hue, Math.max(hue == 'gold' ? .9 : .7, hsl.s), clamp(hsl.l, .3, .92)).getHexString(); tints.set(key, o); return o; }
-function paintOwn() { const f = c => new THREE.Color(tintC(c)), g = f('#e85a3a'); MAT.look.userData.t.value.set(g.r, g.g, g.b, hue == null ? 0 : .42); MAT.look.userData.g.value = hue == 'gold' ? .7 : 0; ['#6fb04e', '#7fbf5a', '#6fb04e', '#a3d67c'].forEach((c, k) => segC[k].set(tintC(c))); boltMat2.color.set(tintC('#8fdcff')); iceMat.color.set(tintC('#a4dcf8')); iceMat.emissive.set(tintC('#3f9fdc')); waterMat.color.set(S0?.god == 'tide' ? tintC('#4fb4e8') : '#4fb4e8'); if (bst) bst.o.material = own_(); if (bal) bal.b.material = own_(); if (snk) snk.head.material = own_(); if (beeM) beeM.material = own_(); if (hole) { scene.remove(hole); hole = null; } if (moon) { moon.m.material.uniforms.col.value.set(tintC('#fff2d0')); } if (train) train.m.forEach(o => { o.material = own_(); }); if (pot) pot.o.material = own_(); for (const c of cells) if (c.rail) c.rail.material = own_(); for (const c of cells) for (const k of ['gho', 'rt', 'stn', 'nst', 'bmpr', 'man']) if (c[k]) c[k].material = own_(); }
+const fireC = (g, a) => { const q = g.clone().convertLinearToSRGB(); FIRE_C.value.set(q.r, q.g, q.b, a); };
+function paintOwn() { const f = c => new THREE.Color(tintC(c)), g = f('#e85a3a'); fireC(f('#ff8a2a'), hue == null ? 0 : .92); MAT.look.userData.t.value.set(g.r, g.g, g.b, hue == null ? 0 : .42); MAT.look.userData.g.value = hue == 'gold' ? .7 : 0; MAT.god.userData.t.value.set(g.r, g.g, g.b, hue == null ? 0 : hue == 'gold' ? .86 : .78); MAT.god.userData.l.value = 1; MAT.god.userData.g.value = hue == 'gold' ? .75 : .15; ['#6fb04e', '#7fbf5a', '#6fb04e', '#a3d67c'].forEach((c, k) => segC[k].set(tintC(c))); boltMat2.color.set(tintC('#8fdcff')); iceMat.color.set(tintC('#a4dcf8')); iceMat.emissive.set(tintC('#3f9fdc')); waterMat.color.set(S0?.god == 'tide' ? tintC('#4fb4e8') : '#4fb4e8'); if (bst) bst.o.material = own_(); if (bal) bal.b.material = own_(); if (snk) snk.head.material = own_(); if (beeM) beeM.material = own_(); if (hole) { scene.remove(hole); hole = null; } if (moon) { moon.m.material.uniforms.col.value.set(tintC('#fff2d0')); } if (train) train.m.forEach(o => { o.material = own_(); }); if (pot) pot.o.material = own_(); for (const c of cells) if (c.rail) c.rail.material = own_(); for (const c of cells) for (const k of ['gho', 'rt', 'stn', 'nst', 'bmpr', 'man']) if (c[k]) c[k].material = own_(); }
 /* ---- the Moon, above the island ---- */
 let moon = null; function moonMat() { return new THREE.ShaderMaterial({ uniforms: { ph: { value: 0 }, col: { value: new THREE.Color(tintC('#fff2d0')) } }, vertexShader: 'varying vec3 n, o; void main(){ n = normalize(normalMatrix * normal); o = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 n, o; uniform float ph; uniform vec3 col; float cr(vec3 c, float r){ return smoothstep(r, r * .8, distance(o, normalize(c))); } void main(){ float a = (2. - ph) * 1.5707963; vec3 l = vec3(sin(a), .12, cos(a)); float d = smoothstep(-.06, .1, dot(normalize(n), normalize(l))); vec3 c = col * (1. - .17 * max(max(cr(vec3(-.5,.4,.8), .3), cr(vec3(.4,-.1,.9), .4)), max(cr(vec3(-.1,-.6,.8), .24), cr(vec3(.5,.7,.6), .2)))); gl_FragColor = vec4(mix(vec3(.05,.06,.17), c, d), 1.);\n#include <colorspace_fragment>\n }' }); }
 const moonAt = () => moon ? moon.g.position.clone() : new THREE.Vector3(-.75, 1.5, -4.7 - EX);
@@ -388,6 +389,10 @@ function stepCrowd(dt) { let k = 0; crowd = crowd.filter(p => { p.t += dt; if (p
 const VOICE = [0, '#ff9ab8', '#ffd24a', '#8fa8ff'], lawG = new THREE.CylinderGeometry(.34, .4, 6.8, 14, 1, true); const LOUD = new Set(['punch', 'hit', 'fall', 'boom', 'zap', 'fire', 'stomp', 'lava', 'erupt', 'stone', 'under', 'suck', 'shatter', 'slither', 'thump']);
 let tor = null, lastZap = [], snd = () => {}; export const onSound = f => { snd = f; };
 export function resetFx() { lastZap = []; act = null; fast = 1; camTo = 0; panTo.set(0, 0, 0); camK = 4; hush(false); noPops = false; tail_ = null; for (const k in fliers) { scene.remove(fliers[k].o); delete fliers[k]; } for (const b of swarm) { b.used = false; b.g = null; } if (tor) { scene.remove(tor.g); tor = null; } }
+// a visit to another island for a moment, for the look at a colour in the menu. Afterwards everything is put back as it was
+export const now = () => S0, hueNow = () => hue; let left_ = null; const halt = () => { finishAll(); resetFx(); frz = camZ = camP = shakeV = 0; pan.set(0, 0, 0); };
+export function visit(S, h, s) { left_ ||= { S: S0, hue, safe }; halt(); setLook(h); setSafe(s); sync(S); }
+export function leave() { const a = left_; if (!a) return; left_ = null; halt(); setLook(a.hue); if (a.S) sync(a.S); setSafe(a.safe); }
 export const setStorm = v => { stormTo = v; }; export const shake = v => { if (!calm) shakeV = Math.min(1.4, Math.max(shakeV, v)); };
 const icic = new THREE.ConeGeometry(.09, .7, 6).rotateX(Math.PI), icicMat = new THREE.MeshStandardMaterial({ color: '#a8e0ff', roughness: .12, emissive: '#4fb0ec', emissiveIntensity: .6 });
 function flyTo(o, a, b, high, d, spin, end) { scene.add(o); o.position.copy(a); anim(d, t => { o.position.lerpVectors(a, b, t); o.position.y = lerp(a.y, b.y, t) + Math.sin(t * Math.PI) * high; o.rotation.set(spin[0] * t, spin[1] * t, spin[2] * t); if (Math.random() < .5) puff(o.position.x, o.position.y + .2, o.position.z, '#eef3f7', 1, .3, .08, .4, .1); }, end); }
@@ -796,7 +801,7 @@ const bergM = new THREE.MeshStandardMaterial({ transparent: true, color: '#d8f4f
 
 /* ---- every frame ---- */
  export function frame(dt) { keepUp();
-  if (hue == 'all' && hueN != (T * 9 | 0)) { hueN = T * 9 | 0; const g = RB[hueN % 18]; MAT.look.userData.t.value.set(g.r, g.g, g.b, .5); boltMat2.color.copy(g); }
+  if (hue == 'all' && hueN != (T * 9 | 0)) { hueN = T * 9 | 0; const g = RB[hueN % 18]; MAT.look.userData.t.value.set(g.r, g.g, g.b, .5); MAT.god.userData.t.value.set(g.r, g.g, g.b, .78); fireC(g, .92); boltMat2.color.copy(g); }
   T += dt; for (const a of [...anims]) { a.t += dt / a.d; try { a.f(Math.min(1, a.t)); } catch { a.t = 1; } if (a.t >= 1) { anims.delete(a); try { a.end && a.end(); } catch (e) { console.warn(e); } } }
   gunStep(dt); if (S0?.god == 'sam' && !calm && S0.phase == 'play' && R.perfect(S0) && Math.random() < dt * 7) chips.add({ x: rnd(-N / 2, N / 2), y: rnd(2.4, 3.6), z: rnd(-N / 2, N / 2), vx: rnd(-.2, .5), vy: -.3, vz: rnd(-.2, .3), g: .35, drag: .7, s: rnd(.045, .075), life: rnd(2.2, 3.4), c: petalC[Math.random() * 3 | 0], spin: 3, floor: -.4 });
   storm += (stormTo - storm) * Math.min(1, dt * 5); if (mood) { sun.intensity = mood[1] * (1 - storm * .5); hemi.intensity = 1.55 * (1 - storm * .32); sky.material.uniforms.k.value = 1 - storm * .42; sea.material.uniforms.k.value = 1 - storm * .3; }
