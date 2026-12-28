@@ -1,7 +1,7 @@
 // Big scenes and the toolkit they're made with. The ultimates (ults.js) use both. Every scene has three beats: it builds up (BUILD seconds, before anything is hit), it hits, and something of it stays for a moment.
 // Everything here is only a picture: what a card does has already been worked out by rules.js. o.on(t, f) runs f at tick t of the chain, so that scene and damage stay together.
 import * as THREE from 'three';
-import { lit, puffy, flamy, columny } from './light.js';
+import { lit, puffy, flamy, columny, funnely, wavy, crowny, cloud } from './light.js';
 import ults, { BUILD_U } from './ults.js';
 export const BUILD = {};
 export default function scenes(K) {
@@ -16,8 +16,10 @@ export default function scenes(K) {
   /* ---- the toolkit ---- */
   // a sheet of colour over the whole picture. The dark one lies under the effects, so that they shine; the flash lies over everything. Lightning tears the dark open for a moment
   const sheet = (order, blending) => { const m = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color() }, a: { value: 0 } }, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform vec3 c;uniform float a;void main(){gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false, blending }), o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); o.frustumCulled = false; o.renderOrder = order; o.visible = false; scene.add(o); return o; };
-  const dark = sheet(8, THREE.NormalBlending), light = sheet(40, THREE.NormalBlending); let dn = 0, ln = 0, lastF = -9, lum = 0;
-  function sky(d, f) { const id = ++dn, u = dark.material.uniforms; dark.visible = true; anim(d, t => { if (id != dn) return; const [c, a] = f(t * d); u.c.value.set(c); u.a.value = a * (1 - lum); }, () => { if (id == dn) dark.visible = false; }); }
+  // the night a god brings along isn't one flat colour: it glows where the god stands, clouds drift through it, and it closes in at the edges
+  const night = () => { const o = sheet(8, THREE.NormalBlending); o.material.dispose(); o.material = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color() }, a: { value: 0 }, g: { value: new THREE.Color() }, k: { value: 0 }, t: { value: 0 }, asp: { value: 1 }, p: { value: new THREE.Vector2(.5, .8) }, n: { value: cloud() } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform vec3 c,g;uniform float a,k,t,asp;uniform vec2 p;uniform sampler2D n;void main(){vec2 q=u*vec2(asp,1.);float f=texture2D(n,q*.5+vec2(t*.014,-t*.02)).r,h=texture2D(n,q*1.1-vec2(t*.03,t*.012)).r,m=f*.65+h*.35;vec2 d=(u-p)*vec2(asp,.85);float r=length(d),e=length((u-.5)*vec2(1.05,1.));vec3 o=c*(.75+.75*m)+g*k*(exp(-r*3.4)*(.3+.8*m)+.02*m);float A=clamp(a*(.9+.32*smoothstep(.25,.75,e))-k*.3*exp(-r*4.),0.,.97);gl_FragColor=vec4(o,A);\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false }); return o; };
+  const dark = night(), light = sheet(40, THREE.NormalBlending); let dn = 0, ln = 0, lastF = -9, lum = 0; const sp = V(0, 0, 0);
+  function sky(d, f, by) { const id = ++dn, u = dark.material.uniforms; dark.visible = true; u.asp.value = K.camera.aspect; if (by) u.g.value.set(by.c); anim(d, t => { if (id != dn) return; const [c, a] = f(t * d); u.c.value.set(c); u.a.value = a * (1 - lum); u.t.value = t * d; u.k.value = by ? clamp(a * 1.6) * (by.k ?? 1) : 0; if (by) { sp.copy(by.at()).project(K.camera); u.p.value.set(sp.x * .5 + .5, sp.y * .5 + .5); } }, () => { if (id == dn) dark.visible = false; }); }
   const veil = (c, a, d, back = .6) => sky(d, s => [c, a * ease(s / .35) * clamp((d - s) / back)]);
   const strobe = (a = .7, d = .16) => anim(d, t => { lum = max(lum * .6, a * (1 - t)); }, () => { lum = 0; });
   // never two flashes within a third of a second, unless it's the big one
@@ -25,14 +27,14 @@ export default function scenes(K) {
   // many small pieces, each with its own path: f(piece, 0..1, where to put it, seconds)
   function swarm(n, d, f, o = {}) {
     const mt = o.m || new (o.lit ? THREE.MeshStandardMaterial : THREE.MeshBasicMaterial)({ transparent: true, opacity: o.op ?? 1, toneMapped: !!o.lit, depthWrite: (o.op ?? 1) > .8, ...(o.lit && { roughness: o.gloss ? .25 : 1 }), ...(o.add && { blending: THREE.AdditiveBlending, depthWrite: false }) }), m = new THREE.InstancedMesh(o.g || ico, mt, n), q = new THREE.Object3D(), c = new THREE.Color();
-    m.frustumCulled = false; m.renderOrder = o.order ?? 9; m.castShadow = !!o.cast; if (!o.m || o.c) for (let k = 0; k < n; k++) m.setColorAt(k, c.set(o.lit ? o.c[k % o.c.length] : tint(o.c[k % o.c.length]))); scene.add(m);
+    m.frustumCulled = false; m.renderOrder = o.order ?? 9; m.castShadow = !!o.cast; if (!o.m || o.c) for (let k = 0; k < n; k++) m.setColorAt(k, c.set(o.lit ? o.c[k % o.c.length] : tint(o.c[k % o.c.length])).multiplyScalar(o.hot || 1)); scene.add(m);
     const put = t => { for (let k = 0; k < n; k++) { q.position.set(0, 0, 0); q.rotation.set(0, 0, 0); q.scale.setScalar(.0001); f(k, t, q, t * d); q.updateMatrix(); m.setMatrixAt(k, q.matrix); } m.instanceMatrix.needsUpdate = true; o.each?.(mt, t, t * d); }; put(0); anim(d, put, () => { gone(m); if (!o.m || o.own) mt.dispose(); m.dispose(); }); return m;
   }
   // clouds of anything: o.c its colours, o.glow for fire, o.op how solid, o.fade a function of time
   const puffs = (n, d, f, o = {}) => swarm(n, d, f, { ...o, g: cardG, m: puffy(o.glow, o.sky), own: 1, order: o.order ?? 10, each: (m, t, s) => { m.uniforms.t.value = s; m.uniforms.k.value = (o.op ?? .95) * (o.fade ? o.fade(t, s) : 1); } });
   const FIRE = ['#ffb43a', '#ff7a1e', '#f2491a', '#ff9a2a', '#d8300f'], SMOKE = ['#3a3236', '#4c4448', '#2c2629', '#5e5558'], DUST = ['#c9ae84', '#a88a62', '#dcc49c', '#8f7452'], FOAM = ['#ffffff', '#e4f6ff', '#bfe6fa'];
   // flames that stand on the ground: L holds { x, y, z, w, h, s: from, d: how long }
-  const flames = (L, d, c, o = {}) => swarm(L.length, d, (k, t, q, s) => { const p = L[k], a = s - (p.s || 0), D = p.d || d - (p.s || 0), g = ease(a * 5) * clamp((D - a) / .5); if (a <= 0 || g <= 0) return; q.position.set(p.x, p.y, p.z); q.scale.set(p.w * (.35 + .65 * g), p.h * g * (1 + .12 * sin(s * 13 + k * 2)), 1); }, { g: cardG, m: flamy(c), own: 1, order: o.order ?? 11, each: (m, t, s) => { m.uniforms.t.value = s; } });
+  const flames = (L, d, c, o = {}) => swarm(L.length, d, (k, t, q, s) => { const p = L[k], a = s - (p.s || 0), D = p.d || d - (p.s || 0), g = ease(a * 5) * clamp((D - a) / .5); if (a <= 0 || g <= 0) return; q.position.set(p.x, p.y, p.z); q.scale.set(p.w * (.35 + .65 * g), p.h * g * (1 + .12 * sin(s * 13 + k * 2)), 1); }, { g: cardG, m: Object.assign(flamy(c), { depthTest: !o.over }), own: 1, order: o.order ?? 11, each: (m, t, s) => { m.uniforms.t.value = s; } });
   const onFire = (j, d, k = 1, s = 0) => ({ x: TX(j) + rnd(-.16, .16), y: top(j) + .02, z: TZ(j) + rnd(-.05, .3), w: rnd(.95, 1.35) * k, h: rnd(1.2, 1.9) * k, s: s + rnd(0, .15), d });
   const hero = (k, s, x, y, z) => { const o = M(k, MAT.hero); o.renderOrder = 9; o.scale.setScalar(s); o.position.set(x, y, z); scene.add(o); return o; }, face = (o, dx, dz) => { o.rotation.y = -atan2(dz, dx); };
   const glass = (c, op = 1, more = {}) => new THREE.MeshBasicMaterial({ color: tint(c), transparent: true, opacity: op, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, ...more }), ADD = { blending: THREE.AdditiveBlending };
@@ -41,7 +43,7 @@ export default function scenes(K) {
   const bill = (f, x, y, z, d, g, order = 12, c) => thing(cardG, lit(f, c && tint(c)), d, (t, o, m, s) => { o.position.set(x, y, z); o.quaternion.copy(K.camera.quaternion); g(o, m.uniforms, s, t); }, order);
   const lying = (f, x, z, r, d, g, order = 10, c, o_) => thing(flat, lit(f, c && tint(c), undefined, { vertexShader: 'varying vec2 v;void main(){v=vec2(position.x,-position.z)*2.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', ...o_ }), d, (t, o, m, s) => { o.position.set(x, gy(x, z) + .05, z); o.scale.set(r * 2, 1, r * 2); m.uniforms.t.value = t; g?.(o, m.uniforms, s, t); }, order);
   const pop = (x, y, z, c, r = 1.6, d = .5) => bill('burst', x, y, z, d, (o, u, s, t) => { o.scale.setScalar(r * 2); u.t.value = t; }, 13, c);
-  const shock = (x, z, c, r = 4, d = .8) => lying('shock', x, z, r, d, null, 10, c, { depthTest: false });
+  const shock = (x, z, c, r = 4, d = .8) => { if (r > 3) K.ripple(x, gy(x, z), z, r, d, min(1.6, r / 6)); return lying('shock', x, z, r, d, null, 10, c, { depthTest: false }); };
   const fireball = (x, y, z, r, d = 1) => bill('blast', x, y, z, d, (o, u, s, t) => { o.scale.setScalar(r * 3); u.t.value = t; u.z.value = 1; }, 12);
   const pillar = (x, z, c, r = .4, hh = 5, d = .5, y = gy(x, z)) => thing(tubeG, columny(tint(c)), d, (t, o, m, s) => { const g = t < .12 ? t / .12 : 1; o.position.set(x, y + hh / 2, z); o.scale.set(r * g * (1 - t * .55), hh, r * g * (1 - t * .55)); m.uniforms.t.value = s; m.uniforms.k.value = 1.5 * (1 - t) ** 1.2; }, 11);
   // a beam from a to b
@@ -108,7 +110,7 @@ export default function scenes(K) {
     }
   };
   const G = { ico, box, flat, cardG, shardG, spikeG, coinG, tubeG, ballG };
-  Object.assign(S, ults({ K, columny, scene, camera: K.camera, sky, veil, strobe, flash, swarm, puffs, flames, onFire, hero, face, glass, ADD, thing, bill, lying, pop, shock, fireball, pillar, laser, mark, spot, crack, burst, rays, dust, plume, heave, hit, stars, rain, strike, bolt, hurl, outward, loose, cam, look, ring, after, gone, gy, h, H_, rnd, lerp, clamp, ease, hump, exp_, snd, V, G, C: { FIRE, SMOKE, DUST, FOAM }, STUFF }, S)); Object.assign(BUILD, BUILD_U);
+  Object.assign(S, ults({ keep: g => SHARED.add(g), K, columny, funnely, wavy, crowny, scene, camera: K.camera, sky, veil, strobe, flash, swarm, puffs, flames, onFire, hero, face, glass, ADD, thing, bill, lying, pop, shock, fireball, pillar, laser, mark, spot, crack, burst, rays, dust, plume, heave, hit, stars, rain, strike, bolt, hurl, outward, loose, cam, look, ring, after, gone, gy, h, H_, rnd, lerp, clamp, ease, hump, exp_, snd, V, G, C: { FIRE, SMOKE, DUST, FOAM }, STUFF }, S)); Object.assign(BUILD, BUILD_U);
   // plays a scene. Gives back the seconds before the chain may start
   return { has: k => !!S[k], pop, smack(i, a, b, first) { const x = TX(i), z = TZ(i), y = gy(x, z) + .5; if (!first) return pop(x, y, z, random() < .5 ? a : b, 1.7, .42); flash(a, .45, .1); hit(x, z, a, 1.05, { flash: 0 }); after(.07, () => { pop(x, y, z, b, 3, .5); shock(x, z, b, 3.2, .7); }); rays(x, y, z, 30, 7, ['#ffffff', a, b], .6, .5); }, play(k, o, done, end) {
     let kept = 0; o.hold = s => { kept = 1; after(s, end); }; o.g = /_/.test(k) ? k.slice(2) : ''; K.quiet(true);
