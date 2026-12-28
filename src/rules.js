@@ -726,7 +726,7 @@ const BASIC = ['storm', 'tide', 'furnace', 'winter'], QUEST = {
   kid:   { k: 'lvl', n: 4, d: 'Get a god to level 4.' },
   root:  { k: 'quick', n: 5, d: 'Destroy 5 islands in a row in the first turn.' },
   fate:  { k: 'end', n: 16, d: 'Reach island 16 in an endless run.' },
-  gun:   { k: 'six', n: 6, d: 'Bring something down with 6 cards in one turn.' },
+  gun:   { k: 'six', n: 6, d: 'Bring something down with 6 cards in a row. A card that brings nothing down starts you over.' },
   sam:   { k: 'duel', n: 1, d: 'Destroy a boss island with a single card.' },
   luna:  { k: 'hid1', n: 1, d: '???' }, cat: { k: 'hid2', n: 1, d: '???' }, glitch: { k: 'hid3', n: 1, d: '???' },
   pin:   { k: 'hid4', n: 1, d: '???' }, cook: { k: 'hid5', n: 1, d: '???' }, rail: { k: 'hid6', n: 1, d: '???' },
