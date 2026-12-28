@@ -2,7 +2,7 @@
 // Everything here is only a picture: what a card does has already been worked out by rules.js. o.on(t, f) runs f at tick t of the chain, so that scene and damage stay together.
 import * as THREE from 'three';
 import { lit, puffy, flamy, columny, funnely, wavy, crowny, cloud } from './light.js';
-import ults, { BUILD_U } from './ults.js';
+import ults, { BUILD_U } from './ults.js'; import fused from './fused.js';
 export const BUILD = {};
 export default function scenes(K) {
   const { scene, anim, hot, smoke, glow, puff, bits, drops, zigzag, beamOf, blast, M, geo, MAT, at, TX, TZ, X, Y, top, cells, tint } = K, { sin, cos, PI, min, max, abs, hypot, random, atan2 } = Math, TAU = PI * 2;
@@ -21,9 +21,10 @@ export default function scenes(K) {
   const dark = night(), light = sheet(40, THREE.NormalBlending); let dn = 0, ln = 0, lastF = -9, lum = 0; const sp = V(0, 0, 0);
   function sky(d, f, by) { const id = ++dn, u = dark.material.uniforms; dark.visible = true; u.asp.value = K.camera.aspect; if (by) u.g.value.set(by.c); anim(d, t => { if (id != dn) return; const [c, a] = f(t * d); u.c.value.set(c); u.a.value = a * (1 - lum); u.t.value = t * d; u.k.value = by ? clamp(a * 1.6) * (by.k ?? 1) : 0; if (by) { sp.copy(by.at()).project(K.camera); u.p.value.set(sp.x * .5 + .5, sp.y * .5 + .5); } }, () => { if (id == dn) dark.visible = false; }); }
   const veil = (c, a, d, back = .6) => sky(d, s => [c, a * ease(s / .35) * clamp((d - s) / back)]);
+  let cur = null;
   // dusk while a fused card is at work, for as long as its chain takes. lift() ends it
   let dusk_ = null; const dusk = (c, p) => { const q = dusk_ = { s: 0, end: 99 }; sky(24, s => { q.s = s; return ['#070b20', .66 * ease(s / .28) * clamp((q.end - s) / .55)]; }, { c, k: .1, at: () => p }); };
-  function lift() { const q = dusk_; if (!q) return; dusk_ = null; q.end = q.s + .55; const id = dn; anim(.6, () => {}, () => { if (id == dn) { dn++; dark.visible = false; } }); }
+  function lift() { cur = null; const q = dusk_; if (!q) return; dusk_ = null; q.end = q.s + .55; const id = dn; anim(.6, () => {}, () => { if (id == dn) { dn++; dark.visible = false; } }); }
   const strobe = (a = .7, d = .16) => anim(d, t => { lum = max(lum * .6, a * (1 - t)); }, () => { lum = 0; });
   // never two flashes within a third of a second, unless it's the big one
   function flash(c, a = .6, d = .1) { const t0 = performance.now() / 1000; if (a < .9 && t0 - lastF < .34) return; lastF = t0; const id = ++ln, u = light.material.uniforms; u.c.value.set(tint(c)); u.a.value = a; light.visible = true; anim(d, t => { if (id == ln) u.a.value = a * (1 - t) ** 1.6; }, () => { if (id == ln) light.visible = false; }); }
@@ -113,16 +114,17 @@ export default function scenes(K) {
     }
   };
   const G = { ico, box, flat, cardG, shardG, spikeG, coinG, tubeG, ballG };
-  Object.assign(S, ults({ keep: g => SHARED.add(g), K, columny, funnely, wavy, crowny, scene, camera: K.camera, sky, veil, strobe, flash, swarm, puffs, flames, onFire, hero, face, glass, ADD, thing, bill, lying, pop, shock, fireball, pillar, laser, mark, spot, crack, burst, rays, dust, plume, heave, hit, stars, rain, strike, bolt, hurl, outward, loose, cam, look, ring, after, gone, gy, h, H_, rnd, lerp, clamp, ease, hump, exp_, snd, V, G, C: { FIRE, SMOKE, DUST, FOAM }, STUFF }, S)); Object.assign(BUILD, BUILD_U);
+  const Q = { keep: g => SHARED.add(g), K, columny, funnely, wavy, crowny, scene, camera: K.camera, sky, veil, strobe, flash, swarm, puffs, flames, onFire, hero, face, glass, ADD, thing, bill, lying, pop, shock, fireball, pillar, laser, mark, spot, crack, burst, rays, dust, plume, heave, hit, stars, rain, strike, bolt, hurl, outward, loose, cam, look, ring, after, gone, gy, h, H_, rnd, lerp, clamp, ease, hump, exp_, snd, V, G, C: { FIRE, SMOKE, DUST, FOAM }, STUFF, flamy }; Object.assign(S, ults(Q, S)); Object.assign(BUILD, BUILD_U); const cards = fused(Q);
   // plays a scene. Gives back the seconds before the chain may start
   return { has: k => !!S[k], pop, smack(i, a, b, first) {
-    const x = TX(i), z = TZ(i), y = gy(x, z) + .5; if (!first) { pop(x, y, z, random() < .5 ? a : b, 2.1, .45); rays(x, y, z, 9, 5.5, ['#ffffff', a, b], .5, .6); K.punch(.012); return; }
+    const x = TX(i), z = TZ(i), y = gy(x, z) + .5; if (!first) { if (cur?.takes && !cards.room(4)) return; pop(x, y, z, random() < .5 ? a : b, cur?.takes ? 1.3 : 2.1, .4); rays(x, y, z, 9, 5.5, ['#ffffff', a, b], .5, .6); K.punch(.012); return; }
     // the first blow, and the last one of a long chain, which goes over the whole island
-    const big = first > 1; flash(big ? b : a, big ? .5 : .4, .1); hit(x, z, a, big ? 1.7 : 1.25, { flash: 0 }); bill('glint', x, y + .3, z, .34, (w, u, s, t) => { w.scale.setScalar((big ? 15 : 10) * (.5 + .5 * ease(t * 5))); u.k.value = 1.6 * (1 - t) ** 1.4; }, 13.4); after(.07, () => { pop(x, y, z, b, big ? 4.6 : 3.4, .55); shock(x, z, b, big ? K.N * 1.1 : 3.8, big ? .9 : .7); });
+    const big = first > 1; flash(big ? b : a, big ? .5 : .4, .1); hit(x, z, a, big ? 1.35 : 1.25, { flash: 0 }); bill('glint', x, y + .3, z, .34, (w, u, s, t) => { w.scale.setScalar((big ? 15 : 10) * (.5 + .5 * ease(t * 5))); u.k.value = 1.6 * (1 - t) ** 1.4; }, 13.4); after(.07, () => { pop(x, y, z, b, big ? 2.6 : 3.4, .45); shock(x, z, b, big ? K.N * 1.1 : 3.8, big ? .9 : .7); });
     rays(x, y, z, big ? 70 : 40, big ? 11 : 8.5, ['#ffffff', a, b], big ? .9 : .7, .5); if (big) { pillar(x, z, b, .5, 8, .6); snd('boom'); after(.16, () => shock(x, z, a, K.N * .8, .8)); }
   },
   /* ---- a fused card is set off: it gets dark, its two halves chase each other round the spot, and they crash into each other ---- */
-  fuse(i, a, b, done) {
+  fuse(i, a, b, o, done) {
+    cur = o; o.ca = a; o.cb = b;
     const mid = i < 0, x = mid ? 0 : TX(i), z = mid ? 0 : TZ(i), g0 = gy(x, z), y = g0 + (mid ? 1.5 : .7), D = .6, col = [a, b], eye = V(x, y, z); dusk(a, eye); snd('rise'); snd('gale'); K.look(x, z, .05, D);
     const way = (k, u, q) => { const v = 1 - u * u * (1.6 - .6 * u), an = k * PI + u * u * 7.4 + .5, r = 4.4 * v; return q.set(x + cos(an) * r, y + 2.4 * v * v + .5 * hump(u) * (k ? 1 : -1) + .3 * v, z + sin(an) * r); }, p = V(0, 0, 0);
     for (const k of [0, 1]) bill('orb', x, y, z, D, (w, u, s, t) => { way(k, t, w.position); w.scale.setScalar((2.6 + 2.2 * t * t) * ease(t * 6) * (1 + .08 * sin(s * 60 + k))); u.t.value = s * 3 + k * 7; u.k.value = 1.25; }, 13, col[k]);
@@ -130,11 +132,13 @@ export default function scenes(K) {
     swarm(60, D, (n, t, q) => { const u = clamp((t - h(n) * .5) / .5), v = 1 - u, an = h(n, 1) * TAU + u * 2; if (u <= 0 || u >= 1) return; q.position.set(x + cos(an) * 3.6 * v, y + (h(n, 2) - .4) * 3 * v, z + sin(an) * 3.6 * v); q.scale.setScalar(.05 * hump(u)); }, { c: ['#ffffff', a, b], add: 1, order: 12.2 });
     after(D, () => {
       snd('boom'); snd('thunder'); flash('#ffffff', .5, .1); K.punch(.07); K.shake(1.1); K.look(x, z, 0, .25); after(.03, () => K.freeze(.07));
-      pop(x, y, z, a, 4.2, .42); bill('orb', x, y, z, .22, (w, u, s, t) => { w.scale.setScalar(6.5 * (1 - t) ** .6); u.t.value = s * 6; u.k.value = 1.6; }, 13.2, b); bill('glint', x, y, z, .42, (w, u, s, t) => { w.scale.setScalar(20 * (.4 + .6 * ease(t * 6))); u.k.value = 2 * (1 - t) ** 1.5; }, 13.4); rays(x, y, z, 80, 12, ['#ffffff', a, b], .75, .3); shock(x, z, a, K.N * .95, .75); after(.08, () => { pop(x, y, z, b, 5, .42); shock(x, z, b, K.N * 1.25, .95); });
-      pillar(x, z, a, .62, 9, .55, g0); pillar(x, z, b, .3, 9, .7, g0); heave(x, z, .42, 13); if (!mid) dust(x, z, 2.2, 12); after(.16, done);
+      pop(x, y, z, a, 3, .34); bill('orb', x, y, z, .22, (w, u, s, t) => { w.scale.setScalar(6.5 * (1 - t) ** .6); u.t.value = s * 6; u.k.value = 1.6; }, 13.2, b); bill('glint', x, y, z, .42, (w, u, s, t) => { w.scale.setScalar(20 * (.4 + .6 * ease(t * 6))); u.k.value = 2 * (1 - t) ** 1.5; }, 13.4); rays(x, y, z, 80, 12, ['#ffffff', a, b], .75, .3); shock(x, z, a, K.N * .5, .5); after(.08, () => { pop(x, y, z, b, 2.4, .3); shock(x, z, b, K.N * 1.25, .8); });
+      pillar(x, z, a, .62, 9, .55, g0); pillar(x, z, b, .3, 9, .7, g0); heave(x, z, .42, 13); if (!mid) dust(x, z, 2.2, 12); if (cards.has(o.k)) cards.play(o, done); else after(.16, done);
     });
   },
-  fling(i, from) { const x = from >= 0 ? TX(from) : 0, z = from >= 0 ? TZ(from) : 0; hurl(i, { ...outward(x, z, 4.4, 8)({ i }), d: 1.15, g: 14 }); },
+  // what the card at work shows by itself, so that the game needn't
+  takes: f => !!cur?.takes?.has(f), own: () => !!cur?.takes, all: () => !!cur?.all_,
+  fling(e, from) { if (cur?.way) return hurl(e.i, cur.way(e)); const x = from >= 0 ? TX(from) : 0, z = from >= 0 ? TZ(from) : 0; hurl(e.i, { ...outward(x, z, 4.4, 8)(e), d: 1.15, g: 14 }); },
   lift, play(k, o, done, end) {
     let kept = 0; o.hold = s => { kept = 1; after(s, end); }; o.g = /_/.test(k) ? k.slice(2) : ''; K.quiet(true);
     o.I = BUILD[k]; o.all = o.I + o.end / o.R; o.x = o.i >= 0 ? TX(o.i) : 0; o.z = o.i >= 0 ? TZ(o.i) : 0; o.y = o.i >= 0 ? cells[o.i].yTo || 0 : 0; o.on = (t, f) => after(o.I + t / o.R, f); const firsts = {};
