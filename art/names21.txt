@@ -1,0 +1,1 @@
+trans,acids,cauld,phial,merqu,aquar,homnc,phils,magnu,lc_alch,q_catal,q_fumes,q_leadg,g_alch,cotta,opend,evict,bulld,plann,cityh,parad,annex,tollr,metro,lc_mayor,q_fstone,q_taxes,q_zonin,g_mayor,rolec,costu,bowcu,promp,monlg,improv,makeu,undst,dramq,final_,lc_actor,q_extra_,q_metho,q_encor,g_actor,q_lb_alch,q_lb_mayor,q_lb_actor

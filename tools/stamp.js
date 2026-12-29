@@ -2,7 +2,7 @@
 // Then writes sw.js, which keeps exactly these files on the device for playing offline.
 const fs = require('fs'), crypto = require('crypto'), root = __dirname + '/../', page = root + 'index.html', hash = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 8);
 let html = fs.readFileSync(page, 'utf8'); const files = [];
-for (const f of ['style.css', 'game.js', 'pics.webp', 'gods.webp', 'towns.webp', 'isles.webp', 'icon.png', 'manifest.webmanifest']) {
+for (const f of ['style.css', 'game.js', 'pics.webp', 'pics2.webp', 'gods.webp', 'towns.webp', 'isles.webp', 'icon.png', 'manifest.webmanifest']) {
   const v = hash(fs.readFileSync(root + f)), old = new RegExp(f.replace('.', '\\.') + '(\\?v=\\w+)?', 'g'); if (!old.test(html)) throw new Error(f + ' is not used in index.html'); html = html.replace(old, `${f}?v=${v}`); files.push(`${f}?v=${v}`);
 }
 files.push('lilita.woff2', 'nunito700.woff2', 'nunito800.woff2', 'icon512.png', 'icon-mask.png');

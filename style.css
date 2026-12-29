@@ -9,13 +9,13 @@ h2,h3,p{margin:0}[hidden]{display:none!important}
 button{font:400 18px/1 Lilita,Nunito,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:14px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:focus-visible,.pick:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.5;cursor:default}
 .go{background:var(--red);color:#fff;box-shadow:0 3px 0 #96291a}.go:active{box-shadow:0 1px 0 #96291a}
-#top{position:fixed;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 10px 0;display:grid;grid-template-columns:minmax(0,340px) 1fr auto;gap:8px 10px;pointer-events:none}
+#top{position:fixed;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 10px 0;display:grid;grid-template-columns:minmax(0,356px) 1fr auto;gap:8px 10px;pointer-events:none}
 #top>*{pointer-events:auto}#goal{background:var(--paper);border-radius:16px;padding:8px 14px 9px;box-shadow:0 3px 0 var(--line)}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;white-space:nowrap}#city{font:400 19px/1.2 Lilita}#num{font:400 17px/1.2 Lilita;color:var(--red)}.small{font-size:14px;line-height:1.3}#turns.last{color:var(--red)}
 .bar{height:11px;border-radius:6px;background:var(--paper2);margin:5px 0 4px;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#f08a2e,var(--red));transition:width .25s}
 .btns{grid-column:3;display:flex;gap:8px;align-items:flex-start}#snd{width:48px;padding:0;display:grid;place-items:center}#snd:not(.off) .off,#snd.off .on{display:none}
 #rels{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}#rels .pic{pointer-events:auto;width:42px;height:42px;border-radius:12px;background-color:rgba(255,244,220,.9);border:0;padding:0;min-height:0;box-shadow:0 2px 0 var(--line)}
-.pic{background-image:var(--pics, url(pics.webp));background-repeat:no-repeat}
+.pic{background-image:var(--pics, url(pics.webp));background-repeat:no-repeat}.pic.p2{background-image:var(--pics2, url(pics2.webp))}
 #chain{position:fixed;left:0;right:0;top:clamp(104px,17vh,170px);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}#chain.on{opacity:1}
 #chain b{display:block;font:400 clamp(58px,13vmin,120px)/.9 Lilita;color:#fff;-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;transform-origin:50% 60%}#chain span{font:400 clamp(24px,4.6vmin,40px)/1.1 Lilita;color:#ffd658;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
 #pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}#pops b{position:absolute;left:0;top:0;font:400 24px/1 Lilita;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap;will-change:transform}
@@ -154,7 +154,7 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:fo
 .week{display:flex;justify-content:center;gap:8px;width:min(420px,100%)}.week div{display:grid;justify-items:center;gap:6px;flex:1 1 0;max-width:52px;font:800 13px/1 Nunito}.week .coin{width:32px;height:32px}
 #menu .fresh{position:relative}#menu .fresh::after{content:"";position:absolute;right:-3px;top:-3px;width:15px;height:15px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px #fff}
 .pick .coin.big{width:62px;height:62px;margin:4px 8px;align-self:center;box-shadow:0 0 0 4px var(--ink),inset 0 0 0 6px rgba(255,255,255,.35)}
-@media(max-width:350px){.cards .dc h3{font-size:13.6px}.pick h3{font-size:18px}}
+@media(max-width:350px){.cards .dc h3{font-size:13.6px}.pick h3{font-size:17.2px}.who h2{font-size:28px}}
 .fold.pot{display:flex;align-items:center;gap:5px;padding:0 10px}.fold.pot i{width:15px;height:15px;border-radius:5px;box-shadow:0 0 0 2px var(--ink)}.fold.pot .none{background:none;box-shadow:none;border:2px dashed #b9a386}.fold.pot .wood{background:#a8683a}.fold.pot .brick{background:#d2603c}.fold.pot .steel{background:#a9b9cc}
 #pops .dish{position:absolute;left:0;top:0;display:grid;justify-items:center}#pops .dish .pic{width:84px;height:84px}#pops .dish b{position:static;font:400 24px/1 Lilita;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;margin-top:-8px;white-space:nowrap}
 .pic.who_{display:grid;place-items:center;background:#3a2620;color:#ffd24a;font:400 46px/1 Lilita}
@@ -211,3 +211,21 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:fo
 #still{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#still[hidden],.peek[hidden]{display:none}
 #card .peek{position:relative;display:block;width:min(300px,100%);padding:0;border-radius:18px;overflow:hidden;background:#2a5f7c;scroll-margin:12px 0 84px;box-shadow:0 0 0 3px #fffaf0,0 3px 8px rgba(58,38,32,.4)}.peek canvas{display:block;width:100%;aspect-ratio:1/1.1}.peek span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:8px 14px;border-radius:12px;background:#fffaf0;color:var(--ink);font:800 14px/1 Nunito;white-space:nowrap;box-shadow:0 2px 0 rgba(58,38,32,.3)}.peek.on span{display:none}
 .dc.used .art>:not(.done){filter:grayscale(1) brightness(.75)}.dc.used h3,.dc.used p{opacity:.55}.dc .done{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);padding:5px 9px;border-radius:9px;background:var(--red);color:#fff;font:800 13px/1 Nunito;white-space:nowrap;box-shadow:0 2px 0 rgba(58,38,32,.35)}
+
+/* the counters of the gods in pantheon.js */
+.gp{gap:7px!important}.gp i{flex:none;box-sizing:border-box}
+.gsun .ray{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#fff6c4 28%,#ffc933 46%,#f29a1c 62%,transparent 64%),repeating-conic-gradient(#f29a1c 0 14deg,transparent 14deg 45deg)}
+.gufo{gap:4px!important}.gufo i{width:14px;height:17px;border-radius:4px;box-shadow:0 0 0 2px var(--ink)}.gufo .none{background:#6a5648;opacity:.3;box-shadow:none}.gufo .wood{background:#a8683a}.gufo .brick{background:#d2603c}.gufo .steel{background:#9fb4c4}.gufo .cow{background:radial-gradient(circle at 34% 36%,#3a2a20 24%,transparent 27%),radial-gradient(circle at 70% 70%,#3a2a20 22%,transparent 25%),#fff}
+.gfish .worm{width:18px;height:10px;border-radius:9px 9px 3px 9px;background:#e8788a;box-shadow:0 0 0 2px var(--ink)}
+.gcrane .ball{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a9b2bd 12%,#59616c 40%,#343a43)}
+.gpump .balloon{width:16px;height:19px;border-radius:50% 50% 48% 48%/54% 54% 46% 46%;background:radial-gradient(circle at 34% 28%,#ffd6e4 14%,#ef5d8f 40%)}
+.ggem .gem{width:17px;height:17px;transform:rotate(45deg);border-radius:4px;background:linear-gradient(135deg,#d9f4ff,#3a9fd6 60%);box-shadow:0 0 0 2px var(--ink)}
+.gdig .gas{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e8ff9a 20%,#a8c93a 55%,#6f8a1e)}
+.gfold .crease{width:18px;height:18px;background:linear-gradient(135deg,#fff 50%,#bfe6e2 50%);box-shadow:0 0 0 2px var(--ink);border-radius:3px}
+.gphoto .shot{display:grid;grid-template-columns:repeat(3,9px);gap:2px;padding:4px 4px 8px;background:#fff;border-radius:3px;box-shadow:0 0 0 2px var(--ink)}.gphoto .shot i{width:9px;height:9px;background:#d8d2c4;border-radius:2px}.gphoto .shot .on{background:#d2482c}.gphoto .none{opacity:.45}
+.gegg{gap:4px!important}.gegg i{display:grid;place-items:center;min-width:22px;height:22px;border-radius:50%;font:normal 14px/1 var(--fat,Lilita);color:#fff;box-shadow:0 0 0 2px var(--ink);background:#8fc956}.gegg .m2{background:#e8a33a}.gegg .m3{background:#e0694f}.gegg .m4{background:#c04f9a}.gegg .m5{background:#6a6fd0}.gegg .m6{background:#2f3a52}
+.gdrake .coin,.galch .coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#ffe88a 40%,#e0a52a 44%);box-shadow:0 0 0 2px #a86f12}.gdrake .flame{width:14px;height:20px;border-radius:50% 50% 50% 50%/70% 70% 32% 32%;background:radial-gradient(circle at 50% 78%,#ffe06a 22%,#ff7a2a 56%,#d2361e);margin-left:4px}
+.gherm .calm{width:18px;height:18px;border-radius:50%;border:3px solid #7d8a5c;border-right-color:transparent}
+.gmayor .house{width:18px;height:18px;background:#3f78c9;clip-path:polygon(50% 0,100% 45%,86% 45%,86% 100%,14% 100%,14% 45%,0 45%)}
+#rels .gactor .pic{width:34px;height:34px;margin:0 -2px;border-radius:9px;background-color:#fff3dc;box-shadow:0 0 0 2px var(--ink)}
+.dc .grown{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:3px}.dc .grown i{width:8px;height:8px;border-radius:50%;background:#fff6e2;box-shadow:0 0 0 1.5px var(--ink)}.dc .grown .on{background:#7fb04a}

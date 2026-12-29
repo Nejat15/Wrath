@@ -1,0 +1,1 @@
+swing,windb,hooki,pendu,brick_,roundb,cable,elmag,nshif,condm,lc_crane,q_longs,q_flywh,q_grazi,g_crane,pumpu,blowu,needl,heliu,bunch,hotai,lgas,airsh,bigbr,lc_pump,q_thinr,q_festv,q_confe,g_pump,swapg,polig,cutge,shufg,settg,diamo,appra,onecl,loupe,crowj,lc_gem,q_facet,q_brilc,q_geode,g_gem,q_lb_crane,q_lb_pump,q_lb_gem
