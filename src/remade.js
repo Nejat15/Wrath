@@ -76,4 +76,17 @@ function rules(Z, H) {
   AIM.crackm = (S, k, i, u) => [i, ...(u ? N8(i) : NB(i).filter(j => j >= 0))]; ACT.crackm = (S, w, { i, T, add }) => { w.ev.push({ t: 0, k: 'cracked', i, to: T }); T.forEach((j, z) => add(.12 + z * .05, 'hit', j, 1, 'light', z ? towards(i, j) : -1)); };
   const seen_ = (S, u) => Math.min(u ? 4 : 3, Math.floor(all(S, t => t.gho).length / (u ? 2 : 3))); WHY.seanc = 'There aren’t enough ghosts yet.'; DUD.seanc = (S, k) => seen_(S, k.u) ? null : WHY.seanc;
   ACT.seanc = (S, w, { u }) => { w.ev.push({ t: 0, k: 'seance', i: Z.MID }); pullDry(S, seen_(S, u)); };
+
+  /* ---- the Storm: t.chg is a building that's charged. What lightning does is in rules.js ---- */
+  api.HOT = Z.HOT; const live = S => all(S, (t, j) => t.chg && open(S, j)), charge = (S, w, j, t, from) => { S.t[j].chg = 1; if (from != null) w.ev.push({ t, k: 'arc', i: j, from }); w.ev.push({ t: t + .1, k: 'charge', i: j }); };
+  ACT.volta = (S, w, { u }) => { S.volt = (S.volt || 0) + (u ? 2 : 1); w.ev.push({ t: 0, k: 'volts', i: Z.MID }); pullDry(S, 1); };
+  const passOn = (S, u) => { const on = new Set(live(S)), o = []; for (const i of [...on]) for (let z = 0; z < (u ? 2 : 1); z++) { const j = nearest(S, i, j => !on.has(j) && !covered(S, j)); if (j < 0) break; on.add(j); o.push([i, j]); } return o; };
+  WHY.induc = 'Nothing is charged yet.'; AIM.induc = (S, k, i, u) => passOn(S, u).map(q => q[1]); ACT.induc = (S, w, { u }) => passOn(S, u).forEach(([i, j], z) => charge(S, w, j, z * .16, i)); DUD.induc = S => !live(S).length ? WHY.induc : passOn(S).length ? null : 'Everything is charged already.';
+  WHY.shortc = WHY.induc; DUD.shortc = S => live(S).length ? null : WHY.shortc; AIM.shortc = S => live(S); ACT.shortc = (S, w, { add }) => add(.2, 'shorts'); DO.shorts = w => { Z.letGo(w, -1, 3, .5, 1); };
+  api.webOf = S => { const L = live(S); return { to: L, n: 1 + (is(S, 'storm') ? Z.webN(L.length) : 0) }; };
+
+  /* ---- the Furnace: S.hot is this turn's heat, S.burnt is what has burned in it ---- */
+  ACT.stoke = (S, w, { u }) => { const up = is(S, 'furnace') && Z.warm(S, u ? 5 : 3); w.ev.push({ t: 0, k: 'stoked', i: Z.MID, hot: S.hot }); if (up) w.ev.push({ t: .4, k: 'hotter', i: Z.MID, lv: Z.hotOf(S) }); pullDry(S, 1); };
+  const again_ = S => (S.burnt || []).filter(j => open(S, j) && !S.t[j].wet && !S.t[j].ice); WHY.bellw = 'Nothing that burned this turn is still standing.'; DUD.bellw = S => again_(S).length ? null : WHY.bellw;
+  AIM.bellw = again_; ACT.bellw = (S, w, { add }) => { const L = again_(S); w.ev.push({ t: 0, k: 'bellows', i: Z.MID, to: L }); L.forEach((j, z) => add(1.2 + z * .1, 'fire', j, 1)); };
 }

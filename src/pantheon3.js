@@ -193,8 +193,8 @@ function rules(Z, H) {
   ACT.lc_egg = (S, w, { u }) => { const b = bySize(S).at(-1), p = newPet(S, nestAt(S, b ? b.i : Z.MID), b ? Math.max(1, b.lv - 1) : 2); w.ev.push({ t: 0, k: 'hatched', i: p.i, n: p.n, gold: 1, lv: p.lv }); const t = merges(S, w, .8); if (u) everyone(S, w, 1, null, 0, t + .2); };
   ACT.u_egg = (S, w) => { w.ev.push({ t: 0, k: 'whistl', i: Z.MID, big: 1 }); if (!pets(S).length) newPet(S, nestAt(S, Z.MID), 3); everyone(S, w, 3, null, 0, .8); }; ACT.v_egg = (S, w) => { const L = nests(S, 8); L.forEach((j, z) => w.ev.push({ t: z * .08, k: 'egglaid', i: j })); w.t = 1; const t = hatch(S, w, L); w.t = 0; everyone(S, w, 2, null, 0, 1.4 + t); };
   START.egg = (S, h) => { S.eggs = []; S.meat = 0; if (!S.pets || !S.pets.length) S.pets = [{ i: Z.MID, lv: 2, n: S.id++ }]; const L = S.pets; S.pets = []; const Q = nests(S, L.length + 2); S.pets = L; L.forEach((p, z) => { p.i = Q[z] ?? Z.MID; }); if (h.perk(0)) S.eggs.push(...Q.slice(L.length)); };
-  DEAL.egg = S => { S.fed = 0; resting(S); };
-  END.egg = (S, after) => { const e = S.eggs || []; S.eggs = []; if (!e.length && !pets(S).length) return; after('fetch', e[0] ?? pets(S)[0].i, w => { const t = e.length ? hatch(S, w, e) : 0; everyone(S, w, S.asc ? 2 : 1, null, 0, t + .1); }); S.meat = 0; for (const p of pets(S)) if (p.lv == 12) { const j = nests(S, 1)[0]; if (j != null) S.eggs.push(j); } };
+  DEAL.egg = S => { S.fed = 0; resting(S); if (S.gran) { S.eggs = S.eggs || []; nests(S, S.gran).forEach(j => S.eggs.push(j)); S.gran = 0; } };          // Grandmother waits until the new houses stand
+  END.egg = (S, after) => { const e = S.eggs || []; S.eggs = []; if (!e.length && !pets(S).length) return; after('fetch', e[0] ?? pets(S)[0].i, w => { const t = e.length ? hatch(S, w, e) : 0; everyone(S, w, S.asc ? 2 : 1, null, 0, t + .1); }); S.meat = 0; S.gran = pets(S).filter(p => p.lv == 12).length; };
   H.api.kept_ = (S, i) => is(S, 'egg') && pets(S).some(p => p.lv == 8 && square(p.i, i) <= 2); WHY.fed = 'They’ve had their treat for this turn.'; WHY.treat = WHY.fetch = WHY.pounc = WHY.growl = WHY.whisl = 'You have no monsters yet.';
 
   /* ---- the Dragon ---- */
