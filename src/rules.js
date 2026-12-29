@@ -1846,7 +1846,8 @@ function tickAll(S, w, t0) { let z = 0; S.t.forEach((q, j) => { if (!q.tnt) retu
 const hops = (S, u) => (u ? 14 : 10) + (perk(S, 2) && S.god == 'pin' ? 4 : 0);
 function shoot(w, add, t, q, o) { const id = w.balls = (w.balls || 0) + 1; w.ev.push({ t, k: 'pball', id, x: q.x, y: q.y, start: 1, big: o.big }); add(t + .25, 'roll', { ...q, ...o, id, hits: 0 }); }
 function owe(S, w, j, n, t) { if (!S.t[j].b || covered(S, j)) return; S.t[j].owe = (S.t[j].owe || 0) + n; w.ev.push({ t, k: 'owe', i: j, n: S.t[j].owe }); }
-function settle(w) { let n = 0; while (w.q.length && n++ < 4000) { let b = 0; for (let a = 1; a < w.q.length; a++) { const p = w.q[a], q = w.q[b]; if (p.t < q.t || p.t == q.t && p.s < q.s) b = a; } const e = w.q.splice(b, 1)[0]; w.t = e.t; w.far = e.far || NEAR; DO[e.f](w, ...e.a); } w.far = NEAR; }
+// one thing after the other. A time of 900 means: once everything else is over, without moving the clock on
+function settle(w) { let n = 0; while (w.q.length && n++ < 4000) { let b = 0; for (let a = 1; a < w.q.length; a++) { const p = w.q[a], q = w.q[b]; if (p.t < q.t || p.t == q.t && p.s < q.s) b = a; } const e = w.q.splice(b, 1)[0]; if (e.t < 900) w.t = e.t; w.far = e.far || NEAR; DO[e.f](w, ...e.a); } w.far = NEAR; }
 // what blessings and an ascended god spill is there for the next fire. If it could catch in the chain that spilled it, one spark would always take the whole island
 const spill = (w, j) => (w.slick = w.slick || new Set()).add(j);
 function pool(S, w) { let z = 0; for (const j of w.slick || []) { const t = S.t[j]; if (t.wet || t.ice || t.volc || t.sea || t.oil) continue; t.oil = 1; w.ev.push({ t: w.t + .1 + Math.min(.4, z++ * .02), k: 'oil', i: j, few: 1 }); } w.slick = null; }
