@@ -100,12 +100,40 @@ const LAST = {
     Gm|bb5 - - a5 g5 - e5 -
     A |e5 - c#5 - a4 - . .`)
 };
+// round 2: weightless. Long chords, small bells, and a tune that takes its time
+const SPACE = {
+  V: part(`Cmaj7|. . . . . . . .
+    D |. . . . . . . .
+    Em7|. . . . . . . .
+    Em7|. . . . . . b4 d5`),
+  A: part(`Cmaj7|e5 - - . g5 - b5 -
+    D |a5 - - . f#5 - d5 -
+    Em7|g5 - - - - . e5 .
+    Bm|d5 - f#5 - b5 - - -
+    Cmaj7|c6 - - . b5 - g5 -
+    G |d5 - - . g5 - b5 -
+    D |a5 - - - f#5 - a5 -
+    Em7|b5 - - - - - . .`),
+  B: part(`Am|e5 . a5 . c6 . b5 a5
+    Em|g5 - - . b5 - - .
+    F |a5 . c6 . e6 . d6 c6
+    C |g5 - - - e5 - - -
+    Am|c6 . b5 . a5 . e5 .
+    Bm|d5 . f#5 . a5 . b5 .
+    Cmaj7|g5 - - b5 e6 - - -
+    D |d6 - - - a5 - f#5 -`),
+  C: part(`Em7|b5 - - - - - - -
+    Cmaj7|g5 - - - e5 - - -
+    G |d5 - - - b4 - - -
+    D |a4 - - - d5 - f#5 -`)
+};
 // which part comes when, what plays the tune, how full it is (0 to 2), and whether bells join an octave up
 const PIECES = {
   isle: { bpm: 102, swing: .13, set: ISLE, order: [['V', 0, 1], ['A', 1, 1], ['B', 1, 2], ['A', 2, 2], ['C', 3, 0], ['V', 0, 1], ['B', 2, 2], ['A', 1, 2, 1]] },
   boss: { bpm: 118, swing: 0, set: BOSS, order: [['V', 1, 1], ['A', 1, 2], ['A', 2, 2], ['B', 1, 2, 1], ['V', 0, 1], ['A', 3, 2], ['B', 2, 2]] },
   rest: { bpm: 74, swing: 0, set: REST, order: [['V', 0, 0], ['A', 1, 0], ['B', 2, 0], ['A', 1, 0, 1], ['V', 0, 0], ['B', 3, 0]] },
   last: { bpm: 126, swing: 0, set: LAST, order: [['V', 1, 1], ['A', 1, 2], ['B', 3, 2, 1], ['A', 1, 2, 1], ['V', 0, 1], ['B', 1, 2], ['A', 2, 2]] },
+  space: { bpm: 94, swing: .06, set: SPACE, order: [['V', 0, 0], ['A', 3, 1, 1], ['B', 1, 2], ['A', 2, 2, 1], ['C', 3, 0], ['V', 0, 1], ['B', 3, 2, 1], ['A', 1, 2]] },
   end: { bpm: 80, swing: .08, set: ISLE, order: [['V', 0, 0], ['A', 3, 0], ['B', 3, 1, 1], ['A', 1, 1, 1], ['C', 3, 0]] }
 };
 for (const p of Object.values(PIECES)) p.bars = p.order.flatMap(([k, lead, full, bell]) => p.set[k].map(b => ({ ...b, lead, full, bell })));
@@ -138,6 +166,9 @@ export class Music {
       if (i == 0) this.bass(low(b.c.root), t, e * 1.7, .3); if (i == 4) this.bass(low(b.c.fifth), t, e * 1.5, .24); if (i == 7 && b.full > 1 && nx.c.root != b.c.root) this.bass(low(nx.c.root) + (s.n % 16 > 8 ? 2 : -1), t, e * .8, .15);
       if (i == 2 || i == 6 || b.full > 1 && i == 5) b.c.tones.forEach((n, z) => this.pluck(n + up, t + z * .012, .3, (i == 5 ? .045 : .075) * v())); if (!b.full && i % 2 == 0) this.kalimba(b.c.tones[[0, 1, 2, 1][i / 2] % b.c.tones.length] + 12 + up, t, .8, .06 * v());
       if (b.full && i % 2) this.shake(t, .035 * v()); if (b.full && i == 0 || b.full > 1 && i == 5) this.kick(t, .22); if (b.full > 1 && i == 4) this.wood(t, 620, .07);
+    } else if (s.k == 'space') {
+      if (i == 0) this.pad(b.c.tones.map(n => n + up), t, e * 8.6, .04); if (i == 0) this.bass(low(b.c.root), t, e * 2.6, .27); if (i == 5) this.bass(low(b.c.fifth), t, e * 1.6, .19); const k = [0, 2, 1, 3, 2, 0, 3, 1][i] % b.c.tones.length; this.kalimba(b.c.tones[k] + 12 + up + (i == 3 || i == 6 ? 12 : 0), t, 1.3, (i % 2 ? .04 : .055) * v());
+      if (b.full > 1 && (i == 2 || i == 6)) b.c.tones.forEach((n, z) => this.pluck(n + up, t + z * .02, .4, .05 * v())); if (b.full && (i == 0 || b.full > 1 && i == 5)) this.kick(t, .2); if (b.full && i % 2) this.shake(t, .026 * v()); if (b.full > 1 && i == 4) this.wood(t, 740, .06); if (i == 0 && (s.n >> 3) % 4 == 0) this.bell(b.c.tones.at(-1) + 24 + up, t, .035);
     } else if (s.k == 'boss' || s.k == 'last') {
       this.bass(low([b.c.root, b.c.root, b.c.fifth, b.c.root, b.c.root, b.c.root, b.c.fifth, b.c.root][i]) + (i == 3 ? 12 : 0), t, e * .75, i % 4 ? .19 : .27); if (i == 2 || i == 5) b.c.tones.forEach((n, z) => this.pluck(n + up, t + z * .008, .22, .075 * v()));
       if (i == 0 || i == 3) this.kick(t, .3); if (b.full > 1 && (i == 6 || i == 7)) this.tom(t, i == 6 ? 150 : 118, .13); if (i % 2) this.shake(t, .04 * v()); if (i == 4) this.clap(t, .08); if (i == 0 && (s.n >> 3) % 2 == 0) this.pad(b.c.tones.map(n => n + up - 12), t, e * 15, .028); if (s.k == 'last') { if (i == 0) this.kick(t, .34); if (i == 6) this.kick(t, .22); if (i == 2 || i == 6) this.clap(t, .05); if (i == 0 && b.full > 1) this.bell(b.c.tones[0] + 24 + up, t, .03); }

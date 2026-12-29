@@ -2,7 +2,11 @@
 
 A turn-based 3D game where you are the disaster.
 
-Each turn you get a hand of disaster cards to play on a small toy island. Disasters set each other off, and every building in a chain is worth more than the one before. Bring the island down before its rocket launches, pick a new card and a blessing, then move on to the next one. A run is twelve islands and then one last, much bigger one that comes in three parts, with 6 turns for all of them. A map shows every island ahead, and you pick your route: hard ones leave you a blessing. Or play without an end: then every island needs more damage than the one before, until you miss one.
+Each turn you get a hand of disaster cards to play on a small toy island. Disasters set each other off, and every building in a chain is worth more than the one before. Bring the island down before its rocket launches, pick a new card and a blessing, then move on to the next one. A map shows every island ahead, and you pick your route: hard ones leave you a blessing.
+
+A run has two rounds. The first is twelve islands and then the Last Harbour, a much bigger one that comes in three parts, with 6 turns for all of them. One rocket gets away from it, and round two follows it into space: twelve islands on moons, planets and stations, and then the Ark, again in three parts. Bring that down and you've won. Or play without an end: then Earth and space take turns, and it gets harder until you miss one.
+
+Things work differently up there. Loose pieces float on and hit the next building in their way, towers fall twice as far, and glass domes protect what's inside until they break and the air rushes out. Fire only jumps to what stands right next to it.
 
 There are thirty-six gods to play as. The Storm, the Tide, the Furnace and Old Winter are open from the start, and the other thirty-two join you once you do what they ask, which is always something that suits them. There are said to be a few more. Each one breaks things its own way. The Storm charges the island until everything goes at once, the Furnace burns hotter the more it burns, the Gale throws buildings, the Tide washes them out to sea, the Fury gets angrier until its fist comes down, the Hive raises a swarm that grows over the whole run, the Collector puts everyone in debt and then makes them pay at once, the Child slides buildings together like toys, the Idol lays down laws, the Choir fills the sky with singers, the Gunslinger counts his six bullets, the Samurai cuts his way across the island and lets it all fall at once when he puts the sword away, the Sun sends a ray around the island with mirrors, the Dragon carries buildings home to its hoard, the Mayor builds a town of his own that pushes everything else into the sea.
 
@@ -10,7 +14,7 @@ Every god has its own level. Playing one teaches it new cards and blessings that
 
 Chains charge a huge move. It works once on an island at most, and takes longer to charge every time it's used. The god itself rises out of the sea for it, as big as a mountain, and every one of the 102 huge moves has a scene of its own. A few islands are bigger than the others, and need a lot more. Some fight back: a cannon shoots cards out of your hand, a wizard locks them, thieves steal them, a bell ends your turn, a lighthouse and a robot keep buildings safe, balloons carry them away, and one island has a god of its own. After every island there's a temple to spend your faith in, with an altar that takes whatever you have left. On the way between two islands you may come across a strange place. One of them is a forge, where two cards melt into something entirely new: every card belongs to one of ten families, and each pair of families makes a card of its own. There are 55 to find, and a forge is rare. A fused card works once per island.
 
-After the last island a run can go on without an end. From then on nobody sells blessings any more, but every island leaves you one, and the Last Harbour comes back as every 13th island, harder each time.
+After the Ark a run can go on without an end. From then on nobody sells blessings any more, but every island leaves you one. The Last Harbour and the Ark both keep coming back, harder each time.
 
 Cards grow. Each one remembers what it has brought down, and after 30 buildings you choose one of two ways it changes, after 90 once more: harder, cheaper, always in your first hand, playing itself if you leave it too long. Two decks with the same god end up different.
 
@@ -60,6 +64,7 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 |---|---|
 | `src/rules.js` | The whole game without any drawing: cards, gods, islands, levels, chains |
 | `src/stage.js` | The 3D islands and every effect |
+| `src/space.js`, `space_fx.js` | Round two: the buildings, islands and rules of space, and what they look like |
 | `src/grow.js` | The ways a card can grow |
 | `src/paper.js`, `paper_page.js` | What the morning paper writes, and the page it's printed on |
 | `src/ults.js` | The big animated scenes of the 102 huge moves |

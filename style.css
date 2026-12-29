@@ -252,3 +252,7 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:fo
 .sprouted{padding:6px 0 2px}.sprouted .dc{width:150px;height:auto;min-height:214px;padding-bottom:10px;grid-template-rows:108px auto 1fr;transform:none;margin:0 auto}#card.grow .list{max-width:470px}#card.grow .pick .pic{background-color:#f3ffe2;border-radius:16px}
 .cards .dc{height:auto;min-height:208px;padding-bottom:9px}.wayt{display:block;color:#4d7a24;margin-top:3px}.wayt b{font-weight:800}@media(max-width:760px){.cards .dc{min-height:206px}}
 @media(max-width:350px){.paper .col{padding:0 7px}.paper .nums b{font-size:15px}.paper .dates{font-size:10.6px;gap:5px}}
+/* round 2 */
+.chart.up .sea{background:#1a1c44}.chart.up .roads{background:linear-gradient(to top,#2b4a8c 0,#25346f 14%,#221f58 38%,#2c1d5c 62%,#411f5e 82%,#5a2450 100%)}.chart.up .st{fill:#fff6e0}.chart.up .isl .nm{box-shadow:0 2px 0 #b59ad0,0 4px 7px rgba(8,6,34,.5)}
+.dc.jam .cost{background:radial-gradient(circle at 35% 30%,#f0c0ff,#a04ad0 60%,#6a2a98)}
+#card.two2{gap:12px}#card.two2>i{display:block;width:min(440px,100%);aspect-ratio:440/202;border-radius:16px}#card.two2 .rnd{font:400 17px/1 Lilita;color:var(--red);letter-spacing:.04em}#card.two2 h2{margin-top:-8px}
