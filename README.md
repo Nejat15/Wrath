@@ -12,6 +12,10 @@ Chains charge a huge move. It works once on an island at most, and takes longer 
 
 After the last island a run can go on without an end. From then on nobody sells blessings any more, but every island leaves you one, and the Last Harbour comes back as every 13th island, harder each time.
 
+Cards grow. Each one remembers what it has brought down, and after 30 buildings you choose one of two ways it changes, after 90 once more: harder, cheaper, always in your first hand, playing itself if you leave it too long. Two decks with the same god end up different.
+
+After every island the morning paper has a front page about what you've just done, with a picture of your best moment that you can share.
+
 There's a new daily island every day. Everyone gets the same god, island and cards, has one try, and can share the score.
 
 Win with a god to see its ending and to unlock new colours for it and its disasters. Tap one to see what it looks like.
@@ -56,6 +60,8 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 |---|---|
 | `src/rules.js` | The whole game without any drawing: cards, gods, islands, levels, chains |
 | `src/stage.js` | The 3D islands and every effect |
+| `src/grow.js` | The ways a card can grow |
+| `src/paper.js`, `paper_page.js` | What the morning paper writes, and the page it's printed on |
 | `src/ults.js` | The big animated scenes of the 102 huge moves |
 | `src/pantheon.js`, `pantheon2.js`, `pantheon3.js` | The rules of fifteen of the gods, and what every god wants before it joins you |
 | `src/pantheon_page.js`, `pantheon_fx.js`, `pantheon_ults.js` | Their texts and counters, their effects on the island, and their huge moves |

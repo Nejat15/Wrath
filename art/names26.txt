@@ -1,0 +1,1 @@
+w_quick,w_cheap,w_fierce,w_golden,w_rolling,w_loyal,w_stubborn,w_pious,w_double,w_restless,sprout

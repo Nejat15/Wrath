@@ -847,5 +847,10 @@ const bergM = new THREE.MeshStandardMaterial({ transparent: true, color: '#d8f4f
 }
 // the ultimates are lit in a way of their own (post.js). A phone that's too slow for it does without
 let P_ = null, amt = 0, prime = 0;
-function shine(dt) { const on = (act || fus_) && !calm && weak < 2 ? 1 : 0; amt += (on - amt) * Math.min(1, dt * (on ? 7 : 4)); if (!on && amt < .02) amt = 0; if ((amt || prime) && P_ == null) P_ = post(ren) || 0; if (prime) { prime = 0; if (P_ && !amt && weak < 2) P_.render(scene, camera, 0, 0, 0, weak ? 0 : 4); } if (!amt || !P_) { if (P_ && P_.size()) P_.free(); ren.render(scene, camera); return; } P_.render(scene, camera, dt, amt, camP * .16, weak ? 0 : 4); }
+// a picture of the island for the morning paper, taken straight after the next frame has been drawn
+let want = null; export const photo = () => new Promise(k => { want = k; });
+function take() { const k = want, cv = ren.domElement, W = cv.width, H = cv.height, h = R.N / 2 + .2, V3 = THREE.Vector3; want = null; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, z] of [[-h, -h], [h, -h], [-h, h], [h, h]]) { const v = new V3(x, 0, z).project(camera), a = (v.x + 1) / 2 * W, b = (1 - v.y) / 2 * H; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
+  let w = Math.max(W * .5, Math.min(W, H * 1.6, Math.max((x1 - x0) * 1.06, (y1 - y0) * 1.75))), q = w / 1.6, x = Math.max(0, Math.min(W - w, (x0 + x1) / 2 - w / 2)), y = Math.max(0, Math.min(H - q, (y0 + y1) / 2 - q * .6)); const c = document.createElement('canvas'); c.width = 720; c.height = 450; c.getContext('2d').drawImage(cv, x, y, w, q, 0, 0, 720, 450); k(c); }
+function shine(dt) { shine_(dt); if (want) try { take(); } catch { want = null; } }
+function shine_(dt) { const on = (act || fus_) && !calm && weak < 2 ? 1 : 0; amt += (on - amt) * Math.min(1, dt * (on ? 7 : 4)); if (!on && amt < .02) amt = 0; if ((amt || prime) && P_ == null) P_ = post(ren) || 0; if (prime) { prime = 0; if (P_ && !amt && weak < 2) P_.render(scene, camera, 0, 0, 0, weak ? 0 : 4); } if (!amt || !P_) { if (P_ && P_.size()) P_.free(); ren.render(scene, camera); return; } P_.render(scene, camera, dt, amt, camP * .16, weak ? 0 : 4); }
 export const info = () => ren.info.render;
