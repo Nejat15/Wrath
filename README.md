@@ -60,6 +60,7 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 | `src/pantheon.js`, `pantheon2.js`, `pantheon3.js` | The rules of fifteen of the gods, and what every god wants before it joins you |
 | `src/pantheon_page.js`, `pantheon_fx.js`, `pantheon_ults.js` | Their texts and counters, their effects on the island, and their huge moves |
 | `src/samurai.js`, `samurai_fx.js` | The Samurai: the rules of his cuts, and what they look like |
+| `src/stats.js` | What's counted while you play, and the stats page |
 | `src/fold_fx.js` | Folding the island like a sheet of paper |
 | `src/fused.js` | What each of the 55 fused cards does on screen |
 | `src/guns.js` | How the revolver sounds: every shot is worked out, not recorded |

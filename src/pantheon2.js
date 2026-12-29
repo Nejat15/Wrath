@@ -28,7 +28,7 @@ god('crane', {
 
 /* ---- the Balloonist: pumps buildings up until they pop ---- */
 god('pump', {
-  n: 'The Balloonist', d: 'Pumps buildings up. At the third pump a building pops, however tough it is, and that pumps up the 8 around it. The air stays in from turn to turn, and 4 buildings already have some.', fam: 'w',
+  n: 'The Balloonist', d: 'Pumps buildings up. At the third pump a building pops, however tough it is, and that pumps up the 8 around it. The air stays in from turn to turn, and 6 buildings already have some.', fam: 'w',
   deck: 'pumpu pumpu pumpu pumpu blowu blowu blowu needl needl heliu', learn: 'bunch hotai lgas airsh bigbr',
   cards: T_({
     pumpu: { n: 'Pump', c: 0, t: 'tile', el: 'air', tier: 0, d: u => `Pumps a building up ${u ? '3 times. It pops right away' : 'twice'}.` },
@@ -46,7 +46,7 @@ god('pump', {
   lb: ['Loud bang', 'What pops also hits everything around it for 1.'], lc: ['Carnival', 2, 'none', 'air', u => `Pumps up ${u ? 10 : 7} random buildings twice.`],
   u: ['Everything pops', 'none', 'Everything with air in it pops, all at once. Then the 10 priciest buildings left are pumped up twice.'], v: ['Up, up and away', 'The 9 priciest buildings float off into the sky, and everything next to them is pumped up.'],
   asc: 'After every turn, everything with air in it is pumped up once more.',
-  perks: [{ d: 'Every island starts with air in 8 buildings, not 4.' }, { d: 'Two Pumps start strengthened.', up: 'pumpu pumpu' }, { d: 'The first building that pops every turn pumps up everything around it twice.' }],
+  perks: [{ d: 'Every island starts with air in 10 buildings, not 6.' }, { d: 'Two Pumps start strengthened.', up: 'pumpu pumpu' }, { d: 'The first building that pops every turn pumps up everything around it twice.' }],
   quest: { k: 'booms', n: 22, d: '???' }, secret: 1
 });
 
@@ -126,12 +126,12 @@ god('fold', {
 
 /* ---- the Photographer: what has fallen is on the photo, and what's on the photo falls ---- */
 god('photo', {
-  n: 'The Photographer', d: 'Takes a photo of 9 tiles, with everything that has fallen there. Put it somewhere else, and the same tiles fall there too, however tough they are. Every island starts with a photo of 3 fallen tiles.', fam: 'v',
+  n: 'The Photographer', d: 'Takes a photo of 9 tiles, with everything that has fallen there. Put it somewhere else, and the same tiles fall there too, however tough they are. Every island starts with a photo of 4 fallen tiles.', fam: 'v',
   deck: 'snapp snapp snapp stick stick stick flasb flasb flasb tripo', learn: 'filmr zooml albup panoc front',
   cards: T_({
     snapp: { n: 'Photo', c: 0, t: 'nine', el: 'light', q: 1, tier: 0, d: u => `Takes a photo of 9 tiles, in place of the one you have. Draw ${u ? 2 : 1}.` },
-    stick: { n: 'Print', c: 1, t: 'nine', el: 'light', tier: 0, d: u => `What has fallen on your photo falls here too.${u ? ' The other tiles are hit for 1.' : ''}` },
-    flasb: { n: 'Flash', c: 1, t: 'plus', el: 'light', tier: 0, d: u => `Hits 5 tiles for ${u ? 3 : 2}.` },
+    stick: { n: 'Print', c: 1, t: 'nine', el: 'light', tier: 0, d: u => `What has fallen on your photo falls here too. The other tiles are hit for ${u ? 2 : 1}.` },
+    flasb: { n: 'Flash', c: 1, t: 'plus', el: 'light', tier: 0, d: u => `Hits 5 tiles for ${u ? 4 : 3}.` },
     tripo: { n: 'Tripod', c: 1, t: 'tile', el: 'hit', tier: 0, d: u => `Hits a building for ${u ? 5 : 4}, and takes a photo of the 9 tiles there.` },
     filmr: { n: 'Roll of film', c: 0, t: 'none', el: 'light', q: 1, tier: 1, d: u => `Takes a photo of the best spot on the island. Draw ${u ? 2 : 1}.` },
     zooml: { n: 'Zoom', c: 0, t: 'none', el: 'light', q: 1, tier: 1, d: u => `Your next Print also hits everything next to it for ${u ? 3 : 2}.` },
@@ -144,7 +144,7 @@ god('photo', {
   lb: ['Negative', 'What’s next to a fallen building on your photo counts as fallen too, once you print it.'], lc: ['Contact sheet', 2, 'none', 'light', u => `Prints your photo on the best ${u ? 'spot 4 times' : 'spot 3 times'}, a new one each time.`],
   u: ['Wall to wall', 'none', 'Your photo is printed all over the island, side by side. Without one, it’s a cross of 5.'], v: ['Red carpet', '9 flashes go off at the priciest buildings. Each hits 5 tiles for 3.'],
   asc: 'A photo with 5 or more fallen tiles counts as full: all 9 fall.',
-  perks: [{ d: 'The photo you start every island with shows 5 fallen tiles, not 3.' }, { d: 'Two Flashes start strengthened.', up: 'flasb flasb' }, { d: 'Your Flash hits 1 harder.' }],
+  perks: [{ d: 'The photo you start every island with shows 5 fallen tiles, not 4.' }, { d: 'Two Flashes start strengthened.', up: 'flasb flasb' }, { d: 'Your Flash hits 1 harder.' }],
   quest: { k: 'full3', n: 2, d: '???' }, secret: 1
 });
 }
@@ -187,7 +187,7 @@ function rules(Z, H) {
   AIM.bigbr = S => all(S, t => t.b); ACT.bigbr = (S, w, { T }) => { w.ev.push({ t: 0, k: 'puffb', i: Z.MID, big: 1 }); puffs(S, w, T.slice().sort((a, b) => square(Z.MID, a) - square(Z.MID, b)), 1 + pumpN(S), .02, .3); }; ACT.lc_pump = (S, w, { u }) => puffs(S, w, shuffle(S, all(S, (t, j) => t.b && !covered(S, j))).slice(0, u ? 10 : 7), 2 + pumpN(S), .14, .2);
   ACT.u_pump = (S, w, { add }) => { const L = all(S, (t, j) => t.b && t.air && !covered(S, j)).sort((a, b) => a - b); L.forEach((j, z) => add(.8 + z * .06, 'pop_', j)); add(1.6 + L.length * .06, 'puffbest', 10, 2); }; DO.puffbest = (w, n, a) => dear(w.S, n).forEach((j, z) => later(w, z * .08, 'puff', j, a));
   ACT.v_pump = (S, w, { add }) => dear(S, 9).filter(j => !covered(S, j)).forEach((j, z) => add(.5 + z * .25, 'floats_', j)); DO.floats_ = (w, j) => { const S = w.S, t = S.t[j]; if (!t.b) return; if (UNIQ.has(t.b)) return DO.hit(w, j, 4, 'blow', -1); say(w, 'floated', j, { b: t.b }); fall(w, j, -1, 'pull', 1); t.rub = 0; for (const m of four(j)) later(w, .3, 'puff', m, 1); };
-  START.pump = (S, h) => { S.heli = S.gasL = S.pops = 0; shuffle(S, all(S, (t, j) => t.b && !UNIQ.has(t.b) && !covered(S, j))).slice(0, 4 + (h.perk(0) ? 4 : 0) + (has(S, 'festv') ? 6 : 0)).forEach((j, z) => { S.t[j].air = 1; }); }; DEAL.pump = S => { S.pops = S.gasL = 0; };
+  START.pump = (S, h) => { S.heli = S.gasL = S.pops = 0; shuffle(S, all(S, (t, j) => t.b && !UNIQ.has(t.b) && !covered(S, j))).slice(0, 6 + (h.perk(0) ? 4 : 0) + (has(S, 'festv') ? 6 : 0)).forEach((j, z) => { S.t[j].air = 1; }); }; DEAL.pump = S => { S.pops = S.gasL = 0; };
   END.pump = (S, after) => { S.gasL = 0; if (S.asc && S.t.some(t => t.b && t.air)) after('pumpu', Z.MID, w => puffs(S, w, all(S, t => t.b && t.air), 1)); };
 
   /* ---- the Jeweller ---- */
@@ -258,14 +258,14 @@ function rules(Z, H) {
   const snaps = (S, w, i, addTo) => { const p = shot(S, i); S.photo = addTo && S.photo ? p.map((v, z) => v || S.photo[z]) : p; w.ev.push({ t: w.t || 0, k: 'photo', i, p: S.photo.slice() }); if (has(S, 'redey')) grid(i).forEach(j => j >= 0 && S.t[j].b && later(w, .4, 'hit', j, 1, 'light', -1)); };
   // however tough it is, what's on the photo falls. Only what's one of a kind just takes a hit
   DO.gone_ = (w, j) => { const S = w.S, t = S.t[j]; if (!t.b) return; if (covered(S, j) || UNIQ.has(t.b)) return DO.hit(w, j, 4, 'light', -1); w.kinds.light = 1; say(w, 'hit', j, { kind: 'light' }); fall(w, j, -1, 'light'); }; DO.snap_ = (w, i) => { snaps(w.S, w, i); };
-  DO.print_ = (w, i, o = {}) => { const S = w.S, p = o.p || fullP(S); if (!p) return; const G_ = grid(i); say(w, 'print', i, { p }); if (has(S, 'glosy') && !w.gls) { w.gls = 1; w.chain += count(p); } G_.forEach((j, z) => { if (j < 0) return; if (p[z]) later(w, .8 + z * .05, 'gone_', j); else if (o.u) later(w, .9, 'hit', j, 1, 'light', -1); }); if (o.zoom) for (const j of all(S, (_, j) => square(i, j) == 2)) S.t[j].b && later(w, 1.05, 'hit', j, o.zoom, 'light', towards(i, j)); };
+  DO.print_ = (w, i, o = {}) => { const S = w.S, p = o.p || fullP(S); if (!p) return; const G_ = grid(i); say(w, 'print', i, { p }); if (has(S, 'glosy') && !w.gls) { w.gls = 1; w.chain += count(p); } G_.forEach((j, z) => { if (j < 0) return; if (p[z]) later(w, .8 + z * .05, 'gone_', j); else later(w, .9, 'hit', j, o.u ? 2 : 1, 'light', -1); }); if (o.zoom) for (const j of all(S, (_, j) => square(i, j) == 2)) S.t[j].b && later(w, 1.05, 'hit', j, o.zoom, 'light', towards(i, j)); };
   const bestSpot = (S, p, busy) => { let b = Z.MID, bv = -1; for (let i = 0; i < Z.NN; i++) { let v = 0; grid(i).forEach((j, z) => { const t = j >= 0 && S.t[j]; if (t && p[z] && t.b && !covered(S, j) && !(busy && busy.has(j))) v += 100 + B[t.b].v; }); if (v > bv) { bv = v; b = i; } } return b; }; AIM.snapp = AIM.albup = (S, k, i) => grid(i).filter(j => j >= 0); ACT.snapp = (S, w, { i, u }) => { snaps(S, w, i); pullDry(S, u ? 2 : 1); }; ACT.albup = (S, w, { i }) => snaps(S, w, i, 1);
-  AIM.stick = (S, k, i, u) => { const p = fullP(S); return p ? grid(i).filter((j, z) => j >= 0 && (p[z] || u)) : [i]; }; ACT.stick = (S, w, { i, u, add }) => { const z = S.zoom_ || 0; S.zoom_ = 0; add(0, 'print_', i, { u, zoom: z }); }; ACT.flasb = (S, w, { i, u, T, add }) => { w.ev.push({ t: 0, k: 'flash_', i }); T.forEach(j => add(.25, 'hit', j, (u ? 3 : 2) + (is(S, 'photo') && perk(S, 2) ? 1 : 0), 'light', j == i ? -1 : towards(i, j))); };
+  AIM.stick = (S, k, i, u) => { const p = fullP(S); return p ? grid(i).filter(j => j >= 0) : [i]; }; ACT.stick = (S, w, { i, u, add }) => { const z = S.zoom_ || 0; S.zoom_ = 0; add(0, 'print_', i, { u, zoom: z }); }; ACT.flasb = (S, w, { i, u, T, add }) => { w.ev.push({ t: 0, k: 'flash_', i }); T.forEach(j => add(.25, 'hit', j, (u ? 4 : 3) + (is(S, 'photo') && perk(S, 2) ? 1 : 0), 'light', j == i ? -1 : towards(i, j))); };
   ACT.tripo = (S, w, { i, u, add }) => { w.ev.push({ t: 0, k: 'tripod', i }); add(.4, 'hit', i, u ? 5 : 4, 'blow', -1); add(.9, 'snap_', i); }; const bestShot = S => { let b = Z.MID, bv = -1; for (let i = 0; i < Z.NN; i++) { const v = count(shot(S, i)); if (v > bv) { bv = v; b = i; } } return b; }; ACT.filmr = (S, w, { u }) => { snaps(S, w, bestShot(S)); pullDry(S, u ? 2 : 1); }; ACT.zooml = (S, w, { u }) => { S.zoom_ = (S.zoom_ || 0) + (u ? 3 : 2); w.ev.push({ t: 0, k: 'loupe', i: Z.MID }); };
-  const sides = i => [-3, 0, 3].map(a => at(X(i) + a, Y(i))).filter(j => j >= 0); AIM.panoc = (S, k, i) => { const p = fullP(S); return p ? sides(i).flatMap(c => grid(c).filter((j, z) => j >= 0 && p[z])) : [i]; }; ACT.panoc = (S, w, { i, add }) => sides(i).forEach((c, z) => add(z * .35, 'print_', c)); DO.printbest = (w, o = {}) => { const S = w.S; if (o.new_) snaps(S, w, bestShot(S)); const p = fullP(S); if (p) later(w, o.new_ ? .5 : 0, 'print_', bestSpot(S, p)); };
+  const sides = i => [-3, 0, 3].map(a => at(X(i) + a, Y(i))).filter(j => j >= 0); AIM.panoc = (S, k, i) => { const p = fullP(S); return p ? sides(i).flatMap(c => grid(c).filter(j => j >= 0)) : [i]; }; ACT.panoc = (S, w, { i, add }) => sides(i).forEach((c, z) => add(z * .35, 'print_', c)); DO.printbest = (w, o = {}) => { const S = w.S; if (o.new_) snaps(S, w, bestShot(S)); const p = fullP(S); if (p) later(w, o.new_ ? .5 : 0, 'print_', bestSpot(S, p)); };
   ACT.front = (S, w, { u, add }) => { for (let z = 0; z < (u ? 5 : 4); z++) add(z * .7, 'printbest'); }; ACT.lc_photo = (S, w, { u, add }) => { for (let z = 0; z < (u ? 4 : 3); z++) add(z * 1.3, 'printbest', { new_: 1 }); };
   ACT.u_photo = (S, w, { add }) => { const p = count(fullP(S)) > 4 ? fullP(S) : [0, 1, 0, 1, 1, 1, 0, 1, 0], { N } = Z; let z = 0; for (let y = 1; y < N + 1; y += 3) for (let x = 1; x < N + 1; x += 3) { const i = at(Math.min(x, N - 1), Math.min(y, N - 1)); add(.8 + z++ * .3, 'print_', i, { p }); } }; ACT.v_photo = (S, w, { add }) => dear(S, 9).forEach((j, z) => { add(.5 + z * .3, 'flashat', j); }); DO.flashat = (w, i) => { say(w, 'flash_', i); [i, ...four(i)].forEach(j => later(w, .2, 'hit', j, 3, 'light', j == i ? -1 : towards(i, j))); };
-  START.photo = (S, h) => { S.zoom_ = 0; if (!(has(S, 'darkr') && S.photo && count(S.photo))) S.photo = h.perk(0) ? [0, 1, 0, 1, 1, 1, 0, 1, 0] : [0, 0, 0, 1, 1, 0, 0, 1, 0]; }; WHY.stick = WHY.panoc = WHY.front = 'You need a photo with something fallen on it.'; WHY.snapp = WHY.albup = WHY.filmr = 'Nothing has fallen there yet.';
+  START.photo = (S, h) => { S.zoom_ = 0; if (!(has(S, 'darkr') && S.photo && count(S.photo))) S.photo = h.perk(0) ? [0, 1, 0, 1, 1, 1, 0, 1, 0] : [0, 1, 0, 1, 1, 0, 0, 1, 0]; }; WHY.stick = WHY.panoc = WHY.front = 'You need a photo with something fallen on it.'; WHY.snapp = WHY.albup = WHY.filmr = 'Nothing has fallen there yet.';
 
   KEEPS.push('air'); Object.assign(H.api, { ballN, wayOf, gasN, canDig, pairsOf, foldAt, earAt, fullP, swapAt, gemWorth, bestSpot, bestShot, shotOf: shot, countP: count, blob, lineUps, full_ });
 }
