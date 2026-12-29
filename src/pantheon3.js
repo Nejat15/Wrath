@@ -4,14 +4,14 @@ const HERMIT = 'staff_ pebbl lantr trail breah echov mossg owlcl soupc silnc';
 function defs(god, T_) {
 /* ---- the Breeder: eggs, and monsters that merge ---- */
 god('egg', {
-  n: 'The Breeder', d: 'Lays eggs. They hatch after the turn, and two monsters of the same size merge into a bigger one. Then each one bites as often as it’s big, for 2, always the closest building. They stay with you for the whole run.', fam: 'n',
+  n: 'The Breeder', d: 'Lays eggs. They hatch after the turn, and two monsters of the same size merge into a bigger one. Then each one bites as often as it’s big, for 2, always the closest building. Every size is a different monster with a power of its own. They stay with you for the whole run.', fam: 'n',
   deck: 'eggla eggla eggla fetch fetch fetch treat treat pounc whisl', learn: 'clutc growl rawme molts matri',
   cards: T_({
     eggla: { n: 'Egg', c: 0, t: 'tile', el: 'beast', q: 1, tier: 0, d: u => `Lays an egg on a free tile. It hatches after this turn.${u ? ' Draw 1.' : ''}` },
     fetch: { n: 'Go get it!', c: 1, t: 'tile', el: 'beast', tier: 0, d: u => `Your monsters run here and bite this, then what’s closest.${u ? ' 1 harder.' : ''}` },
     treat: { n: 'Treat', c: 0, t: 'none', el: 'beast', q: 1, tier: 0, d: u => `Your smallest monster grows by one size. Once a turn.${u ? ' Draw 1.' : ''}` },
-    pounc: { n: 'Pounce', c: 1, t: 'nine', el: 'beast', tier: 0, d: u => `Your biggest monster hits 9 tiles for half its size, rounded up${u ? ', plus 1' : ''}.` },
-    whisl: { n: 'Whistle', c: 1, t: 'none', el: 'beast', tier: 0, d: u => `Everyone bites right now, just like after a turn.${u ? ' Costs nothing.' : ''}` },
+    pounc: { n: 'Big jump', c: 1, t: 'nine', el: 'beast', tier: 0, d: u => `Your biggest monster hits 9 tiles for half its size, rounded up${u ? ', plus 1' : ''}.` },
+    whisl: { n: 'Dog whistle', c: 1, t: 'none', el: 'beast', tier: 0, d: u => `Everyone bites right now, just like after a turn.${u ? ' Costs nothing.' : ''}` },
     clutc: { n: 'Clutch', c: 1, t: 'none', el: 'beast', q: 1, tier: 1, d: u => `${u ? 4 : 3} eggs on free tiles, all over the island.` },
     growl: { n: 'Growl', c: 1, t: 'none', el: 'beast', tier: 1, d: u => `Every building right next to a monster is hit for ${u ? 3 : 2}.` },
     rawme: { n: 'Raw meat', c: 1, t: 'none', el: 'beast', q: 1, tier: 2, d: u => `This turn, and right after it, every monster bites ${u ? 2 : 1} more ${u ? 'times' : 'time'}.` },
@@ -20,7 +20,7 @@ god('egg', {
   }, '#7fb04a', 'egg'),
   free: 'whisl', less: 'matri',
   rel: { incub: { n: 'Incubator', tier: 2, d: 'Eggs hatch right away.' }, packh: { n: 'Pack instinct', tier: 2, d: 'Every monster bites once more.' }, teeth: { n: 'Milk teeth', tier: 3, d: 'Bites hit 1 harder.' } },
-  lb: ['Twins', 'There are two monsters in every egg.'], lc: ['Golden egg', 1, 'none', 'beast', u => `Hatches a monster, 1 size below your best.${u ? ' Everyone bites.' : ''}`],
+  lb: ['Double yolk', 'There are two monsters in every egg.'], lc: ['Golden egg', 1, 'none', 'beast', u => `Hatches a monster, 1 size below your best.${u ? ' Everyone bites.' : ''}`],
   u: ['Everybody out!', 'none', 'All your monsters go wild and bite 3 times as often as usual.'], v: ['Hatching day', '8 eggs hatch at once. Whoever is the same size merges, and then everybody bites.'],
   asc: 'After every turn, your monsters bite twice as often.',
   perks: [{ d: 'Every island starts with 2 eggs.' }, { d: 'Two Eggs start strengthened.', up: 'eggla eggla' }, { d: 'When you send them somewhere, everyone bites once more.' }],
@@ -36,7 +36,7 @@ god('drake', {
     plund: { n: 'Plunder', c: 0, t: 'tile', el: 'pull', q: 1, tier: 0, d: u => `Takes a building home. Wood adds ${u ? '2 to your hoard, brick 3, steel 4' : '1 to your hoard, brick 2, steel 3'}.` },
     talon: { n: 'Talons', c: 1, t: 'tile', el: 'hit', tier: 0, d: u => `Hits a building for ${u ? 6 : 4}. If it falls, your hoard grows by ${u ? 2 : 1}.` },
     napgo: { n: 'Nap on the gold', c: 0, t: 'none', el: '', tier: 0, d: (u, S) => `1 wrath for every 12 in your hoard, up to ${u ? 3 : 2}${S && S.god == 'drake' ? `. Right now that’s ${Math.min(u ? 3 : 2, Math.floor((S.hoard || 0) / 12))}` : ''}. Draw 1.` },
-    roard: { n: 'Roar', c: 0, t: 'none', el: 'fire', q: 1, tier: 1, d: u => `Your fire is ${u ? 2 : 1} hotter this turn.` },
+    roard: { n: 'Hot breath', c: 0, t: 'none', el: 'fire', q: 1, tier: 1, d: u => `Your fire is ${u ? 2 : 1} hotter this turn.` },
     flyby: { n: 'Fly-by', c: 2, t: 'tile', el: 'fire', tier: 1, d: u => `Burns this row and the two next to it.${u ? ' Costs 1.' : ''}` },
     tribt: { n: 'Tribute', c: 1, t: 'none', el: 'pull', q: 1, tier: 2, d: u => `The ${u ? 4 : 3} cheapest buildings go into your hoard.` },
     molte: { n: 'Molten gold', c: 1, t: 'nine', el: 'fire', tier: 2, d: u => `Pours 3 of your hoard over 9 tiles. As hot as your fire, and ${u ? 3 : 2} hotter.` },
@@ -45,7 +45,7 @@ god('drake', {
   cheap: 'flyby', less: 'wyrms',
   rel: { shiny: { n: 'Shiny things', tier: 2, d: 'Everything you carry home adds 1 more to your hoard.' }, embrd: { n: 'Embers', tier: 2, d: 'What your fire doesn’t bring down is left burning.' }, scale: { n: 'Golden scales', tier: 3, d: 'Your hoard grows by 4 after every island.' } },
   lb: ['Two heads', 'After every Dragon fire, the second head breathes on the priciest building.'], lc: ['Raid', 2, 'none', 'pull', u => `Carries home the ${u ? 5 : 3} priciest buildings. Each adds double.`],
-  u: ['Inferno', 'none', 'The dragon flies over the island and burns every single row.'], v: ['Shower of gold', 'One coin for every 2 in your hoard, up to 30. Each hits a random building for 2. You get them all back.'],
+  u: ['World on fire', 'none', 'The dragon flies over the island and burns every single row.'], v: ['Shower of gold', 'One coin for every 2 in your hoard, up to 30. Each hits a random building for 2. You get them all back.'],
   asc: 'Your hoard counts double for how hot your fire is.',
   perks: [{ d: 'Every new island adds 2 to your hoard.' }, { d: 'Two Dragon fires start strengthened.', up: 'breat breat' }, { d: 'Your fire is 1 hotter.' }],
   quest: { k: 'prey', n: 6, d: 'Go for the treasure: on 6 islands in one run, make the most valuable building the first one to fall.' }
@@ -61,7 +61,7 @@ god('hermit', {
     lantr: { n: 'Lantern', c: 1, t: 'nine', el: 'fire', tier: 0, d: (u, S, k) => `Burns 9 tiles for ${1 + (step_(k, S) >> 1) + (u ? 1 : 0)}.` },
     trail: { n: 'Long walk', c: 1, t: 'tile', el: 'hit', tier: 0, d: (u, S, k) => `Walks down this whole row and hits everything for ${1 + (step_(k, S) + 1 >> 1) + (u ? 1 : 0)}.` },
     breah: { n: 'Deep calm', c: 0, t: 'none', el: '', q: 1, tier: 0, d: (u, S, k) => `Your next card hits ${1 + (step_(k, S) >> 1) + (u ? 1 : 0)} harder.` },
-    echov: { n: 'Echo', c: 1, t: 'tile', el: 'hit', tier: 1, d: (u, S, k) => `Your last card happens again, here${step_(k, S) + (u ? 1 : 0) ? `, ${step_(k, S) + (u ? 1 : 0)} harder` : ''}.` },
+    echov: { n: 'Mountain echo', c: 1, t: 'tile', el: 'hit', tier: 1, d: (u, S, k) => `Your last card happens again, here${step_(k, S) + (u ? 1 : 0) ? `, ${step_(k, S) + (u ? 1 : 0)} harder` : ''}.` },
     mossg: { n: 'Moss', c: 1, t: 'none', el: 'root', tier: 1, d: (u, S, k) => `Grows over ${6 + 2 * step_(k, S) + (u ? 3 : 0)} random buildings and hits them for 1.` },
     owlcl: { n: 'Owl', c: 1, t: 'none', el: 'beast', tier: 2, d: (u, S, k) => `Swoops down on the ${2 + step_(k, S) + (u ? 1 : 0)} priciest buildings and hits them for 2.` },
     soupc: { n: 'Cold soup', c: 0, t: 'none', el: '', tier: 2, d: (u, S, k) => `You get ${Math.min(3, 1 + (step_(k, S) + (u ? 1 : 0) >> 1))} wrath.` },
@@ -104,7 +104,7 @@ god('mayor', {
   n: 'The Mayor', d: 'Builds his own town on the free tiles. After every turn it needs more room and pushes against all that stands next to it: for 1, and 1 harder for every 3 of his houses that stand together. The first 2 are already there.', fam: 'k',
   deck: 'cotta cotta cotta cotta opend opend evict evict bulld plann', learn: 'cityh parad annex tollr metro',
   cards: T_({
-    cotta: { n: 'Cottage', c: 0, t: 'tile', el: 'build', q: 1, tier: 0, d: u => `Builds ${u ? '2 of your houses' : 'one of your houses'} on the closest free ${u ? 'tiles' : 'tile'}.` },
+    cotta: { n: 'New house', c: 0, t: 'tile', el: 'build', q: 1, tier: 0, d: u => `Builds ${u ? '2 of your houses' : 'one of your houses'} on the closest free ${u ? 'tiles' : 'tile'}.` },
     opend: { n: 'Grand opening', c: 1, t: 'none', el: 'build', tier: 0, d: u => `Your town pushes right now${u ? ', 1 harder' : ''}, just like after a turn.` },
     evict: { n: 'Eviction', c: 1, t: 'tile', el: 'hit', tier: 0, d: u => `Hits a building for ${u ? 6 : 4}. If it falls, one of your houses goes up right there.` },
     bulld: { n: 'Bulldozer', c: 1, t: 'tile', el: 'hit', tier: 0, d: u => `Clears a whole row: hits everything for ${u ? 3 : 2}.` },
@@ -155,14 +155,16 @@ const HEAT = [4, 9, 15, 22, 30, 39, 50, 62], heat = S => { const n = (S.hoard ||
 const step_ = (k, S) => { if (!k) return 0; const per = S && S.rel.includes('habit') ? 3 : 4; return Math.floor((k.g || 0) * (S && S.asc ? 2 : 1) / per) + (S && S.god == 'hermit' ? (S.rel.includes('lb_hermit') ? 2 : 0) + (S.lv >= 5 ? 1 : 0) : 0); };
 
 function rules(Z, H) {
-  const { X, Y, at, D4, B, C, UNIQ, GOD, later, say, fall, DO, lift, put, pick, shuffle, rand, covered, solid, taken, sizeOf, dear, nearest, gap, square, towards, pullDry, tile, perk, stuck, raise, NB, N8 } = Z, { all, has, is, rich, open_, crashes, AIM, ACT, START, DEAL, END, WHY, WON, COST, FELL, OFFER, TAKE, KEEPS, DUD } = H;
+  const { X, Y, at, D4, B, C, UNIQ, GOD, later, say, fall, DO, lift, put, pick, shuffle, rand, covered, solid, taken, sizeOf, dear, nearest, gap, square, towards, pullDry, tile, perk, stuck, raise, safe, NB, N8 } = Z, { all, has, is, rich, open_, crashes, AIM, ACT, START, DEAL, END, WHY, WON, COST, FELL, OFFER, TAKE, KEEPS, DUD } = H;
   const nine = i => [i, ...N8(i)], four = i => NB(i).filter(j => j >= 0), stands = (S, j) => S.t[j].b && !covered(S, j), rowOf = (S, i) => all(S, (_, j) => Y(j) == Y(i));
 
   /* ---- the Breeder ---- */
   // S.pets: { i: where, lv: size, n: number }. S.eggs: tiles with an egg on them
   // what they grow into, one form for each size
-  const PETN = 'Pip,Nibble,Grumble,Smudge,Flitter,The Duke,Both of Them,The Landlord,Moonwing,Hugs,Cinder,Grandmother,Orchard,Winterback,Thunderhead,The First One'.split(',');
-  const pets = S => S.pets = S.pets || [], biteN = S => 2 + (has(S, 'teeth') ? 1 : 0), bitesOf = (S, p) => p.lv + (has(S, 'packh') ? 1 : 0) + (S.meat || 0);
+  const PETN = 'Pip,Nibble,Grumble,Smudge,Flitter,The Duke,Both of Them,The Landlord,Moonwing,Hugs,Cinder,Grandmother,Orchard,Winterback,Rumble,The First One'.split(','), form = lv => Math.min(16, Math.max(1, lv));
+  // and what only this one can do
+  const PETP = ['So small that nothing protects against it.', 'Bites the weakest building, not the closest.', 'Bites 1 harder.', 'What it brings down counts twice in the chain.', 'Flies straight to the priciest building.', 'What he brings down is worth half as much again.', 'Two heads: every bite also hits a building next to it for 1.', 'Nothing new is built within 2 tiles of him.', 'What it bites falls asleep. Sleeping buildings take double damage.', 'The first building it hugs falls, however tough it is.', 'What it bites catches fire.', 'Lays an egg after every turn.', 'Feeds the others: they all bite once more.', 'What it bites freezes. Ice doubles damage.', 'Bites like lightning, and runs on through steel and water.', 'Every bite hits all 9 tiles.'];
+  const pets = S => S.pets = S.pets || [], biteN = (S, p) => 2 + (has(S, 'teeth') ? 1 : 0) + (p && p.lv == 3 ? 1 : 0), bitesOf = (S, p) => p.lv + (has(S, 'packh') ? 1 : 0) + (S.meat || 0) + (S.pets.some(q => q !== p && q.lv == 13) ? 1 : 0);
   // an egg and a monster each need a tile of their own: no building, no other egg, no other monster. Without one they squeeze in where it's closest
   const roomy = (S, j, me) => { const t = S.t[j]; return !t.b && !t.sea && !t.volc && !solid(S, j) && !(S.eggs || []).includes(j) && !pets(S).some(p => p !== me && p.i === j); };
   const nestAt = (S, i, me) => roomy(S, i, me) ? i : all(S, (_, j) => roomy(S, j, me)).sort((a, b) => gap(i, a) - gap(i, b) || a - b)[0] ?? i, nests = (S, n, look) => { const L = all(S, (_, j) => roomy(S, j)); return (look ? L : shuffle(S, L)).slice(0, n); };
@@ -172,8 +174,15 @@ function rules(Z, H) {
   function merges(S, w, t = 0) { for (let g = 0; g < 40; g++) { const L = pets(S); let a = -1, b = -1; for (let x = 0; x < L.length && a < 0; x++) for (let y = x + 1; y < L.length; y++) if (L[x].lv == L[y].lv) { a = x; b = y; break; } if (a < 0) return t; const A = L[a], E = L[b]; L.splice(b, 1); A.lv++; if (w) { w.ev.push({ t: (w.t || 0) + t, k: 'merged', i: A.i, from: E.i, n: A.n, o: E.n, lv: A.lv }); t += .5; } } return t; }
   const hatch = (S, w, L) => { L.forEach((i, z) => { for (let q = 0; q < (has(S, 'lb_egg') ? 2 : 1); q++) { const p = newPet(S, i); if (w) w.ev.push({ t: (w.t || 0) + z * .15 + q * .2, k: 'hatched', i, n: p.n }); } }); const t = L.length ? L.length * .15 + .6 : 0; return merges(S, w, t); };
   // one monster after the other. n: how often it bites, to: where it starts, seen: what it leaves for others
-  DO.petgo = (w, id, n, to, hard) => { const S = w.S, p = pets(S).find(p => p.n == id); if (!p || n < 1) return; const a = p.i; let j = to != null && stands(S, to) ? to : nearest(S, to ?? a, j => !covered(S, j) && S.t[j].hp > (w.pend_?.[j] || 0)); if (j < 0) j = nearest(S, to ?? a, j => !covered(S, j)); if (j < 0) return; const d = biteN(S) + hard; (w.pend_ = w.pend_ || {})[j] = (w.pend_[j] || 0) + d; p.i = j; say(w, 'petrun', j, { from: a, n: id, lv: p.lv }); later(w, .34, 'petbite', id, j, d, n, hard); };
-  DO.petbite = (w, id, j, d, n, hard) => { w.pend_[j] -= d; DO.hit(w, j, d, 'beast', -1); if (n > 1) later(w, .12, 'petgo', id, n - 1, null, hard); }; const everyone = (S, w, mul, to, hard = 0, t0 = 0) => pets(S).slice().sort((a, b) => b.lv - a.lv).forEach((p, z) => w.q.push({ t: t0 + z * .12, s: w.seq++, f: 'petgo', a: [p.n, bitesOf(S, p) * mul + (to != null && is(S, 'egg') && perk(S, 2) ? 1 : 0), to, hard] })) || w.q.push({ t: 900, s: w.seq++, f: 'petrest', a: [] });
+  DO.petgo = (w, id, n, to, hard, first) => { const S = w.S, p = pets(S).find(p => p.n == id); if (!p || n < 1) return; const a = p.i, f = form(p.lv), free = j => !covered(S, j) && S.t[j].hp > (w.pend_?.[j] || 0), pickOf = v => all(S, (t, j) => t.b && free(j)).sort((x, y) => v(x) - v(y) || gap(a, x) - gap(a, y) || x - y)[0] ?? -1; let j = to != null && stands(S, to) ? to : f == 2 ? pickOf(j => S.t[j].hp) : f == 5 ? pickOf(j => -B[S.t[j].b].v * Math.max(1, S.t[j].gold || 0)) : nearest(S, to ?? a, free); if (j < 0) j = nearest(S, to ?? a, j => !covered(S, j)); if (j < 0) return; const t = S.t[j], d = f == 10 && first && !UNIQ.has(t.b) ? Math.max(biteN(S, p) + hard, t.hp + 2) : biteN(S, p) + hard; (w.pend_ = w.pend_ || {})[j] = (w.pend_[j] || 0) + d; p.i = j; say(w, 'petrun', j, { from: a, n: id, lv: p.lv }); later(w, .34, 'petbite', id, j, d, n, hard, p.lv); };
+  DO.petbite = (w, id, j, d, n, hard, lv) => {
+    const S = w.S, t = S.t[j], f = form(lv), had = t.b, def = t.def, g = t.gold || 0; w.pend_[j] -= d; if (f > 6 && had && lv != 8 && lv < 12 || f > 13) say(w, 'petpow', j, { f });
+    if (f == 1) t.def = null; if (f == 6 && had) t.gold = Math.max(1, g) * 1.5; if (f == 15) { w.zap.delete(j); DO.zap(w, j, d); } else DO.hit(w, j, d, 'beast', -1);
+    if (t.b) { if (f == 1) t.def = def; if (f == 6) t.gold = g; if (f == 9 && safe(S, t) != 'alarm' && !t.zzz && !covered(S, j)) { t.zzz = 1; say(w, 'zzz', j); } if (f == 14) later(w, .05, 'freeze', j); } else if (had && f == 4) w.chain++;
+    if (f == 7 && had) { const m = NB(j).filter(m => m >= 0 && stands(S, m)).sort((a, b) => S.t[a].hp - S.t[b].hp || a - b)[0]; if (m != null) later(w, .1, 'hit', m, 1, 'beast', towards(j, m)); } if (f == 11) later(w, .08, 'fire', j, 1); if (f == 16) N8(j).forEach(m => later(w, .08, 'hit', m, d, 'beast', towards(j, m)));
+    if (n > 1) later(w, .12, 'petgo', id, n - 1, null, hard);
+  };
+  const everyone = (S, w, mul, to, hard = 0, t0 = 0) => pets(S).slice().sort((a, b) => b.lv - a.lv).forEach((p, z) => w.q.push({ t: t0 + z * .12, s: w.seq++, f: 'petgo', a: [p.n, bitesOf(S, p) * mul + (to != null && is(S, 'egg') && perk(S, 2) ? 1 : 0), to, hard, 1] })) || w.q.push({ t: 900, s: w.seq++, f: 'petrest', a: [] });
   const layAt = (S, w, i, t = 0) => { w.ev.push({ t, k: 'egglaid', i }); if (has(S, 'incub')) { hatch(S, w, [i]); } else (S.eggs = S.eggs || []).push(i); };
   DUD.eggla = (S, k, i) => { const t = S.t[i]; return (S.eggs || []).includes(i) ? 'There’s already an egg here.' : pets(S).some(p => p.i === i) ? 'One of your monsters is sitting here.' : roomy(S, i) ? '' : t.b ? 'An egg needs a free tile, and there’s a building here.' : 'An egg can’t lie here.'; };
   WHY.clutc = 'There’s no free tile for an egg.'; DUD.clutc = S => nests(S, 1, 1).length ? null : WHY.clutc;
@@ -185,7 +194,8 @@ function rules(Z, H) {
   ACT.u_egg = (S, w) => { w.ev.push({ t: 0, k: 'whistl', i: Z.MID, big: 1 }); if (!pets(S).length) newPet(S, nestAt(S, Z.MID), 3); everyone(S, w, 3, null, 0, .8); }; ACT.v_egg = (S, w) => { const L = nests(S, 8); L.forEach((j, z) => w.ev.push({ t: z * .08, k: 'egglaid', i: j })); w.t = 1; const t = hatch(S, w, L); w.t = 0; everyone(S, w, 2, null, 0, 1.4 + t); };
   START.egg = (S, h) => { S.eggs = []; S.meat = 0; if (!S.pets || !S.pets.length) S.pets = [{ i: Z.MID, lv: 2, n: S.id++ }]; const L = S.pets; S.pets = []; const Q = nests(S, L.length + 2); S.pets = L; L.forEach((p, z) => { p.i = Q[z] ?? Z.MID; }); if (h.perk(0)) S.eggs.push(...Q.slice(L.length)); };
   DEAL.egg = S => { S.fed = 0; resting(S); };
-  END.egg = (S, after) => { const e = S.eggs || []; S.eggs = []; if (!e.length && !pets(S).length) return; after('fetch', e[0] ?? pets(S)[0].i, w => { const t = e.length ? hatch(S, w, e) : 0; everyone(S, w, S.asc ? 2 : 1, null, 0, t + .1); }); S.meat = 0; }; WHY.fed = 'They’ve had their treat for this turn.'; WHY.treat = WHY.fetch = WHY.pounc = WHY.growl = WHY.whisl = 'You have no monsters yet.';
+  END.egg = (S, after) => { const e = S.eggs || []; S.eggs = []; if (!e.length && !pets(S).length) return; after('fetch', e[0] ?? pets(S)[0].i, w => { const t = e.length ? hatch(S, w, e) : 0; everyone(S, w, S.asc ? 2 : 1, null, 0, t + .1); }); S.meat = 0; for (const p of pets(S)) if (p.lv == 12) { const j = nests(S, 1)[0]; if (j != null) S.eggs.push(j); } };
+  H.api.kept_ = (S, i) => is(S, 'egg') && pets(S).some(p => p.lv == 8 && square(p.i, i) <= 2); WHY.fed = 'They’ve had their treat for this turn.'; WHY.treat = WHY.fetch = WHY.pounc = WHY.growl = WHY.whisl = 'You have no monsters yet.';
 
   /* ---- the Dragon ---- */
   const cone = i => { const o = [i]; for (let z = 1; z < 3; z++) for (let a = -z; a <= z; a++) { const j = at(X(i) + a, Y(i) - z); if (j >= 0) o.push(j); } return o; }, coneD = (i, d) => { const [a, b] = D4[d], o = [i]; for (let z = 1; z < 3; z++) for (let q = -z; q <= z; q++) { const j = at(X(i) + a * z + b * q, Y(i) + b * z + a * q); if (j >= 0) o.push(j); } return o; };
@@ -255,5 +265,5 @@ function rules(Z, H) {
   ACT.final_ = (S, w, { u, add }) => shuffle(S, cast.slice()).slice(0, u ? 6 : 4).forEach((g, z) => add(z * 1.1, 'cameo', g, null, 0)); ACT.u_actor = (S, w, { add }) => { const L = dear(S, 6); shuffle(S, cast.slice()).slice(0, 6).forEach((g, z) => add(.6 + z * 1, 'cameo', g, L[z] ?? null, 1)); }; ACT.v_actor = (S, w, { add }) => all(S, t => t.b).forEach(j => add(1.4, 'hit', j, 2, 'blow', -1)); ACT.lc_actor = (S, w, { u }) => { const L = shuffle(S, Z.LOOT.filter(id => C[id].tier > 1 && C[id].own != 'catch')); for (let z = 0; z < (u ? 3 : 2); z++) gift(S, L[z], 0); w.ev.push({ t: 0, k: 'masked', i: Z.MID, m: [] }); };
   // a new mask before the hand is dealt, so that every Role that's drawn knows who it is
   H.PREDEAL = { actor: S => { S.role_ = S.bis_ = 0; mask(S); } }; H.DRAWN = (S, c) => c.id == 'rolec' || c.role && !c.free ? S.mask && S.mask.length ? role(S, c.lent ? { ...c, u: 0, lent: 0 } : c) : c : c; START.actor = S => { S.mask = S.mask || []; S.worn = S.worn || []; }; WHY.promp = 'There’s nothing to repeat yet.'; WHY.undst = WHY.makeu = 'You have no Roles in your hand.'; WHY.rolec = 'This one only becomes a card once you’re playing somebody.';
-  Object.assign(H.api, { heatOf: heat, HEATS: HEAT, stepOf, step_, stepsOf: steps, HERMIT: HC, petsOf: pets, makeRoom: S => is(S, 'egg') && resting(S), bitesOf, PETN, petName: lv => PETN[Math.min(PETN.length, Math.max(1, lv)) - 1], coneOf: cone, houses, quarters, sizeQ, pushN, lot, isGold, CAST, wornN, stageN });
+  Object.assign(H.api, { heatOf: heat, HEATS: HEAT, stepOf, step_, stepsOf: steps, HERMIT: HC, petsOf: pets, makeRoom: S => is(S, 'egg') && resting(S), bitesOf, PETN, PETP, petSays: lv => PETP[form(lv) - 1], petName: lv => PETN[Math.min(PETN.length, Math.max(1, lv)) - 1], coneOf: cone, houses, quarters, sizeQ, pushN, lot, isGold, CAST, wornN, stageN });
 }

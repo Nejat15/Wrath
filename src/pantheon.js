@@ -39,7 +39,7 @@ god('ufo', {
     grabb: { n: 'Tractor beam', c: 1, t: 'tile', el: 'hit', tier: 0, d: u => `A building falls, and hits the ${u ? '8 around' : '4 next to'} it for its weight.` },
     cowup: { n: 'Cow', c: 0, t: 'none', el: '', tier: 0, d: u => `A cow comes on board. She weighs 1 and starts the chain 3 higher. Draw ${u ? 2 : 1}.` },
     fuelu: { n: 'Fuel', c: 0, t: 'none', el: '', tier: 0, d: u => `Burns what came on board last. 1 wrath, or 2 for steel${u ? ' and brick' : ''}.` },
-    abduc: { n: 'Abduction', c: 1, t: 'tile', el: 'pull', q: 1, tier: 1, d: u => `Takes up to ${u ? 5 : 3} buildings on board: this one and those next to it.` },
+    abduc: { n: 'Group trip', c: 1, t: 'tile', el: 'pull', q: 1, tier: 1, d: u => `Takes up to ${u ? 5 : 3} buildings on board: this one and those next to it.` },
     cropc: { n: 'Crop circle', c: 1, t: 'nine', el: 'hit', tier: 1, d: u => `Hits 8 tiles around here for ${u ? 2 : 1}, and 1 harder for every 3 things on board.` },
     unloa: { n: 'Unload', c: 2, t: 'tile', el: 'hit', tier: 2, d: u => `Drops everything on board: here first, then on whatever’s closest.${u ? ' Costs 1.' : ''}` },
     clonu: { n: 'Copy', c: 1, t: 'none', el: '', tier: 2, d: u => `Doubles what came on board last.${u ? ' Costs nothing.' : ''}` },
@@ -88,7 +88,7 @@ god('fish', {
   quest: { k: 'coast', n: 2, d: 'Fish the shore empty: leave nothing standing by the water while at least 6 buildings further in still stand. On 2 islands.' }
 });
 
-const PARTS = [require('./pantheon2.js'), require('./pantheon3.js'), require('./samurai.js')]; for (const p of PARTS) p.defs(god, T_);
+const PARTS = [require('./pantheon2.js'), require('./pantheon3.js'), require('./samurai.js'), require('./remade.js')]; for (const p of PARTS) p.defs(god, T_);
 
 /* ---- what every god wants before it joins you. It says something about who they are, and it takes some doing ---- */
 const QUESTS = {

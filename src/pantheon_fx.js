@@ -1,5 +1,6 @@
 import { samuraiFx } from './samurai_fx.js';
 import { foldFx } from './fold_fx.js';
+import { remadeFx } from './remade_fx.js';
 // What the fifteen gods of pantheon.js put on the island, and what their cards look like. stage.js hands over its tools (Z), then calls sync, step and show
 export function pantheonFx(Z) {
   const { THREE, scene, TX, TZ, top, at, M, MAT, anim, pop, glow, puff, fireP, bits, drops, ring, streak, blast, shake, setProp, wobble, squash, tintC, rnd, hot, chips, letter, calm, D4, B, R, zigzag } = Z;
@@ -85,12 +86,12 @@ export function pantheonFx(Z) {
 
   function sync(S1, show) {
     S = S1; for (let i = 0; i < Z.NN; i++) { const c = cell(i), t = S.t[i]; setMirrors(c, t, show); setDig(c, t, i, show); setAir(c, t.air, show); const k = t.may ? t.may > 1 ? 'z_hallz' : 'z_cotz' : null; setProp(c, 'mayO', k, show, 0, 0, 1); if (c.mayO) { c.mayO.material = MAT.hero; c.mayO.position.y = .02; } }
-    setRay(); setUfo(); setCrane(); setGems(); setPets(); setDrake(); blade_.sync(S, show); if (S.god == 'fold') fold_.warm();
+    setRay(); setUfo(); setCrane(); setGems(); setPets(); setDrake(); blade_.sync(S, show); made_.sync(S); if (S.god == 'fold') fold_.warm();
   }
-  function step(dt) { stepRay(dt); stepUfo(dt); stepCrane(dt); stepGems(dt); stepPets(dt); stepDrake(dt); stepGas(dt); blade_.step(dt); fold_.step(dt); }
+  function step(dt) { stepRay(dt); stepUfo(dt); stepCrane(dt); stepGems(dt); stepPets(dt); stepDrake(dt); stepGas(dt); blade_.step(dt); made_.step(dt); fold_.step(dt); }
   function clear() { for (const o of all.splice(0)) scene.remove(o); }
 
-  const blade_ = samuraiFx(Z, { snd, V, cell, roof, over, tk, out });
+  const blade_ = samuraiFx(Z, { snd, V, cell, roof, over, tk, out }), made_ = remadeFx(Z, { snd, V, cell, roof, over, tk, out, T, go, add, gone, sparkle, takeB, pets: () => pets });
 
   /* ---- what the cards look like ---- */
   const ED = d => [V((Z.N / 2 + 1.2) * -1, 0, 0), V(0, 0, (Z.N / 2 + 1.2) * -1), V(Z.N / 2 + 1.2, 0, 0), V(0, 0, Z.N / 2 + 1.2)][d], bolt3 = (a, b, c, w = .1, d = .3) => streak(a, b, c, w, d, .95);
@@ -168,6 +169,6 @@ export function pantheonFx(Z) {
     /* the Actor */
     masked: e => { const o = T('maskz', 2.1); add(o); const f = V(0, 2.4, Z.N / 2 - .6); o.position.copy(f); snd('glint'); snd('whoosh'); anim(1, t => { o.position.y = f.y + Math.sin(t * Math.PI) * .5; o.rotation.y = -.2 + (1 - out(Math.min(1, t * 1.4))) * 9; o.scale.setScalar(2.1 * Math.min(1, t * 5) * Math.min(1, (1 - t) * 4)); }, () => gone(o)); for (let k = 0; k < 24; k++) hot.add({ x: f.x + rnd(-1, 1), y: f.y + rnd(-.8, .8), z: f.z, vx: rnd(-1.4, 1.4), vy: rnd(-.5, 1.4), vz: rnd(0, 1), s: rnd(.05, .12), life: rnd(.4, .9), c: '#ffffff', c2: '#b070f0' }); }, bows: e => { for (let k = 0; k < 24; k++) chips.add({ x: rnd(-3, 3), y: rnd(3, 5), z: rnd(-1, 3.4), vx: 0, vy: rnd(-1.4, -.4), vz: 0, g: 1.6, s: rnd(.08, .13), life: rnd(1, 1.7), c: ['#e0402e', '#f08aa0', '#ffffff'][k % 3], spin: 6 }); snd('hem'); snd('chime'); }, speech: e => { const p = over(e.i, .3); for (let k = 0; k < 3; k++) setTimeout(() => ring(p.x, p.y - .2, p.z, k % 2 ? '#d8b0ff' : '#ffffff', .8 + k * .4, .4, 1), k * 60); glow(p.x, p.y, p.z, '#c89aff', 1.6 + (e.n || 1) * .12, .35, 1); snd('hem'); shake(.15 + (e.n || 0) * .03); }, scenery: e => { const p = at(e.i, 0), o = T('setz', 1.15); add(o); snd('whistle'); anim(tk(1.15), t => { const u = Math.min(1, t * 1.64); o.position.set(p.x, p.y + 4.6 * (1 - u * u), p.z - 1.2 + u * .2); o.rotation.x = t > .55 ? Math.min(1.35, (t - .55) * 8) : -.05; o.scale.setScalar(1.15 * Math.min(1, (1 - t) * 6)); }, () => gone(o)); setTimeout(() => { ring(p.x, p.y + .05, p.z, '#ffe2a8', 2.5, .5, 1); puff(p.x, p.y + .2, p.z, '#cbb9a4', 16, 2.6, .28, 1); snd('crash'); shake(.9); }, tk(.72) * 1000); }, cameo: e => { const p = at(e.i, 0); glow(p.x, p.y + 1.4, p.z, '#ffe9b0', 3, .7, 1); const m = add(new THREE.Mesh(new THREE.ConeGeometry(1.1, 5, 26, 1, true), mm('#fff2c8', { opacity: .3, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }))); m.position.set(p.x, p.y + 2.5, p.z); anim(tk(1.2), t => { m.material.opacity = .34 * Math.sin(t * Math.PI); }, () => gone(m)); Z.shout(R.GOD[e.g].n); snd('chime'); }
   };
-  const fold_ = foldFx(Z, { snd, V, out, bolt3 }); for (const o of [blade_.FX, fold_.FX]) for (const k in o) { if (FX[k]) console.error('two effects called ' + k); FX[k] = o[k]; } const seen = new Set(Object.keys(FX));
+  const fold_ = foldFx(Z, { snd, V, out, bolt3 }); for (const o of [blade_.FX, fold_.FX, made_.FX]) for (const k in o) { if (FX[k]) console.error('two effects called ' + k); FX[k] = o[k]; } const seen = new Set(Object.keys(FX));
   return { sync, step, clear, has: k => seen.has(k), show: e => { if (!seen.has(e.k)) return false; try { FX[e.k](e); } catch (x) { console.error('FX ' + e.k + ' ' + x.stack); } return true; }, crane: () => crane, where: fold_.where, bend: fold_.bend, flat: fold_.end, peek: fold_.peek, tidy: () => { clear(); if (crane) crane.way = null; } };
 }
