@@ -26,7 +26,7 @@ god('sun', {
   u: ['Burning focus', 'none', 'All the light on one spot. The priciest building and the 24 tiles around it are hit for 3 and catch fire.'], v: ['Broad daylight', 'A ray runs through every single row, and turns at every mirror.'],
   asc: 'At the edge of the island the ray turns around once, 1 hotter, and runs all the way back.',
   perks: [{ d: 'Every island starts with 2 mirrors in the way of the ray.' }, { d: 'Two Mirrors start strengthened.', up: 'mirro mirro' }, { d: 'Your ray starts 1 hotter.' }],
-  quest: { k: 'ray6', n: 40, d: 'As straight as light: bring down 6 buildings in one row with a single card, 40 times.' }
+  quest: { k: 'beam_', n: 8, d: 'As straight as light: with one card, bring down 4 or more buildings that all stand in one line, and nothing else. 8 times.' }
 });
 
 /* ---- the Visitor: takes buildings on board, and throws them back down ---- */
@@ -51,7 +51,7 @@ god('ufo', {
   u: ['Abduction', 'none', 'The 10 cheapest buildings go on board at once, and come straight back down on the rest.'], v: ['We come in peace', '9 buildings are lifted up and let go, one after the other. Each breaks, and hits the 4 next to it for 1.'],
   asc: 'There’s no end to the room on board, and what you drop hits the tiles around it 1 harder.',
   perks: [{ d: 'Every island starts with 2 cows on board.' }, { d: 'Two Beam ups start strengthened.', up: 'beamu beamu' }, { d: 'What you drop hits 1 harder.' }],
-  quest: { k: 'barns', n: 100, d: 'Break open 100 barns. Somebody up there is after the cows.' }
+  quest: { k: 'circle', n: 2, d: 'Leave a crop circle: with one card, bring down all 8 buildings around one that stays standing. Twice.' }
 });
 
 /* ---- the Angler: casts from the shore, reels buildings in, and now and then something else ---- */
@@ -85,35 +85,35 @@ god('fish', {
   u: ['Full net', 'none', 'The 10 priciest buildings by the water are pulled in, and what stood behind them is hit for 2.'], v: ['Shark season', '9 sharks jump out of the sea. Every one of them eats a building, however tough.'],
   asc: 'Every turn starts with something big from the sea in your hand.',
   perks: [{ d: 'Every island starts with something from the sea in your hand.' }, { d: 'Two Casts start strengthened.', up: 'castl castl' }, { d: 'Your casts hit 1 harder.' }],
-  quest: { k: 'shore', n: 26, d: 'Bring down 26 buildings by the water with one card.' }
+  quest: { k: 'coast', n: 2, d: 'Fish the shore empty: leave nothing standing by the water while at least 6 buildings further in still stand. On 2 islands.' }
 });
 
-const PARTS = [require('./pantheon2.js'), require('./pantheon3.js')]; for (const p of PARTS) p.defs(god, T_);
+const PARTS = [require('./pantheon2.js'), require('./pantheon3.js'), require('./samurai.js')]; for (const p of PARTS) p.defs(god, T_);
 
 /* ---- what every god wants before it joins you. It says something about who they are, and it takes some doing ---- */
 const QUESTS = {
-  grave: { k: 'churches', n: 150, d: 'Bring down 150 churches, until nobody’s left to pray for the dead.' },
-  choir: { k: 'chord', n: 9, d: 'Strike a chord: 9 buildings of wood, 9 of brick and 9 of steel with one card.' },
+  grave: { k: 'grave_', n: 7, d: 'Dig the same grave 7 times: on one island, bring something down on the very same spot 7 times.' },
+  choir: { k: 'uni', n: 4, d: 'Sing in unison: play the same card 4 times in one turn.' },
   gale:  { k: 'windf', n: 100, d: 'Blow down 100 buildings with wind.' },
   trick: { k: 'mixk', n: 5, d: 'Play 5 different kinds of cards in one turn, like fire, ice, lightning, water and a blow.' },
-  hive:  { k: 'fell', n: 45, d: 'Be everywhere at once: bring down 45 buildings with one card.' },
+  hive:  { k: 'small', n: 10, d: 'Tiny stings: destroy 10 islands in one run on which no card cost you more than 1.' },
   beast: { k: 'zoo', n: 25, d: 'Break open 25 zoos. The Festival city and the Jungle have them.' },
   mount: { k: 'hill', n: 500, d: 'Bring down 500 buildings that stand on a hill.' },
-  void:  { k: 'empty2', n: 1, d: 'Leave nothing at all standing on an island, within 2 turns.' },
+  void:  { k: 'swept', n: 5, d: 'Leave nothing at all standing on 5 islands in one run.' },
   debt:  { k: 'faith', n: 75, d: 'Save up 75 faith. Not spending it is the hard part.' },
   arch:  { k: 'dom', n: 15, d: 'Topple 15 tall buildings in one chain.' },
-  mirr:  { k: 'pairs', n: 18, d: 'Bring down 18 pairs of buildings that stand exactly opposite each other, with one card.' },
+  mirr:  { k: 'refl', n: 3, d: 'Make a perfect reflection: with one card, bring down 4 or more buildings that mirror each other exactly. A straight line doesn’t count. 3 times.' },
   fury:  { k: 'cards', n: 10, d: 'Play 10 cards in one turn.' },
   idol:  { k: 'rels', n: 14, d: 'Carry 14 blessings at once.' },
-  sleep: { k: 'single', n: 4, d: 'Take it easy: destroy 4 islands in one run with a single card each.' },
+  sleep: { k: 'dream', n: 10, d: 'Win in your sleep: destroy 10 islands that only fall apart after you’ve ended your turn.' },
   clock: { k: 'lastt', n: 5, d: 'Destroy 5 islands in one run in the very last turn, just before the rocket goes.' },
   snake: { k: 'chain', n: 120, d: 'Reach a ×120 chain, as long as a serpent.' },
-  mason: { k: 'rows', n: 12, d: 'Clear 12 whole rows or columns of buildings with one card.' },
+  mason: { k: 'bricks', n: 12, d: 'Brick by brick: on one island, bring down 12 brick buildings before anything of wood or steel falls.' },
   kid:   { k: 'lvl', n: 6, d: 'Help somebody grow up: get a god to level 6.' },
   root:  { k: 'green', n: 5, d: 'Destroy 5 islands without harming a single tree on them.' },
   fate:  { k: 'sevens', n: 7, d: 'Bring down exactly 7 buildings with a card, 7 times in one run.' },
   gun:   { k: 'six', n: 18, d: 'Empty three whole cylinders: 18 cards in a row that bring something down. One that doesn’t starts you over.' },
-  sam:   { k: 'duel', n: 1, d: 'One stroke is enough: destroy a boss island with a single card.' }
+  sam:   { k: 'duels', n: 3, d: 'One stroke is enough: destroy 3 boss islands with a single card each.' }
 };
 
 module.exports = { G, QUESTS, rules };
@@ -216,12 +216,25 @@ function rules(Z) {
   /* ---- what counts for the gods' wishes ---- */
   // most: the best so far counts. sum: it adds up over all your runs. run: it adds up within a run
   function feats(r, S) {
-    const f = r.ev.filter(e => e.k == 'fall' && B[e.b]), most = {}, sum = {}, run = {}, by = (o, k) => { o[k] = (o[k] || 0) + 1; }, mats = {}, X_ = {}, Y_ = {}, at_ = new Set(), same = {}, { N, NN } = Z; for (const e of f) { by(mats, B[e.b].m); by(X_, X(e.i)); by(Y_, Y(e.i)); by(same, e.b); at_.add(e.i); }
-    most.chord = Math.min(mats.wood || 0, mats.brick || 0, mats.steel || 0); most.steel_ = mats.steel || 0; most.same = Math.max(0, ...Object.values(same)); most.shore = f.filter(e => NB(e.i).some(m => m < 0 || S.t[m].sea)).length; { let n = 0; for (const j of at_) if (j < NN - 1 - j && at_.has(NN - 1 - j)) n++; most.pairs = n; }
-    { let n = 0; for (let q = 0; q < N; q++) for (const [c, g] of [[Y_, j => Y(j) == q], [X_, j => X(j) == q]]) if ((c[q] || 0) >= 5 && !S.t.some((t, j) => t.b && g(j))) n++; most.rows = n; } most.dom = r.dom || 0; most.booms = r.ev.filter(e => e.k == 'boom').length;
-    if (Math.max(0, ...Object.values(X_), ...Object.values(Y_)) >= 6) sum.ray6 = 1; sum.windf = f.filter(e => e.kind == 'wind').length; sum.hill = f.filter(e => S.t[e.i].h == 2).length; for (const [k, b] of [['churches', 'church'], ['barns', 'barn'], ['banks', 'bank'], ['zoo', 'zoo']]) sum[k] = f.filter(e => e.b == b).length; if (f.length == 7) run.sevens = 1;
+    const f = r.ev.filter(e => e.k == 'fall' && B[e.b]), most = {}, sum = {}, run = {}, by = (o, k) => { o[k] = (o[k] || 0) + 1; }, X_ = {}, Y_ = {}, at_ = new Set(), { N, NN } = Z; for (const e of f) { by(X_, X(e.i)); by(Y_, Y(e.i)); at_.add(e.i); }
+    most.dom = r.dom || 0; most.booms = r.ev.filter(e => e.k == 'boom').length;
+    sum.windf = f.filter(e => e.kind == 'wind').length; sum.hill = f.filter(e => S.t[e.i].h == 2).length; sum.zoo = f.filter(e => e.b == 'zoo').length; if (f.length == 7) run.sevens = 1;
     if (f.length) { const h = N >> 1, full = g => S.t.reduce((a, t, j) => a + (t.b && g(j) ? 1 : 0), 0), q = [j => X(j) < h, j => X(j) >= N - h, j => Y(j) < h, j => Y(j) >= N - h].map(full); most.halfs = Math.max(0, ...[[0, 1], [1, 0], [2, 3], [3, 2]].map(([a, b]) => q[a] ? 0 : q[b])); const used = new Set(); let n = 0; for (let i = 0; i < NN; i++) { if (!X(i) || !Y(i) || X(i) == N - 1 || Y(i) == N - 1) continue; const c = [i, ...N8(i)]; if (c.every(j => at_.has(j) && !used.has(j))) { n++; c.forEach(j => used.add(j)); } } most.full3 = n; }
-    most.golds = f.filter(e => e.gold > 1).length; return { most, sum, run };
+    most.golds = f.filter(e => e.gold > 1).length;
+    // what's different from one island to the next, remembered on the state: how often something fell on a tile, and what fell first
+    if (f.length) {
+      const N_ = Z.N, wet = i => NB(i).some(m => m < 0 || S.t[m].sea), was = S.ruins = S.ruins || {}; for (const e of f) { was[e.i] = (was[e.i] || 0) + 1; most.grave_ = Math.max(most.grave_ || 0, was[e.i]); }
+      if (!S.first_) { S.first_ = 1; const v = e => B[e.b].v * (e.gold || 1), top_ = Math.max(...f.map(v), ...S.t.map(t => t.b ? B[t.b].v * (t.gold || 1) : 0)); if (v(f[0]) >= top_) run.prey = 1; }
+      if (!S.unbrick) for (const e of f) { if (B[e.b].m != 'brick') { S.unbrick = 1; break; } S.bricks = (S.bricks || 0) + 1; } most.bricks = S.bricks || 0;
+      let c = 0; for (const i of S.t.keys()) if (S.t[i].b && X(i) && Y(i) && X(i) < N_ - 1 && Y(i) < N_ - 1 && N8(i).every(j => at_.has(j))) c++; sum.circle = c;
+      if (f.length > 2 && f.every(e => e.b == f[0].b)) sum.alike = 1;
+      const line = Object.keys(X_).length == 1 || Object.keys(Y_).length == 1; if (at_.size > 3 && line) sum.beam_ = 1;
+      if (at_.size > 3 && !line && [j => Z.NN - 1 - j, j => j + N_ - 1 - 2 * X(j), j => j + (N_ - 1 - 2 * Y(j)) * N_].some(g => [...at_].every(j => at_.has(g(j))))) sum.refl = 1;
+      { let w = 0, l = 0; S.t.forEach((t, i) => { if (t.b) wet(i) ? w++ : l++; }); if (!w && l > 5 && !S.shored) { S.shored = 1; sum.coast = 1; } }
+    }
+    most.swell = S.swell ? S.swell[1] : 0; most.uni = Math.max(0, ...Object.values((S.idz || []).reduce((o, k) => (by(o, k), o), {}))); return { most, sum, run };
   }
-  return { AIM, ACT, START, DEAL, END, WHY, WON, feats, COST, HIDE, FELL, LEAVE, OFFER, TAKE, KEEPS, DUD, BLIND, PREDEAL: H.PREDEAL, DRAWN: H.DRAWN, api: { ...api, rayOf, raysOf, flip, room, heavy, isCatch, lineOf, mirrorAt, shoreT } };
+  // what's only known once an island is won. asleep: it was won after the turn had ended
+  function clears(S, asleep) { return { most: { allup: S.deck.length > 11 && S.deck.every(k => k.u) ? 1 : 0 }, sum: { dream: asleep ? 1 : 0 }, run: { small: (S.dear || 0) < 2 ? 1 : 0, swept: S.t.some(t => t.b) ? 0 : 1 } }; }
+  return { AIM, ACT, START, DEAL, END, WHY, WON, feats, clears, COST, HIDE, FELL, LEAVE, OFFER, TAKE, KEEPS, DUD, BLIND, PREDEAL: H.PREDEAL, DRAWN: H.DRAWN, api: { ...api, rayOf, raysOf, flip, room, heavy, isCatch, lineOf, mirrorAt, shoreT } };
 }

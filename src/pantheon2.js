@@ -23,7 +23,7 @@ god('crane', {
   u: ['Wrecking spree', 'none', 'The ball swings to the 5 priciest buildings, harder every time. Nothing can stop it.'], v: ['Merry-go-round', 'The ball flies round and round over the island, from the inside out, and hits everything for 2.'],
   asc: 'Nothing ever stops the ball, and half of its force stays from turn to turn.',
   perks: [{ d: 'Every island starts with 2 force.' }, { d: 'Two Swings start strengthened.', up: 'swing swing' }, { d: 'The ball hits 1 harder.' }],
-  quest: { k: 'steel_', n: 24, d: 'Heavy work: bring down 24 steel buildings with one card.' }
+  quest: { k: 'swell', n: 4, d: 'Pick up speed: play 4 cards in one turn that each bring down more than the one before.' }
 });
 
 /* ---- the Balloonist: pumps buildings up until they pop ---- */
@@ -72,7 +72,7 @@ god('gem', {
   u: ['The big sparkle', 'none', 'Every gem on the island shatters and hits for 2. New ones rain down and keep going.'], v: ['Two colours', 'Only two colours are left on the whole island. Whatever forms a row shatters, again and again.'],
   asc: 'After every turn, the two best swaps are made for you.',
   perks: [{ d: 'Every island starts with a diamond.' }, { d: 'Two Swaps start strengthened.', up: 'swapg swapg' }, { d: 'What shatters first hits 1 harder.' }],
-  quest: { k: 'same', n: 20, d: 'A matching set: bring down 20 buildings of the same kind with one card.' }
+  quest: { k: 'alike', n: 8, d: 'A matching set: with one card, bring down 3 or more buildings of the same kind, and nothing else. 8 times.' }
 });
 
 /* ---- the Digger: gas under the island, and numbers that tell where it is ---- */
@@ -82,9 +82,9 @@ god('dig', {
   cards: T_({
     shovl: { n: 'Dig', c: 0, t: 'tile', el: 'dig', tier: 0, d: u => `Digs up a tile${u ? ' and hits what’s there for 2' : ''}. If there’s gas, it just leaks away.` },
     matcx: { n: 'Match', c: 1, t: 'nine', el: 'fire', tier: 0, d: u => `If there’s gas here, it goes off: 9 tiles for ${u ? 5 : 4}. If not, it hits this tile for 3.` },
-    dowse: { n: 'Dowsing rod', c: 0, t: 'tile', el: 'dig', q: 1, tier: 0, d: u => `Marks the ${u ? '2 pockets' : 'pocket'} closest to this tile. Draw 1.` },
+    dowse: { n: 'Dowsing rod', c: 0, t: 'tile', el: 'dig', q: 1, tier: 0, d: u => `Shows the closest ${u ? '2 pockets' : 'pocket'} of gas. Put a Match there. Draw 1.` },
     drilx: { n: 'Drill', c: 1, t: 'tile', el: 'dig', tier: 0, d: u => `Hits a building for ${u ? 5 : 3} and digs up 9 tiles. Gas gets marked and stays.` },
-    canar: { n: 'Canary', c: 0, t: 'tile', el: 'dig', q: 1, tier: 1, d: u => `Marks all gas within ${u ? 3 : 2} tiles.` },
+    canar: { n: 'Canary', c: 0, t: 'tile', el: 'dig', q: 1, tier: 1, d: u => `Shows all gas within ${u ? 3 : 2} tiles.` },
     seepa: { n: 'Seepage', c: 1, t: 'nine', el: 'dig', q: 1, tier: 1, d: u => `${u ? 4 : 3} new pockets form on these 9 tiles, already marked.` },
     fusex: { n: 'Long fuse', c: 2, t: 'none', el: 'fire', tier: 2, d: u => `Sets off every pocket you’ve marked.${u ? ' Costs 1.' : ''}` },
     cavei: { n: 'Cave-in', c: 2, t: 'none', el: 'dig', tier: 2, d: u => `The ground gives way: everything on tiles you’ve dug up is hit for ${u ? 3 : 2}.` },
