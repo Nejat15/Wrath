@@ -1,9 +1,9 @@
 # the gods as light models that can stand over the island during their ultimates: python3 export_gods.py [god,god] [triangles]
 import sys, base64, json, re, os, math; HERE = __import__('os').path.dirname(__import__('os').path.abspath(__file__)); sys.path.insert(0, HERE)
 import bpy, bmesh, numpy as np
-ORDER = 'storm,tide,trick,gale,beast,void,choir,grave,hive,furnace,winter,debt,arch,mirr,mount,fury,sleep,clock,idol,snake,kid,mason,fate,root,luna,cat,glitch,pin,cook,rail,chess,paint,flake,germ,gun,sam,sun,ufo,fish,crane,pump,gem,dig,fold,photo,egg,drake,hermit,alch,mayor,actor'.split(',')
+ORDER = 'storm,tide,trick,gale,beast,void,choir,grave,hive,furnace,winter,debt,arch,mirr,mount,fury,sleep,clock,idol,snake,kid,mason,fate,root,luna,cat,glitch,pin,cook,rail,chess,paint,flake,germ,gun,sam,sun,ufo,fish,crane,pump,gem,dig,fold,photo,egg,drake,hermit,alch,mayor,actor,vamp,pulse,cult'.split(',') + ['p_' + k for k in 'fireswarm,frostbite,livewire,bloodsun,goldpaw,sirens,lavadrake,drifter,ghosttrain,springtide,hurricane,barbecue,avalanche,deepone,blitz,midnight'.split(',')]          # the perfect pairs come last
 want = sys.argv[1].split(',') if len(sys.argv) > 1 and sys.argv[1] else ORDER; GOAL = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
-F = HERE + '/../src/models.js'; s = open(F).read(); head = json.loads(re.search(r'MODEL_INDEX=(\{.*?\});', s).group(1)); data = base64.b64decode(re.search(r'MODEL_DATA="([^"]*)"', s).group(1))
+F = HERE + '/../src/models.js' if os.path.exists(HERE + '/../src') else HERE + '/../models.js'; s = open(F).read(); head = json.loads(re.search(r'MODEL_INDEX=(\{.*?\});', s).group(1)); data = base64.b64decode(re.search(r'MODEL_DATA="([^"]*)"', s).group(1))
 if any(k[:2] == 'G_' for k in head): lo = min(v[0] for k, v in head.items() if k[:2] == 'G_'); assert all(v[0] < lo for k, v in head.items() if k[:2] != 'G_'), 'gods must come last'; data = data[:lo]; head = {k: v for k, v in head.items() if k[:2] != 'G_'}
 blobs = [data]; off = len(data); tot = 0; kb = 0
 for k in want:
