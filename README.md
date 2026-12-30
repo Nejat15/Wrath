@@ -18,7 +18,7 @@ In space, every temple gives you one blessing instead of as many as you can pay 
 
 After the Ark a run can go on without an end. From then on nobody sells blessings any more, but every island leaves you one. The Last Harbour and the Ark both keep coming back, harder each time.
 
-Twelve blessings come from the Earth and the Moon, six each: a crack through every island, four seasons, a dark side, footprints that never fade. Every one has a twin on the other side, and with both, each works twice as well.
+Twelve blessings come in pairs, six from Earth and six from space, and each only turns up where it's from: a crack through every island, four seasons, a dark side, footprints that never fade. Every one has a twin on the other side, and with both, each works twice as well.
 
 Cards grow. Each one remembers what it has brought down, and after 30 buildings you choose one of two ways it changes, after 90 once more: harder, cheaper, always in your first hand, playing itself if you leave it too long. Two decks with the same god end up different.
 
@@ -69,7 +69,7 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 | `src/rules.js` | The whole game without any drawing: cards, gods, islands, levels, chains |
 | `src/stage.js` | The 3D islands and every effect |
 | `src/space.js`, `space_fx.js` | Round two: the buildings, islands and rules of space, and what they look like |
-| `src/twins.js`, `twins_fx.js` | The blessings of the Earth and the Moon, and what they look like |
+| `src/twins.js`, `twins_fx.js` | The blessings that come in pairs, one half from Earth and one from space, and what they look like |
 | `src/blood.js`, `blood_fx.js` | The rules of the three newest gods, and what they put on the island |
 | `src/grow.js` | The ways a card can grow |
 | `src/paper.js`, `paper_words.js`, `paper_page.js` | What the morning paper writes, and the page it's printed on |

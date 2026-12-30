@@ -1,4 +1,4 @@
-// Blessings of the Earth and of the Moon. Every one has a twin on the other side, and whoever has both gets twice as much out of each.
+// Blessings of the Earth, and blessings of space. Each kind only turns up where it's from. Every one has a twin on the other side, and whoever has both gets twice as much out of each.
 // d: what one does. dd: what it does with its twin. rules.js hands over its tools
 const Q = {
   fault:  { set: 'earth', twin: 'fars', n: 'Fault line', tier: 1, d: 'A crack runs across every island. What stands on it takes 1 more damage.', dd: 'A crack runs across every island. What stands on it takes 2 more damage.' },
@@ -14,7 +14,7 @@ const Q = {
   borrow: { set: 'moon', twin: 'orbit', n: 'Borrowed light', tier: 3, d: 'The last card you play in a turn comes back in the next one, free. It only comes back once.', dd: 'The last 2 cards you play in a turn come back in the next one, free. They only come back once.' },
   crater: { set: 'moon', twin: 'shstar', n: 'Craters', tier: 2, d: 'If a hit is harder than it has to be, up to 2 of what’s left goes on into the building next to it.', dd: 'If a hit is harder than it has to be, up to 4 of what’s left goes on into the building next to it.' }
 };
-const LAP = 6, STAR = 4, BACK = 3, TROD = 4, SEASONS = ['spring', 'summer', 'autumn', 'winter'], PULL = .35;
+const LAP = 6, STAR = 4, BACK = 3, TROD = 4, SEASONS = ['spring', 'summer', 'autumn', 'winter'], PULL = .35, PULLUP = .5, FIRST = .18;
 function rules(Z) {
   const { X, Y, NEAR, later, say, DO, shuffle, rand, pick, covered, solid, lit, safe, UNIQ, B, C, ONCE } = Z, N = () => Z.N, NN = () => Z.NN;
   // 0: don't have it, 1: have it, 2: have its twin, too
@@ -48,7 +48,7 @@ function rules(Z) {
   function comesBack(S) { const p = pw(S, 'borrow'), L = p ? (S.lastp || []).slice(-p) : []; S.lastp = []; for (const c of L) { if (S.hand.length > 9) break; const k = { ...c, n: S.id++, free: 1, lent: 1 }; if (S.god == 'fate') k.p = 1 + Math.floor(rand(S) * (S.asc ? 4 : 6)); S.hand.push(k); } }
   const regrown = (S, i) => { if (S.t[i].b) S.t[i].soil = 1; };
   // the other half of something you already have turns up more often
-  const missing = S => Object.keys(Q).filter(k => !S.rel.includes(k) && S.rel.includes(Q[k].twin)), pulls = (S, o) => { const L = missing(S).filter(k => !o.includes(k)); return L.length && rand(S) < PULL ? pick(S, L) : null; };
+  const missing = S => Object.keys(Q).filter(k => !S.rel.includes(k) && S.rel.includes(Q[k].twin)), pulls = (S, o) => { const L = missing(S).filter(k => !o.includes(k) && Z.fromHere(S, k)); if (L.length) return rand(S) < (Z.upHere(S) ? PULLUP : PULL) ? pick(S, L) : null; const F = Object.keys(Q).filter(k => Z.fromHere(S, k) && !S.rel.includes(k) && !o.includes(k)); return F.length && rand(S) < FIRST ? pick(S, F) : null; };          // and a first half turns up now and then, so that there's something to go with
   return { pw, textOf, settle, crack, darkOn, season, SEASONS, wrath, draws, chill, hard, worth, spills, climbs, stars, before, again, comesBack, regrown, lapLeft, missing, pulls };
 }
 module.exports = { Q, rules };
