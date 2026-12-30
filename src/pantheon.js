@@ -88,7 +88,7 @@ god('fish', {
   quest: { k: 'coast', n: 2, d: 'Fish the shore empty: leave nothing standing by the water while at least 6 buildings further in still stand. On 2 islands.' }
 });
 
-const PARTS = [require('./pantheon2.js'), require('./pantheon3.js'), require('./samurai.js'), require('./remade.js'), require('./blood.js')]; for (const p of PARTS) p.defs(god, T_);
+const PARTS = [require('./pantheon2.js'), require('./pantheon3.js'), require('./samurai.js'), require('./remade.js'), require('./blood.js'), require('./sweep.js')]; for (const p of PARTS) p.defs(god, T_);
 
 /* ---- what every god wants before it joins you. It says something about who they are, and it takes some doing ---- */
 const QUESTS = {
@@ -217,7 +217,7 @@ function rules(Z) {
   // most: the best so far counts. sum: it adds up over all your runs. run: it adds up within a run
   function feats(r, S) {
     const f = r.ev.filter(e => e.k == 'fall' && B[e.b]), most = {}, sum = {}, run = {}, by = (o, k) => { o[k] = (o[k] || 0) + 1; }, X_ = {}, Y_ = {}, at_ = new Set(), { N, NN } = Z; for (const e of f) { by(X_, X(e.i)); by(Y_, Y(e.i)); at_.add(e.i); }
-    most.dom = r.dom || 0; most.booms = r.ev.filter(e => e.k == 'boom').length;
+    most.dom = r.dom || 0; most.burnt = f.filter(e => e.kind == 'fire').length; most.booms = r.ev.filter(e => e.k == 'boom').length;
     sum.windf = f.filter(e => e.kind == 'wind').length; most.solar_ = f.filter(e => e.b == 'solar').length; sum.zoo = f.filter(e => e.b == 'zoo').length; if (f.length == 7) run.sevens = 1;
     if (f.length) { const h = N >> 1, full = g => S.t.reduce((a, t, j) => a + (t.b && g(j) ? 1 : 0), 0), q = [j => X(j) < h, j => X(j) >= N - h, j => Y(j) < h, j => Y(j) >= N - h].map(full); most.halfs = Math.max(0, ...[[0, 1], [1, 0], [2, 3], [3, 2]].map(([a, b]) => q[a] ? 0 : q[b])); const used = new Set(); let n = 0; for (let i = 0; i < NN; i++) { if (!X(i) || !Y(i) || X(i) == N - 1 || Y(i) == N - 1) continue; const c = [i, ...N8(i)]; if (c.every(j => at_.has(j) && !used.has(j))) { n++; c.forEach(j => used.add(j)); } } most.full3 = n; }
     most.golds = f.filter(e => e.gold > 1).length;

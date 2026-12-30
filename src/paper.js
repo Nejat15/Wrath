@@ -54,7 +54,8 @@ const GODS = {
   actor: ['a man in a cape', 'Leading man brings the house down', '{B} exits stage left', '{n} buildings die in last act, silence in the stalls'],
   vamp: ['a pale man with a straw', '{B} suddenly very pale, sleeps all day', 'Bats over {town}, garlic sold out', '{n} buildings gone overnight, curtains still drawn'],
   pulse: ['a very loud heartbeat', 'Doctor listens to {town}: “That’s not good”', '{n} buildings skip a beat, then all of them', '{B} gives up, heart too big'],
-  cult: ['a few people in robes, and something wet', 'Book club digs hole, {b} falls in', 'New club offers free biscuits, {n} buildings missing', '“We only wanted to say hello,” says thing from below']
+  cult: ['a few people in robes, and something wet', 'Book club digs hole, {b} falls in', 'New club offers free biscuits, {n} buildings missing', '“We only wanted to say hello,” says thing from below'],
+  sweep: ['a man with a ladder, whistling', 'Footsteps on roof of {b}, then no roof', 'All chimneys in {town} clean, everything else black', '{n} buildings swept, a bit too well']
 };
 // per building: two or three headlines, who gets asked, and what they say
 const HOUSES = {

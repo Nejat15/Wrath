@@ -23,7 +23,8 @@ const C = {
   alch:   ['Midas touch', 2, 'tile', 'hit', u => `This building and the ${u ? 11 : 7} nearest ones of its kind turn to gold, worth twice as much. And gold breaks at a touch.`, 2],
   mayor:  ['Eviction notice', 3, 'tile', 'hit', u => `He needs the space. Everything within 2 tiles is hit for 1 and pushed ${u ? 3 : 2} tiles outwards. What goes over the edge is gone.`],
   actor:  ['Plot twist', 2, 'none', '', u => `One of the other forged cards happens, and nobody knows which.${u ? ' It’s a strengthened one.' : ''}`],
-  cult:   ['The gate', 3, 'none', 'beast', u => `It opens in the middle, and takes what stands on the 9 tiles there. Then ${u ? 10 : 7} arms come out, and hit the priciest buildings for 3.`]
+  cult:   ['The gate', 3, 'none', 'beast', u => `It opens in the middle, and takes what stands on the 9 tiles there. Then ${u ? 10 : 7} arms come out, and hit the priciest buildings for 3.`],
+  sweep:  ['Factory chimney', 3, 'none', 'hit', u => `A chimney as big as a house shoots up in the middle and coughs three times. Each time, ${u ? 10 : 7} glowing lumps come down on the priciest buildings and hit for 2.`]
 };
 function rules(Z) {
   const { X, Y, at, D4, B, UNIQ, later, say, DO, shuffle, rand, covered, solid, dear, nearest, gap, square, towards, NB, N8, act, aim } = Z, N = () => Z.N, NN = () => Z.NN, MID = () => Z.MID;
@@ -66,11 +67,13 @@ function rules(Z) {
     fs_alch: (S, w, { i, add, T }) => { fu(w, 'mtouch', i, { to: T }); T.forEach((j, z) => { const t = S.t[j]; if (!t.b || UNIQ.has(t.b)) return; t.gold = Math.max(t.gold || 0, 2); w.ev.push({ t: .3 + z * .12, k: 'midas', i: j }); add(1.8 + z * .16, 'goldpop', j); }); },
     fs_mayor: (S, w, { i, u, add, T }) => { fu(w, 'opening', i); T.filter(j => j != i && S.t[j].b).sort((a, b) => square(i, b) - square(i, a)).forEach((j, z) => { add(1.1 + z * .02, 'hit', j, 1, 'blow', -1); add(1.25 + z * .02, 'shoo', j, towards(i, j), u ? 3 : 2); }); if (S.t[i].b) add(1.1, 'hit', i, u ? 4 : 3, 'blow', -1); },
     fs_actor: (S, w, { u }) => { const F = Object.keys(Z.C).filter(k => Z.C[k].fam && k != 'fs_actor' && k != 'fu_vl'), id = F[Math.floor(rand(S) * F.length)], top = dear(S, 99).filter(j => !covered(S, j)); let best = MID(), m = -1; if (Z.C[id].t != 'none') for (const j of top.slice(0, 14)) { const v = aim(S, { id, u: u ? 1 : 0 }, j).reduce((a, q) => a + (S.t[q]?.b ? worth(S, q) : 0), 0); if (v > m) { m = v; best = j; } } w.unsure = 1; fu(w, 'twist', best, { id }); if (Z.C[id].up) w.chain += Z.C[id].up; act(S, w, { id, u: u ? 1 : 0, r: 0 }, best, u ? 1 : 0, 0, q => S.rel.includes(q), 1.6); },
-    fs_cult: (S, w, { u, add }) => { const T = around(MID(), 1); fu(w, 'gate', MID(), { to: T }); T.forEach(j => S.t[j].b && add(1.3 + square(MID(), j) * .15, 'hit', j, UNIQ.has(S.t[j].b) ? 3 : 99, 'pull', towards(j, MID()))); add(2.2, 'grabs_', u ? 10 : 7); }
+    fs_cult: (S, w, { u, add }) => { const T = around(MID(), 1); fu(w, 'gate', MID(), { to: T }); T.forEach(j => S.t[j].b && add(1.3 + square(MID(), j) * .15, 'hit', j, UNIQ.has(S.t[j].b) ? 3 : 99, 'pull', towards(j, MID()))); add(2.2, 'grabs_', u ? 10 : 7); },
+    fs_sweep: (S, w, { u, add }) => { const m = MID(); fu(w, 'stack', m); if (S.t[m].b) add(.5, 'hit', m, UNIQ.has(S.t[m].b) ? 3 : 99, 'blow', -1); for (let z = 0; z < 3; z++) add(1.3 + z * .85, 'coughs', u ? 10 : 7, z); }
   };
   DO.broods = (w, i, n) => { const S = w.S, L = dear(S, n).filter(j => !covered(S, j)); L.forEach((j, z) => { w.ev.push({ t: w.t + z * .12, k: 'fu', f: 'chick', i: j, from: i }); later(w, .8 + z * .12 + gap(i, j) * .05, 'hit', j, 2, 'beast', towards(i, j)); }); };
   DO.weakest_ = (w, n) => { const S = w.S; fair(S).sort((a, b) => S.t[a].hp - S.t[b].hp || worth(S, b) - worth(S, a) || a - b).slice(0, n).forEach((j, z) => later(w, z * .1, 'hit', j, 1, 'beast', -1)); };
   DO.grabs_ = (w, n) => { const S = w.S; dear(S, 99).filter(j => !covered(S, j)).slice(0, n).forEach((j, z) => { w.ev.push({ t: w.t + z * .22, k: 'fu', f: 'garm', i: j, from: MID() }); later(w, .7 + z * .22, 'hit', j, 3, 'beast', towards(j, MID())); }); };
+  DO.coughs = (w, n, c) => { const S = w.S; w.ev.push({ t: w.t, k: 'fu', f: 'cough', i: MID(), n: c }); dear(S, 99).filter(j => !covered(S, j)).slice(0, n).forEach((j, z) => { w.ev.push({ t: w.t + z * .05, k: 'fu', f: 'lump', i: j }); later(w, .5 + z * .05, 'hit', j, 2, 'fire', -1); }); };
   return { ACT, AIM };
 }
 module.exports = { C, rules };

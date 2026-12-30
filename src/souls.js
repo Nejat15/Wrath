@@ -55,7 +55,8 @@ const SOUL = {
   actor:   { a: 'Dramatic', c: '#b8283c', t: 'Guest star', d: 'Every turn you’re dealt a free card from any god at all.', k: 'dramq dramq final_', l: 'dramq' },
   vamp:    { a: 'Bloodthirsty', c: '#b01e34', t: 'Thirsty', d: 'For every 4 buildings that fall you get 1 wrath back and draw a card, up to 2 per turn.', k: 'so_vamp so_vamp fs_vamp', l: 'so_vamp' },
   pulse:   { a: 'Beating', c: '#e8405a', t: 'Two beats', d: 'Every other card beats twice: what it was aimed at is hit for 2 again. If all of that fell, it’s the 3 closest.', k: 'so_pulse so_pulse fs_pulse', l: 'so_pulse' },
-  cult:    { a: 'Forbidden', c: '#4a8a7a', t: 'From below', d: 'After every turn, an arm comes up for every card left in your hand, and hits for 3.', k: 'so_cult so_cult fs_cult', l: 'so_cult' }
+  cult:    { a: 'Forbidden', c: '#4a8a7a', t: 'From below', d: 'After every turn, an arm comes up for every card left in your hand, and hits for 3.', k: 'so_cult so_cult fs_cult', l: 'so_cult' },
+  sweep:   { a: 'Sooty', c: '#5c6480', t: 'Night shift', d: 'After every turn, a sweep runs over the roofs from the middle to the priciest one in reach, and hits all for 2.', k: 'downc pals fs_sweep', l: 'downc dashr pals' }
 };
 // what the gods bring along whose own cards only work for themselves: [name, cost, aimed at, element, text, whose picture]
 const GIFTS = {
@@ -140,7 +141,8 @@ function rules(Z) {
     actor: { deal: S => { const id = pick(S, LOOT.filter(k => C[k].own != S.god && C[k].tier < 3)); S.hand.push({ id, u: 0, n: S.id++, free: 1 }); } },
     vamp: { fell: (S, w, i) => { const T = T_(S); if (T.n % 4 || (T.got || 0) > 1) return; T.got = (T.got || 0) + 1; S.wrath++; pull(S, 1); w.ev.push({ t: w.t, k: 'wrath', i }); } },
     pulse: { card: (S, w, i, c) => { const T = T_(S); T.beat = !T.beat; if (T.beat) return; let L = c.T.filter(j => S.t[j].b).slice(0, 6); if (!L.length) L = close_(S, i, 3); if (L.length) { so(w, 'pulse', i, { to: L }); L.forEach(j => later(w, .4, 'hit', j, 2, 'blow', -1)); } } },
-    cult: { keep: S => { T_(S).left = S.hand.filter(k => !k.free).length; }, end: (S, after) => { const n = Math.min(5, T_(S).left || 0); T_(S).left = 0; const o = dear(S, 99).filter(j => !covered(S, j)).slice(0, n); if (o.length) after('soul', o[0], (w, add) => o.forEach((j, z) => { so(w, 'cult', j, {}, z * .22); add(.45 + z * .22, 'hit', j, 3, 'beast', -1); })); } }
+    cult: { keep: S => { T_(S).left = S.hand.filter(k => !k.free).length; }, end: (S, after) => { const n = Math.min(5, T_(S).left || 0); T_(S).left = 0; const o = dear(S, 99).filter(j => !covered(S, j)).slice(0, n); if (o.length) after('soul', o[0], (w, add) => o.forEach((j, z) => { so(w, 'cult', j, {}, z * .22); add(.45 + z * .22, 'hit', j, 3, 'beast', -1); })); } },
+    sweep: { end: (S, after) => { const a = S.t[MID()].b && !covered(S, MID()) ? MID() : nearest(S, MID(), j => S.t[j].b && !covered(S, j)); if (a < 0) return; const W = Z.roofsFrom(S, a), i = W.all.sort((p, q) => worth(S, q) - worth(S, p) || W.d[q] - W.d[p] || p - q)[0], P = i == null ? [] : W.to(i); after('soul', a, (w, add) => { so(w, 'sweep', a, { to: P }); [a, ...P].forEach((j, z) => add(.35 + z * .22, 'hit', j, 2, 'blow', -1)); }); } }
   };
   DO.sobeast = w => { const S = w.S, j = dear(S, 99).filter(j => !covered(S, j))[0]; if (j == null) return; so(w, 'beast', j); later(w, .4, 'hit', j, 3, 'beast', -1); };
   /* ---- where the rules of the game ask what the soul has to say. P: the perfect pairs, which bring rules of their own ---- */

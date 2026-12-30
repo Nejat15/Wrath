@@ -55,7 +55,8 @@ const GODS = {
   actor: ['a voice from the back row', 'Standing ovation, nothing else standing', 'Understudy also {b}', 'Dramatic pause, then {n} buildings'],
   vamp: ['somebody who won’t come out by day', '{B} wakes up with two small holes', 'Garlic bread runs out before bread does', 'Visitor invited in, town regrets it'],
   pulse: ['something going boom, boom, boom', 'Whole of {town} feels it in the floor', 'Love hurts, {n} buildings agree', 'Heart races, {b} comes last'],
-  cult: ['something large under the floorboards', 'Goat missing, others jealous', 'Cellar of {b} deeper than on plan', '{n} buildings join, can’t leave']
+  cult: ['something large under the floorboards', 'Goat missing, others jealous', 'Cellar of {b} deeper than on plan', '{n} buildings join, can’t leave'],
+  sweep: ['black footprints across the ceiling', 'Washing day in {town} called off', 'Said to bring luck, brings down {b}', 'He was only up there for a minute, {n} buildings gone']
 };
 // per building: more headlines, then more people to ask
 const HOUSES = {
