@@ -1010,7 +1010,7 @@ const FAM = { s: ['Sky', '#5b8fd6'], w: ['Water', '#2f9fc4'], f: ['Fire', '#e862
 const FAMG = { storm: 's', tide: 'w', trick: 'l', gale: 's', beast: 'b', void: 'v', choir: 'g', grave: 'g', hive: 'b', furnace: 'f', winter: 'w', debt: 'l', arch: 'e', mirr: 'g', mount: 'f', fury: 'e', sleep: 'g', clock: 'v', idol: 'g', snake: 'b', kid: 'l', mason: 'e', fate: 'l', root: 'b', luna: 'v', cat: 'b', glitch: 'v', pin: 'l', cook: 'f', rail: 'e', chess: 'l', paint: 'l', flake: 'w', germ: 'b', gun: 'r', sam: 'k' };
 panEach((g, o) => { FAMG[g] = o.fam; });
 const FAME = { zap: 's', wet: 'w', ice: 'w', fire: 'f', oil: 'f', bug: 'b', beast: 'b', ghost: 'g', song: 'g', dream: 'g', pull: 'v' }, FAMC = { gust: 's', tornado: 's', turn: 's', hail: 'w', sink: 'e', flick: 'e', meteor: 'v', ecl: 'v', frogs: 'b', vines: 'b', prayer: 'g', omen: 'g', judge: 'g' };
-const famOf = id => FAMC[id] || FAME[C[id].el] || FAMG[C[id].god || C[id].own] || 'e', FAMS = Object.keys(FAM), fusOf = (a, b) => { const [x, y] = [famOf(a), famOf(b)].sort((p, q) => FAMS.indexOf(p) - FAMS.indexOf(q)); return 'fu_' + x + y; };
+const famOf = id => FAMC[id] || FAME[C[id].el] || FAMG[C[id].god || C[id].own] || 'e', FAMS = Object.keys(FAM), godOfCard = id => C[id].god || (GOD[C[id].own] ? C[id].own : null), fusOf = (a, b) => { const g = godOfCard(a); if (g && g == godOfCard(b) && C['fs_' + g]) return 'fs_' + g; const [x, y] = [famOf(a), famOf(b)].sort((p, q) => FAMS.indexOf(p) - FAMS.indexOf(q)); return 'fu_' + x + y; };
 // what the slot machine pays: nothing alike, a pair, three of a kind
 const COINS = [0, 6, 12, 30], FLY = 1.5;
 { const F = {
@@ -1070,7 +1070,9 @@ const COINS = [0, 6, 12, 30], FLY = 1.5;
   kr: ['Split bullet', 2, 'tile', 'hit', u => `A bullet, cut in half again and again. Hits 1 building for ${u ? 5 : 4}, 2 for ${u ? 4 : 3}, 4 for ${u ? 3 : 2} and 8 for ${u ? 2 : 1}.`],
   rr: ['Gatling gun', 3, 'none', 'hit', u => `Sweeps over the island: ${u ? 7 : 5} bullets up every column, each for 1.`]
 }, UP = { se: 3, sl: 4, wf: 4, wb: 6, ff: 4, el: 4, bv: 8, gg: 3, bl: 3, fg: 2 }; for (const k in F) { const [n, c, t, el, d] = F[k]; C['fu_' + k] = { own: 'fus', fam: k, n, c, t, el, tint: FAM[k[0]][1], tier: 4, d: (u, S) => `${d(u, S)}${UP[k] ? ` Starts ${UP[k]} higher.` : ''} Once per island.`, ...(UP[k] && { up: UP[k] }) }; } }
-for (const k in C) if (C[k].fam) { if (C[k].fam.includes('k')) C[k].blade = 1; if (C[k].fam.includes('r')) C[k].gun = 2; } C.fu_fk.cut = 7; C.fu_ek.cut = 99;
+// two cards of the same god melt into something of its own
+const SIGS = require('./sigs.js'); for (const g in SIGS.C) { const [n, c, t, el, d, up] = SIGS.C[g], f = FAMG[g]; if (!FAM[f]) throw new Error('family of ' + g + ' ' + f); C['fs_' + g] = { own: 'fus', sig: g, fam: f + f, n, c, t, el, tint: FAM[f][1], tier: 4, d: (u, S) => `${d(u, S)}${up ? ` Starts ${up} higher.` : ''} Once per island.`, ...(up && { up }) }; }
+for (const k in C) if (C[k].fam && !C[k].sig) { if (C[k].fam.includes('k')) C[k].blade = 1; if (C[k].fam.includes('r')) C[k].gun = 2; } C.fu_fk.cut = 7; C.fu_ek.cut = 99;
 const LESS = new Set([...NEWG.flatMap(g => (PAN.G[g].less || '').split(' ').filter(Boolean)), 'fu_sk', 'fu_ek', 'fu_vk', 'fu_lk', 'fu_kk', 'fu_wl', 'fu_vl', 'fu_se', 'fu_ff', ...'void grave hive winter mount clock kid root'.split(' ').map(g => 'lc_' + g)]);          // strengthened, these cost 1 less
 /* ---- a run, and an island ---- */
 // some islands are harder than others, so they ask for less. Never less than the one before, though
@@ -2187,6 +2189,7 @@ function fall(w, i, dir, kind, fly) {          // a building comes down
 // the phantom sword cuts at random, and comes back after every turn
 function haunted(S, w, n, add) { shuffle(S, S.t.map((_, j) => j).filter(j => S.t[j].b && !covered(S, j) && !lit(S, j))).slice(0, n).forEach((j, z) => { w.ev.push({ t: z * .5, k: 'fu', f: 'phantom', i: j }); add(.6 + z * .5, 'hit', j, 1, 'cut', -1); }); }
 const PANR = PAN.rules({ CITY, get N() { return N; }, get NN() { return NN; }, get MID() { return MID; }, NB: i => NB[i], N8: i => N8[i], X, Y, at, D4, B, C, Q, UNIQ, GOD, later, say, fall, DO, lift, put, pick, shuffle, rand, covered, solid, taken, sizeOf, dear, nearest, gap, square, towards, pullDry, pull, tile, perk, mk, settle, stuck, raise, weigh, cityOf, safe, chainStart, close, GUARD, LOOT, letGo, webN, warm, hotOf, HOT, act: (...a) => act(...a), aim: (...a) => aim(...a), isOpen: (...a) => isOpen(...a), run: (...a) => run(...a), won: (...a) => won(...a), bestFor: (...a) => bestFor(...a) });
+{ const G_ = SIGS.rules({ get N() { return N; }, get NN() { return NN; }, get MID() { return MID; }, NB: i => NB[i], N8: i => N8[i], X, Y, at, D4, B, C, UNIQ, later, say, DO, shuffle, rand, covered, solid, dear, nearest, gap, square, towards, act: (...a) => act(...a), aim: (...a) => aim(...a) }); Object.assign(PANR.ACT, G_.ACT); Object.assign(PANR.AIM, G_.AIM); }
 Object.assign(WHY, PANR.WHY);
 // a stroke of the sword. With an empty mind it goes through anything
 function stroke(S, w, clean) { if (clean || S.calm) w.pure = 1; }

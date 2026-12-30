@@ -1,7 +1,7 @@
 // What each of the 55 fused cards does on screen, after its two halves have crashed into each other (fuse in scenes.js). It lies between
 // a normal card and an ultimate: the card's own thing comes at once, as big as a street, and hits. No god, no long build-up.
 // Only pictures, like the ultimates: o.on(t, f) runs f at tick t of the chain. BUILD_F: seconds between the crash and tick 0
-import * as THREE from 'three';
+import * as THREE from 'three'; import sigs from './sigs_fx.js';
 export const BUILD_F = {};
 export default function fused(Q) {
   const { K, scene, columny, strobe, flash, swarm, puffs, flames, onFire, hero, face, glass, ADD, thing, bill, lying, shock, fireball, pillar, laser, mark, spot, crack, burst, rays, dust, plume, heave, stars, rain, strike, bolt, outward, loose, cam, look, ring, after, gone, gy, h, H_, rnd, lerp, clamp, ease, hump, exp_, snd, V, G: { ico, box, flat, cardG, shardG, spikeG, coinG, tubeG, ballG }, C: { FIRE, SMOKE, DUST, FOAM }, X: { pop, twister, surge, wall, streaks, iceG, iceM, jetG, waterM, second } } = Q, { anim, hot, glow, puff, bits, drops, zigzag, M, geo, MAT, at, TX, TZ, X, Y, top, cells } = K, { sin, cos, PI, min, max, abs, hypot, random, atan2, round } = Math, TAU = PI * 2;
@@ -312,6 +312,7 @@ export default function fused(Q) {
   C('rr', .16, '', o => {                   // it doesn't stop until nothing stands in front of it
     const A = fu(o, 'gat'); snd('spin'); let last = -9, n = 0; A.forEach((e, k) => { const t = sec(o, e); after(t, () => { const a = V((e.x - (K.N - 1) / 2) * .22, 1.35, H_() + .7), b = e.miss ? V(TX(e.i), .4, -H_() - 3) : at(e.i, .4); laser(a, b, '#ffc84a', .085, .16); if (k % 2 == 0) muzzle(a, '#ffd27a', .9); K.shake(.42); if (!e.miss) { if (k == 0) slam(o, b.x, b.z, 1.6, { c: '#ffc84a', c2: '#ff6a2a' }); else if (k % 2 == 0) small(o, b.x, b.z, .95, { c: '#ffb42a', c2: '#ff6a2a' }); else pop(b.x, b.y, b.z, '#ffd27a', 1.2, .25); if (k % 3 == 0) dust(b.x, b.z, 1, 5); } }); }); o.way = () => ({ v: [rnd(-3, 3), rnd(6, 9), -rnd(4, 8)] });
   });
+  sigs(Q, C, { slam, hit, small, each, list, fu, sec, chunks, splash, EARTH });
   /* ---- how one of them is played ---- */
   return { room, has: k => !!F[k], play(o, done) { const c = F[o.k]; o.takes = c.takes; second(o.cb); o.I = BUILD_F[o.k]; o.all = o.I + o.end / o.R; o.x = o.i >= 0 ? TX(o.i) : 0; o.z = o.i >= 0 ? TZ(o.i) : 0; o.y = o.i >= 0 ? cells[o.i].yTo || 0 : 0; o.on = (t, f) => after(max(0, o.I + t / o.R), f); const firsts = {}; for (const e of o.E) firsts[e.k] = firsts[e.k] || e; o.t = q => firsts[q]?.t;
     o.near = r => { const L = []; for (let j = 0; j < K.NN; j++) if (max(abs(TX(j) - o.x), abs(TZ(j) - o.z)) <= r + .1) L.push(j); return L; }; o.around = i => { const L = []; for (let j = 0; j < K.NN; j++) if (abs(X(j) - X(i)) + abs(Y(j) - Y(i)) <= 1 && !cells[j].open) L.push(j); return L; }; after(o.I, done); try { c.f(o); } catch (e) { console.warn('card ' + o.k, e); } } };

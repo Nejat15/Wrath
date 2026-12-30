@@ -4,7 +4,7 @@ const HERMIT = 'staff_ pebbl lantr trail breah echov mossg owlcl soupc silnc';
 function defs(god, T_) {
 /* ---- the Breeder: eggs, and monsters that merge ---- */
 god('egg', {
-  n: 'The Breeder', d: 'Lays eggs. They hatch after the turn, and two monsters of the same size merge into a bigger one. Then each one bites as often as it’s big, for 2, always the closest building. Every size is a different monster with a power of its own. They stay with you for the whole run.', fam: 'n',
+  n: 'The Breeder', d: 'Lays eggs. They hatch after the turn, and two monsters of the same size merge into a bigger one. Then each one bites as often as it’s big, for 2, always the closest building. Every size is a different monster with a power of its own. They stay with you for the whole run.', fam: 'b',
   deck: 'eggla eggla eggla fetch fetch fetch treat treat pounc whisl', learn: 'clutc growl rawme molts matri',
   cards: T_({
     eggla: { n: 'Egg', c: 0, t: 'tile', el: 'beast', q: 1, tier: 0, d: u => `Lays an egg on a free tile. It hatches after this turn.${u ? ' Draw 1.' : ''}` },
