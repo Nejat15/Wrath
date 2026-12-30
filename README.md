@@ -16,6 +16,8 @@ Chains charge a huge move. It works once on an island at most, and takes longer 
 
 After the Ark a run can go on without an end. From then on nobody sells blessings any more, but every island leaves you one. The Last Harbour and the Ark both keep coming back, harder each time.
 
+Twelve blessings come from the Earth and the Moon, six each: a crack through every island, four seasons, a dark side, footprints that never fade. Every one has a twin on the other side, and with both, each works twice as well.
+
 Cards grow. Each one remembers what it has brought down, and after 30 buildings you choose one of two ways it changes, after 90 once more: harder, cheaper, always in your first hand, playing itself if you leave it too long. Two decks with the same god end up different.
 
 After every island the morning paper has a front page about what you've just done, with a picture of your best moment that you can share.
@@ -65,6 +67,7 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 | `src/rules.js` | The whole game without any drawing: cards, gods, islands, levels, chains |
 | `src/stage.js` | The 3D islands and every effect |
 | `src/space.js`, `space_fx.js` | Round two: the buildings, islands and rules of space, and what they look like |
+| `src/twins.js`, `twins_fx.js` | The blessings of the Earth and the Moon, and what they look like |
 | `src/grow.js` | The ways a card can grow |
 | `src/paper.js`, `paper_page.js` | What the morning paper writes, and the page it's printed on |
 | `src/ults.js` | The big animated scenes of the 102 huge moves |
