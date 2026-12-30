@@ -2,7 +2,7 @@
 const R = require('../src/rules.js'), { C, CITY, PLACE, Q } = R; let ok = 0, bad = 0; const T = (n, x, m = '') => { if (x) ok++; else { bad++; console.log('WRONG', n, m); } };
 const UP = Object.keys(PLACE).filter(k => PLACE[k].up), at = (k, seed = 5, g = 'storm', rel = ['wrath', 'draw']) => { const S = R.newRun(seed, 0, g, R.opened(9999), 0, 10, null); S.stage = 14; S.laps = 1; S.faith = 20; S.rel = rel; S.phase = 'map'; S.route = R.chart(S, 12); S.route.path = [0, 0]; S.going = { c: 'belt', hard: 0, gift: null }; R.makePlace(S, k); return S; };
 const fly = (S, n) => { let g = 0, m = 0; while (m < n && g++ < 90) { if (S.phase == 'play') { S.goal = 1; S.score = 5; R.win(S); m++; } else if (S.phase == 'won') { S.gift = null; R.take(S, null); } else if (S.phase == 'shop') R.next(S); else if (S.phase == 'place') R.choose(S, 'go') || R.onward(S); else if (S.phase == 'map') R.travel(S, 0); } return S; };
-T('there are eight', UP.length == 8); T('and seven on Earth', Object.keys(PLACE).length == 15);
+T('there are eight', UP.length == 8); T('and seven on Earth, and one anywhere', Object.keys(PLACE).length == 16);
 // where they turn up
 { let up = 0, wrong = 0, stars = 0; const seen = new Set(); for (let s = 1; s < 260; s++) { const S = R.newRun(s, 0, 'storm', R.opened(9999), 0, 6, null); for (const st of [0, 12]) { S.stage = st; S.laps = st ? 1 : 0; for (const q of R.chart(S, Math.max(1, st)).rows.flat()) if (q.p) { if (!!PLACE[q.p].up != !!st) wrong++; if (st) { up++; seen.add(q.p); stars += q.p == 'newst'; } } } } T('each only where it belongs', !wrong, wrong); T('all of them turn up', seen.size == 8, [...seen].join()); T('the star is rare', stars && stars < up * .1, `${stars} of ${up}`); }
 // an old map, from before they were there
