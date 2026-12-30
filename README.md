@@ -14,7 +14,7 @@ Every god has its own level. Playing one teaches it new cards and blessings that
 
 Chains charge a huge move. It works once on an island at most, and takes longer to charge every time it's used. The god itself rises out of the sea for it, as big as a mountain, and every one of the 108 huge moves has a scene of its own. A few islands are bigger than the others, and need a lot more. Some fight back: a cannon shoots cards out of your hand, a wizard locks them, thieves steal them, a bell ends your turn, a lighthouse and a robot keep buildings safe, balloons carry them away, and one island has a god of its own. After every island there's a temple to spend your faith in, with an altar that takes whatever you have left. On the way between two islands you may come across a strange place. Seven of them are on Earth, and eight others are only up in space: a black hole that eats cards, a wormhole to another island, a comet that brings your faith back with interest, a vending machine that floats around by itself. One of those on Earth is a forge, where two cards melt into something entirely new: every card belongs to one of ten families, and each pair of families makes a card of its own. With many gods, two of their own cards make something only that god could have made. There are 78 to find, and a forge is rare. A fused card works once per island.
 
-In space, every temple gives you one blessing instead of as many as you can pay for, and the islands need a lot more damage.
+Space plays by its own rules. The burnt Earth hangs behind every island. Whatever you destroy joins a ring around the island, and once per turn you can drop the ring on a row or column for free. Every turn one marked building is up to something: three of them take off, a new dome goes up, your next turn is jammed. Destroy it in time and nothing happens. The Ark has a head start of forty days: every turn to spare brings you a day closer, and the closer you are, the less damage it needs. There are 21 disasters you only find up there, and every temple gives you one blessing instead of as many as you can pay for.
 
 After the Ark a run can go on without an end. From then on nobody sells blessings any more, but every island leaves you one. The Last Harbour and the Ark both keep coming back, harder each time.
 
@@ -69,6 +69,7 @@ npm start        # optional, tries your changes at http://localhost:8000 before 
 | `src/rules.js` | The whole game without any drawing: cards, gods, islands, levels, chains |
 | `src/stage.js` | The 3D islands and every effect |
 | `src/space.js`, `space_fx.js` | Round two: the buildings, islands and rules of space, and what they look like |
+| `src/orbit.js`, `orbit_fx.js` | What only space has: the ring, buildings that are up to something, the chase after the Ark, its own disasters, and the burnt Earth |
 | `src/twins.js`, `twins_fx.js` | The blessings that come in pairs, one half from Earth and one from space, and what they look like |
 | `src/blood.js`, `blood_fx.js` | The rules of the three newest gods, and what they put on the island |
 | `src/grow.js` | The ways a card can grow |
