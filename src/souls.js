@@ -144,12 +144,12 @@ function rules(Z) {
   };
   DO.sobeast = w => { const S = w.S, j = dear(S, 99).filter(j => !covered(S, j))[0]; if (j == null) return; so(w, 'beast', j); later(w, .4, 'hit', j, 3, 'beast', -1); };
   /* ---- where the rules of the game ask what the soul has to say. P: the perfect pairs, which bring rules of their own ---- */
-  const of = S => S.soul ? S.pair && Z.pairs()[S.pair] || H[S.soul] : null, guard = (w, f) => { if (!mine(w)) far(w, f); };
+  const of = S => S.soul ? S.pair && Z.pairs()[S.pair] || H[S.soul] : null, guard = (w, f) => { if (!mine(w)) far(w, f); }, guard_ = (h, w, f) => h.deep ? far(w, f) : guard(w, f);
   const hook = {
-    hit: (w, i, kind) => { const h = of(w.S); if (h?.hit) guard(w, () => h.hit(w.S, w, i, !!w.S.t[i].b, kind)); },
-    fell: (w, i, k, kind) => { const S = w.S; if (!S.soul) return; T_(S).n = (T_(S).n || 0) + 1; const h = of(S); if (h.fell) guard(w, () => h.fell(S, w, i, k, kind)); },
+    hit: (w, i, kind) => { const h = of(w.S); if (h?.hit) guard_(h, w, () => h.hit(w.S, w, i, !!w.S.t[i].b, kind)); },
+    fell: (w, i, k, kind) => { const S = w.S; if (!S.soul) return; T_(S).n = (T_(S).n || 0) + 1; const h = of(S); if (h.fell) guard_(h, w, () => h.fell(S, w, i, k, kind)); },
     value: (w, i) => { const h = of(w.S); return h?.value ? h.value(w.S, w, i) : 1; },
-    more: (w, i, dir) => { const h = of(w.S); return h?.more && !mine(w) ? h.more(w.S, w, i, dir) : 0; },
+    more: (w, i, dir, kind) => { const h = of(w.S); return h?.more && !mine(w) ? h.more(w.S, w, i, dir, kind) : 0; },
     card: (S, w, k, i, T, x) => { const h = of(S); if (h?.card) far(w, () => { w.t += .25; h.card(S, w, i, { id: k.id, u: k.u, r: k.r, x, T }); }); },
     end: (S, after) => { const h = of(S); if (h?.end) h.end(S, (id, i, f) => after(id, i, (w, add) => { w.aft = 1; w.chain += RISE; w.from += RISE; w.far = { ...NEAR, so: 1 }; const add_ = (t, g, ...a) => w.q.push({ t, s: w.seq++, f: g, a, far: { ...NEAR, so: 1 } }); return f(w, add_); })); },
     echo: S => of(S)?.echo?.(S) || null, keep: S => { of(S)?.keep?.(S); }, draws: S => of(S)?.draws?.(S) || 0, chain: S => of(S)?.chain?.(S) || 0, strong: S => of(S)?.strong?.(S) || 0,
@@ -160,7 +160,7 @@ function rules(Z) {
   // which three gods could move in. One it's made for comes by more often
   function souls(S) { const have = (S.gods || Object.keys(Z.GOD).filter(g => !Z.GOD[g].secret)).filter(g => g != S.god && SOUL[g]), o = shuffle(S, have), made = o.filter(g => pairOf(S.god, g)); if (made.length && rand(S) < .6) { o.splice(o.indexOf(made[0]), 1); o.unshift(made[0]); } return shuffle(S, o.slice(0, 3)); }
   const bring = g => SOUL[g].k.split(' ').filter(k => C[k]), lateOf = S => { const p = S.pair && Z.PAIR[S.pair]; return [...(p?.cards || []), ...SOUL[S.soul].l.split(' '), ...SOUL[S.soul].k.split(' ')].filter((k, i, a) => C[k] && !C[k].fam && a.indexOf(k) == i); };
-  function fuse(S, g, at_ = 0) { if (S.soul || g == S.god || !SOUL[g]) return false; S.soul = g; S.pair = pairOf(S.god, g); S.tt = {}; S.fusedAt = S.stage; const p = S.pair && Z.PAIR[S.pair], add = p ? [...p.cards, ...bring(g)].slice(0, 3) : bring(g); S.gotc = add; for (const id of add) S.deck.push({ id, u: 1, n: S.id++ }); return true; }
+  function fuse(S, g, at_ = 0) { if (S.soul || g == S.god || !SOUL[g]) return false; S.soul = g; S.pair = pairOf(S.god, g); S.tt = {}; S.fusedAt = S.stage; const p = S.pair && Z.PAIR[S.pair], add = p ? [...p.cards, p.cards[0]] : bring(g); S.gotc = add; for (const id of add) S.deck.push({ id, u: 1, n: S.id++ }); return true; }
   /* ---- the cards for the ones who can't lend theirs ---- */
   const around = (i, n) => all(null_(), (t, j) => square(i, j) <= n), null_ = () => ({ t: Array(NN()).fill(0) }), JUMP = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
   const chainOf = (S, i, n) => { const o = [], seen = new Set(); let L = [S.t[i].b ? i : nearest(S, i)]; if (L[0] < 0) return [i]; seen.add(L[0]); while (L.length && o.length < n) { const j = L.shift(); o.push(j); for (const q of N8(j)) if (S.t[q].b && !seen.has(q)) { seen.add(q); L.push(q); } } return o; };

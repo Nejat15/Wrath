@@ -234,5 +234,5 @@ function rules(Z) {
   }
   // what's only known once an island is won. asleep: it was won after the turn had ended
   function clears(S, asleep) { const up = S.city && Z.CITY[S.city]?.space, none = !S.t.some(t => t.b); return { most: { neighb: S.city == 'neigh' && S.foe?.down ? 1 : 0, heart_: S.city == 'ark3' ? 1 : 0, redpl: S.city == 'redp' && S.turn == 1 ? 1 : 0, guard_: S.city == 'golda' && S.t.filter(t => t.b && t.gold > 1).length > 1 ? 1 : 0, allup: S.deck.length > 11 && S.deck.every(k => k.u) ? 1 : 0 }, sum: { dream: asleep ? 1 : 0 }, run: { lastw: !asleep && !S.wrath && S.paid > 0 ? 1 : 0, small: (S.dear || 0) < 2 ? 1 : 0, voids: up && none ? 1 : 0 } }; }
-  return { AIM, ACT, START, DEAL, END, WHY, WON, feats, clears, COST, HIDE, FELL, LEAVE, OFFER, TAKE, KEEPS, DUD, BLIND, PREDEAL: H.PREDEAL, DRAWN: H.DRAWN, flush: H.flush, jarDeal: H.jarDeal, fresh: H.fresh, each: H.each, ends: H.ends, api: { ...api, rayOf, raysOf, flip, room, heavy, isCatch, lineOf, mirrorAt, shoreT } };
+  return { AIM, ACT, START, DEAL, END, WHY, WON, feats, clears, COST, HIDE, FELL, LEAVE, OFFER, TAKE, KEEPS, DUD, BLIND, PREDEAL: H.PREDEAL, DRAWN: H.DRAWN, flush: H.flush, jarDeal: H.jarDeal, fresh: H.fresh, each: H.each, ends: H.ends, api: { ...api, shine, rayOf, raysOf, flip, room, heavy, isCatch, lineOf, mirrorAt, shoreT } };
 }

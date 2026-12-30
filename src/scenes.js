@@ -140,7 +140,7 @@ export default function scenes(K) {
   takes: f => !!cur?.takes?.has(f), own: () => !!cur?.takes, all: () => !!cur?.all_,
   fling(e, from) { if (cur?.way) return hurl(e.i, cur.way(e)); const x = from >= 0 ? TX(from) : 0, z = from >= 0 ? TZ(from) : 0; hurl(e.i, { ...outward(x, z, 4.4, 8)(e), d: 1.15, g: 14 }); },
   lift, play(k, o, done, end) {
-    let kept = 0; o.hold = s => { kept = 1; after(s, end); }; o.g = /_/.test(k) ? k.slice(2) : ''; K.quiet(true);
+    let kept = 0; o.hold = s => { kept = 1; after(s, end); }; o.g = /^p_/.test(k) ? k : /_/.test(k) ? k.slice(2) : ''; K.quiet(true);
     o.I = BUILD[k]; o.all = o.I + o.end / o.R; o.x = o.i >= 0 ? TX(o.i) : 0; o.z = o.i >= 0 ? TZ(o.i) : 0; o.y = o.i >= 0 ? cells[o.i].yTo || 0 : 0; o.on = (t, f) => after(o.I + t / o.R, f); const firsts = {};
     for (const e of o.E) firsts[e.k] = firsts[e.k] || e; o.first = e => firsts[e.k] == e; o.t = q => firsts[q]?.t; o.each = (q, f) => { let z = 0; for (const e of o.E) if (e.k == q && e.i >= 0) { const n = z++; if (q == 'fu') f(e, n); else o.on(e.t, () => f(e, n)); } };
     // what happens to a house that falls: f gives back how it goes, or nothing
