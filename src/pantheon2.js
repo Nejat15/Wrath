@@ -96,7 +96,7 @@ god('dig', {
   u: ['Fire in the hole', 'none', 'Every pocket under the island goes off, one after the other.'], v: ['Swallowed whole', 'The ground opens under the priciest building. The 25 tiles there drop: 5 in the middle, 3 at the edge.'],
   asc: 'You see every pocket, and one more forms after every turn.',
   perks: [{ d: 'Every island starts with 6 pockets marked, not 3.' }, { d: 'Two Digs start strengthened.', up: 'shovl shovl' }, { d: 'Gas hits 1 harder.' }],
-  quest: { k: 'places', n: 7, d: 'Leave no stone unturned: visit every kind of place there is between the islands.' }
+  quest: { k: 'places', n: 12, d: 'Leave no stone unturned: visit 12 different places between the islands, down here and up in space.' }
 });
 
 /* ---- the Folder: the island is a sheet of paper ---- */

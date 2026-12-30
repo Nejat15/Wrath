@@ -48,7 +48,7 @@ god('drake', {
   u: ['World on fire', 'none', 'The dragon flies over the island and burns every single row.'], v: ['Shower of gold', 'One coin for every 2 in your hoard, up to 30. Each hits a random building for 2. You get them all back.'],
   asc: 'Your hoard counts double for how hot your fire is.',
   perks: [{ d: 'Every new island adds 2 to your hoard.' }, { d: 'Two Dragon fires start strengthened.', up: 'breat breat' }, { d: 'Your fire is 1 hotter.' }],
-  quest: { k: 'prey', n: 6, d: 'Go for the treasure: on 6 islands in one run, make the most valuable building the first one to fall.' }
+  quest: { k: 'guard_', n: 1, d: 'Don’t touch the treasure: destroy the Golden Rock in space while at least 2 of its 4 golden buildings are still standing.' }
 });
 
 /* ---- the Hermit: five cards, and all the time in the world ---- */

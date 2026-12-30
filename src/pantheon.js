@@ -26,7 +26,7 @@ god('sun', {
   u: ['Burning focus', 'none', 'All the light on one spot. The priciest building and the 24 tiles around it are hit for 3 and catch fire.'], v: ['Broad daylight', 'A ray runs through every single row, and turns at every mirror.'],
   asc: 'At the edge of the island the ray turns around once, 1 hotter, and runs all the way back.',
   perks: [{ d: 'Every island starts with 2 mirrors in the way of the ray.' }, { d: 'Two Mirrors start strengthened.', up: 'mirro mirro' }, { d: 'Your ray starts 1 hotter.' }],
-  quest: { k: 'beam_', n: 8, d: 'As straight as light: with one card, bring down 4 or more buildings that all stand in one line, and nothing else. 8 times.' }
+  quest: { k: 'solar_', n: 15, d: 'Outshine them: bring down 15 solar fields in space with a single card.' }
 });
 
 /* ---- the Visitor: takes buildings on board, and throws them back down ---- */
@@ -51,7 +51,7 @@ god('ufo', {
   u: ['Abduction', 'none', 'The 10 cheapest buildings go on board at once, and come straight back down on the rest.'], v: ['We come in peace', '9 buildings are lifted up and let go, one after the other. Each breaks, and hits the 4 next to it for 1.'],
   asc: 'There’s no end to the room on board, and what you drop hits the tiles around it 1 harder.',
   perks: [{ d: 'Every island starts with 2 cows on board.' }, { d: 'Two Beam ups start strengthened.', up: 'beamu beamu' }, { d: 'What you drop hits 1 harder.' }],
-  quest: { k: 'circle', n: 2, d: 'Leave a crop circle: with one card, bring down all 8 buildings around one that stays standing. Twice.' }
+  quest: { k: 'neighb', n: 1, d: 'Meet the Neighbours: bring down their saucer, and then their island in space.' }
 });
 
 /* ---- the Angler: casts from the shore, reels buildings in, and now and then something else ---- */
@@ -98,8 +98,8 @@ const QUESTS = {
   trick: { k: 'mixk', n: 5, d: 'Play 5 different kinds of cards in one turn, like fire, ice, lightning, water and a blow.' },
   hive:  { k: 'small', n: 10, d: 'Tiny stings: destroy 10 islands in one run on which no card cost you more than 1.' },
   beast: { k: 'zoo', n: 25, d: 'Break open 25 zoos. The Festival city and the Jungle have them.' },
-  mount: { k: 'hill', n: 500, d: 'Bring down 500 buildings that stand on a hill.' },
-  void:  { k: 'swept', n: 5, d: 'Leave nothing at all standing on 5 islands in one run.' },
+  mount: { k: 'redpl', n: 1, d: 'The highest mountain of all is up there: destroy the Red Planet in a single turn.' },
+  void:  { k: 'voids', n: 8, d: 'Space is mostly nothing. Help it along: leave nothing at all standing on 8 islands in space, in one run.' },
   debt:  { k: 'faith', n: 75, d: 'Save up 75 faith. Not spending it is the hard part.' },
   arch:  { k: 'dom', n: 15, d: 'Topple 15 tall buildings in one chain.' },
   mirr:  { k: 'refl', n: 3, d: 'Make a perfect reflection: with one card, bring down 4 or more buildings that mirror each other exactly. A straight line doesn’t count. 3 times.' },
@@ -218,23 +218,21 @@ function rules(Z) {
   function feats(r, S) {
     const f = r.ev.filter(e => e.k == 'fall' && B[e.b]), most = {}, sum = {}, run = {}, by = (o, k) => { o[k] = (o[k] || 0) + 1; }, X_ = {}, Y_ = {}, at_ = new Set(), { N, NN } = Z; for (const e of f) { by(X_, X(e.i)); by(Y_, Y(e.i)); at_.add(e.i); }
     most.dom = r.dom || 0; most.booms = r.ev.filter(e => e.k == 'boom').length;
-    sum.windf = f.filter(e => e.kind == 'wind').length; sum.hill = f.filter(e => S.t[e.i].h == 2).length; sum.zoo = f.filter(e => e.b == 'zoo').length; if (f.length == 7) run.sevens = 1;
+    sum.windf = f.filter(e => e.kind == 'wind').length; most.solar_ = f.filter(e => e.b == 'solar').length; sum.zoo = f.filter(e => e.b == 'zoo').length; if (f.length == 7) run.sevens = 1;
     if (f.length) { const h = N >> 1, full = g => S.t.reduce((a, t, j) => a + (t.b && g(j) ? 1 : 0), 0), q = [j => X(j) < h, j => X(j) >= N - h, j => Y(j) < h, j => Y(j) >= N - h].map(full); most.halfs = Math.max(0, ...[[0, 1], [1, 0], [2, 3], [3, 2]].map(([a, b]) => q[a] ? 0 : q[b])); const used = new Set(); let n = 0; for (let i = 0; i < NN; i++) { if (!X(i) || !Y(i) || X(i) == N - 1 || Y(i) == N - 1) continue; const c = [i, ...N8(i)]; if (c.every(j => at_.has(j) && !used.has(j))) { n++; c.forEach(j => used.add(j)); } } most.full3 = n; }
     most.golds = f.filter(e => e.gold > 1).length;
     // what's different from one island to the next, remembered on the state: how often something fell on a tile, and what fell first
     if (f.length) {
       const N_ = Z.N, wet = i => NB(i).some(m => m < 0 || S.t[m].sea), was = S.ruins = S.ruins || {}; for (const e of f) { was[e.i] = (was[e.i] || 0) + 1; most.grave_ = Math.max(most.grave_ || 0, was[e.i]); }
-      if (!S.first_) { S.first_ = 1; const v = e => B[e.b].v * (e.gold || 1), top_ = Math.max(...f.map(v), ...S.t.map(t => t.b ? B[t.b].v * (t.gold || 1) : 0)); if (v(f[0]) >= top_) run.prey = 1; }
       if (!S.unbrick) for (const e of f) { if (B[e.b].m != 'brick') { S.unbrick = 1; break; } S.bricks = (S.bricks || 0) + 1; } most.bricks = S.bricks || 0;
-      let c = 0; for (const i of S.t.keys()) if (S.t[i].b && X(i) && Y(i) && X(i) < N_ - 1 && Y(i) < N_ - 1 && N8(i).every(j => at_.has(j))) c++; sum.circle = c;
       if (f.length > 2 && f.every(e => e.b == f[0].b)) sum.alike = 1;
-      const line = Object.keys(X_).length == 1 || Object.keys(Y_).length == 1; if (at_.size > 3 && line) sum.beam_ = 1;
+      const line = Object.keys(X_).length == 1 || Object.keys(Y_).length == 1;
       if (at_.size > 3 && !line && [j => Z.NN - 1 - j, j => j + N_ - 1 - 2 * X(j), j => j + (N_ - 1 - 2 * Y(j)) * N_].some(g => [...at_].every(j => at_.has(g(j))))) sum.refl = 1;
       { let w = 0, l = 0; S.t.forEach((t, i) => { if (t.b) wet(i) ? w++ : l++; }); if (!w && l > 5 && !S.shored) { S.shored = 1; sum.coast = 1; } }
     }
-    most.swell = S.swell ? S.swell[1] : 0; if (S.evenHit) { sum.steady = 1; S.evenHit = 0; } most.uni = Math.max(0, ...Object.values((S.idz || []).reduce((o, k) => (by(o, k), o), {}))); return { most, sum, run };
+    most.swell = S.swell ? S.swell[1] : 0; most.uni = Math.max(0, ...Object.values((S.idz || []).reduce((o, k) => (by(o, k), o), {}))); return { most, sum, run };
   }
   // what's only known once an island is won. asleep: it was won after the turn had ended
-  function clears(S, asleep) { return { most: { allup: S.deck.length > 11 && S.deck.every(k => k.u) ? 1 : 0 }, sum: { dream: asleep ? 1 : 0 }, run: { lastw: !asleep && !S.wrath && S.paid > 0 ? 1 : 0, small: (S.dear || 0) < 2 ? 1 : 0, swept: S.t.some(t => t.b) ? 0 : 1 } }; }
+  function clears(S, asleep) { const up = S.city && Z.CITY[S.city]?.space, none = !S.t.some(t => t.b); return { most: { neighb: S.city == 'neigh' && S.foe?.down ? 1 : 0, heart_: S.city == 'ark3' ? 1 : 0, redpl: S.city == 'redp' && S.turn == 1 ? 1 : 0, guard_: S.city == 'golda' && S.t.filter(t => t.b && t.gold > 1).length > 1 ? 1 : 0, allup: S.deck.length > 11 && S.deck.every(k => k.u) ? 1 : 0 }, sum: { dream: asleep ? 1 : 0 }, run: { lastw: !asleep && !S.wrath && S.paid > 0 ? 1 : 0, small: (S.dear || 0) < 2 ? 1 : 0, voids: up && none ? 1 : 0 } }; }
   return { AIM, ACT, START, DEAL, END, WHY, WON, feats, clears, COST, HIDE, FELL, LEAVE, OFFER, TAKE, KEEPS, DUD, BLIND, PREDEAL: H.PREDEAL, DRAWN: H.DRAWN, flush: H.flush, jarDeal: H.jarDeal, fresh: H.fresh, each: H.each, ends: H.ends, api: { ...api, rayOf, raysOf, flip, room, heavy, isCatch, lineOf, mirrorAt, shoreT } };
 }

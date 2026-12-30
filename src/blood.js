@@ -47,7 +47,7 @@ god('pulse', {
   u: ['Heart attack', 'none', 'The heart beats 10 times in a row, as hard as it can right now, and doesn’t get any faster.'], v: ['Broken heart', 'Every vein bursts and hits the 9 tiles around it for 1. Then new ones grow around the heart.'],
   asc: 'Every beat also hits what’s right next to a vein, for 1.',
   perks: [{ d: 'Every island starts with 4 more tiles of vein.' }, { d: 'Two Thumps start strengthened.', up: 'thump thump' }, { d: 'Your heart starts at 110 on every island, not at 80.' }],
-  quest: { k: 'steady', n: 3, d: 'Keep the beat: 4 cards in a row that each bring down the same number of buildings, at least 3. Cards that bring down nothing don’t count. 3 times.' }
+  quest: { k: 'heart_', n: 1, d: 'Break a heart: destroy the one that keeps the Ark alive, at the very end of round 2.' }
 });
 
 /* ---- the Cult: cards are given up, and something under the island gets fed ---- */
