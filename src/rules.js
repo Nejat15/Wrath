@@ -483,6 +483,8 @@ const HUGE = {
 };
 panEach((g, o) => { HUGE[g] = o.u; });
 for (const g in HUGE) C['u_' + g] = { own: 'huge', huge: g, n: HUGE[g][0], c: 0, t: HUGE[g][1], el: g == 'tide' ? 'wet' : ['trick', 'fate'].includes(g) ? '' : 'hit', tint: '#e0a83a', tier: 9, d: () => HUGE[g][2] };
+// not a card anybody holds: what happens when all of the Cult's arms are up (blood.js)
+C.x_cult = { own: 'huge', huge: 'cult', n: 'There it is', c: 0, t: 'none', el: 'hit', tint: '#e0a83a', tier: 9, d: () => 'It comes up. Everything is hit for 1, then it bites off 9 tiles. From now on it bites after every turn.' };
 // what a thief can use without the god it belongs to
 const LOOT = 'smash globe crossb monol statik fork ball wire thun flare geyser whale pool deep kiln stars glac bliz squall updraft kite jet hurr tug dense float moon flip toll refr shock high bass poss reap bane glint shard ray burnm seven spire shove wreckb domino jab slash wallop flurry blind lulla nightm tbomb minef hours midn lwood lcrowd lrich pound slide gric gtwo sray burng grabb cropc castl harpo flyfi netca trawl feedf'.split(' ');
 const kindOf = id => C[id].tint ? C[id].own : C[id].el, tricks = S => (S.tricks || []).length + (S.wilds || 0);
@@ -1357,7 +1359,7 @@ function play(S, n, i) {
   if (!isAgain(k) && k.id != 'echov' && C[k.id].el && C[k.id].el != '') S.last = { id: k.id, u: k.u, x, r: k.r }; if (S.god == 'clock' && S.firsts.length < (S.rel.includes('dejavu') ? 2 : 1) && !ONCE.includes(k.id)) S.firsts.push({ id: isAgain(k) ? S.last.id : k.id, u: k.u, x, i }); if (!ONCE.includes(k.id)) S.seq_ = [...S.seq_ || [], { id: isAgain(k) ? S.last.id : k.id, u: k.u, x, i }]; if (S.rel.includes('breath_') && !S.hand.length && !S.breathed) { S.breathed = 1; pullDry(S, 2); }
   if (S.rel.includes('pract')) S.dids = [...S.dids || [], k.id]; if (S.rel.includes('freeb') && S.paid === 0 && !S.freed) { S.freed = 1; pullDry(S, 1); }
   if (S.city == 'ants' && !won(S)) { const o = shuffle(S, S.t.map((_, j) => j).filter(j => !S.t[j].b && !solid(S, j) && !(S.eggs || []).includes(j) && !(S.god == 'egg' && (S.pets || []).some(p => p.i == j)) && !S.t[j].tree && !(S.beast && S.beast.i == j) && !(S.snake && S.snake.b.includes(j)))).slice(0, 3); for (const j of o) { raise(S, j, weigh(S, CITY.ants.pool)); TW.regrown(S, j); } r.built = o; }
-  if (S.god == 'glitch' && !k.free && C[k.id].own != 'fus') r.turned = mutate(S, k); if (S.asc && S.god == 'luna') { let z = r; while (z.more) z = z.more; S.lune = (S.lune + 1) % 3; z.ev.push({ t: z.ev.length ? Math.max(...z.ev.map(e => e.t)) + .3 : 0, k: 'lune', i: MID, n: S.lune }); } swells(S, r); GROW_.played(S, k, r); foeAfter(S, r, k, i); PANR.flush(S, jar_); if (S.god == 'vamp' && !S.wrath) S.faint = 1; return r;
+  PANR.api.woke(S, r); if (S.god == 'glitch' && !k.free && C[k.id].own != 'fus') r.turned = mutate(S, k); if (S.asc && S.god == 'luna') { let z = r; while (z.more) z = z.more; S.lune = (S.lune + 1) % 3; z.ev.push({ t: z.ev.length ? Math.max(...z.ev.map(e => e.t)) + .3 : 0, k: 'lune', i: MID, n: S.lune }); } swells(S, r); GROW_.played(S, k, r); foeAfter(S, r, k, i); PANR.flush(S, jar_); if (S.god == 'vamp' && !S.wrath) S.faint = 1; return r;
 }
 // how many cards in a row this turn each brought down more than the one before: [the last one's number, how many]
 function swells(S, r) { let n = 0; for (let z = r; z; z = z.more) n += z.fell; const q = S.swell || [0, 0]; S.swell = n > q[0] ? [n, q[1] + 1] : [n, n ? 1 : 0]; }
