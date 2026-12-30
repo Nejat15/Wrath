@@ -82,7 +82,7 @@ function rules(Z) {
   // one building lands on another
   DO.dropOn = (w, a, b) => { const S = w.S; if (!S.t[a].b || a == b) return; const o = lift(S, a); later(w, .5, 'land', b, { ...o, hp: o.hp + 2 }, -1, a); };
   /* ---- the island turns by a quarter. What's on it goes round, what can't be moved stays ---- */
-  const GO = ['b', 'hp', 'def', 'gold', 'rot', 'owe', 'tall', 'zzz', 'big', 'bal', 'guilt', 'sick', 'air', 'chg', 'rub', 'flo', 'soil'];
+  const GO = ['b', 'hp', 'def', 'gold', 'rot', 'owe', 'tall', 'zzz', 'big', 'bal', 'guilt', 'sick', 'air', 'chg', 'rub', 'flo', 'soil', 'fang', 'nose'];
   function turnTown(S) { const n = N(), seen = new Set(), to = {}; for (let i = 0; i < NN(); i++) { if (seen.has(i)) continue; const o = []; let j = i; do { o.push(j); seen.add(j); j = at(n - 1 - Y(j), X(j)); } while (j != i); const l = o.filter(j => !solid(S, j) && !taken(S, j) && !UNIQ.has(S.t[j].b) && !Z.kept(S, j)); if (l.length < 2) continue; const was = l.map(j => GO.map(k => S.t[j][k])); l.forEach((j, z) => { const a = l[(z + 1) % l.length]; GO.forEach((k, q) => { S.t[a][k] = was[z][q]; }); if (S.t[a].b) { S.t[a].tree = 0; to[j] = a; } }); } return to; }
   /* ---- the ones that fight back ---- */
   const JAM = [0, 1, 1, 2, 2, 3], jammed = (S, k) => !!S.foe && S.foe.k == 'jammer' && !S.foe.calm && !k.huge && Z.foeUp(S), jam = (S, k) => JAM[(Z.seedOf((S.seed | 0) + S.stage * 131 + S.turn * 17 + (k.n || 0) * 7) >>> 8) % 6];

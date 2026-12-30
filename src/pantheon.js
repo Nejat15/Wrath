@@ -88,7 +88,7 @@ god('fish', {
   quest: { k: 'coast', n: 2, d: 'Fish the shore empty: leave nothing standing by the water while at least 6 buildings further in still stand. On 2 islands.' }
 });
 
-const PARTS = [require('./pantheon2.js'), require('./pantheon3.js'), require('./samurai.js'), require('./remade.js')]; for (const p of PARTS) p.defs(god, T_);
+const PARTS = [require('./pantheon2.js'), require('./pantheon3.js'), require('./samurai.js'), require('./remade.js'), require('./blood.js')]; for (const p of PARTS) p.defs(god, T_);
 
 /* ---- what every god wants before it joins you. It says something about who they are, and it takes some doing ---- */
 const QUESTS = {
@@ -232,9 +232,9 @@ function rules(Z) {
       if (at_.size > 3 && !line && [j => Z.NN - 1 - j, j => j + N_ - 1 - 2 * X(j), j => j + (N_ - 1 - 2 * Y(j)) * N_].some(g => [...at_].every(j => at_.has(g(j))))) sum.refl = 1;
       { let w = 0, l = 0; S.t.forEach((t, i) => { if (t.b) wet(i) ? w++ : l++; }); if (!w && l > 5 && !S.shored) { S.shored = 1; sum.coast = 1; } }
     }
-    most.swell = S.swell ? S.swell[1] : 0; most.uni = Math.max(0, ...Object.values((S.idz || []).reduce((o, k) => (by(o, k), o), {}))); return { most, sum, run };
+    most.swell = S.swell ? S.swell[1] : 0; if (S.evenHit) { sum.steady = 1; S.evenHit = 0; } most.uni = Math.max(0, ...Object.values((S.idz || []).reduce((o, k) => (by(o, k), o), {}))); return { most, sum, run };
   }
   // what's only known once an island is won. asleep: it was won after the turn had ended
-  function clears(S, asleep) { return { most: { allup: S.deck.length > 11 && S.deck.every(k => k.u) ? 1 : 0 }, sum: { dream: asleep ? 1 : 0 }, run: { small: (S.dear || 0) < 2 ? 1 : 0, swept: S.t.some(t => t.b) ? 0 : 1 } }; }
-  return { AIM, ACT, START, DEAL, END, WHY, WON, feats, clears, COST, HIDE, FELL, LEAVE, OFFER, TAKE, KEEPS, DUD, BLIND, PREDEAL: H.PREDEAL, DRAWN: H.DRAWN, api: { ...api, rayOf, raysOf, flip, room, heavy, isCatch, lineOf, mirrorAt, shoreT } };
+  function clears(S, asleep) { return { most: { allup: S.deck.length > 11 && S.deck.every(k => k.u) ? 1 : 0 }, sum: { dream: asleep ? 1 : 0 }, run: { lastw: !asleep && !S.wrath && S.paid > 0 ? 1 : 0, small: (S.dear || 0) < 2 ? 1 : 0, swept: S.t.some(t => t.b) ? 0 : 1 } }; }
+  return { AIM, ACT, START, DEAL, END, WHY, WON, feats, clears, COST, HIDE, FELL, LEAVE, OFFER, TAKE, KEEPS, DUD, BLIND, PREDEAL: H.PREDEAL, DRAWN: H.DRAWN, flush: H.flush, jarDeal: H.jarDeal, fresh: H.fresh, each: H.each, ends: H.ends, api: { ...api, rayOf, raysOf, flip, room, heavy, isCatch, lineOf, mirrorAt, shoreT } };
 }

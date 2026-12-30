@@ -51,7 +51,10 @@ const GODS = {
   hermit: ['an old man who only wanted quiet', 'Old man asks for quiet, gets it', 'Man on hill has been practising', '{n} buildings too loud for neighbour'],
   alch: ['a small green bottle', 'Experiment works. Town doesn’t', '{B} turned into something else, mostly dust', 'Don’t mix these at home, says crater'],
   mayor: ['a stamp', 'Mayor signs form, {b} falls over', 'New rule from town hall brings down {n}', 'Council votes to demolish itself, one to nil'],
-  actor: ['a man in a cape', 'Leading man brings the house down', '{B} exits stage left', '{n} buildings die in last act, silence in the stalls']
+  actor: ['a man in a cape', 'Leading man brings the house down', '{B} exits stage left', '{n} buildings die in last act, silence in the stalls'],
+  vamp: ['a pale man with a straw', '{B} suddenly very pale, sleeps all day', 'Bats over {town}, garlic sold out', '{n} buildings gone overnight, curtains still drawn'],
+  pulse: ['a very loud heartbeat', 'Doctor listens to {town}: “That’s not good”', '{n} buildings skip a beat, then all of them', '{B} gives up, heart too big'],
+  cult: ['a few people in robes, and something wet', 'Book club digs hole, {b} falls in', 'New club offers free biscuits, {n} buildings missing', '“We only wanted to say hello,” says thing from below']
 };
 // per building: two or three headlines, who gets asked, and what they say
 const HOUSES = {
