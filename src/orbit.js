@@ -17,7 +17,7 @@ const C = {
   reentry: ['Re-entry', 1, 'tile', 'hit', 2, 'e', u => `${u ? 'All' : 'Half'} of the ring comes down on this row, and stays up there too.`],
   slaser:  ['Stolen laser', 1, 'tile', 'light', 1, 's', u => `Burns along both diagonals through this tile. Hits for ${u ? 2 : 1}.`],
   mquake:  ['Every other step', 2, 'tile', 'hit', 2, 'e', u => `Every second column shakes, starting with this one. Hits for ${u ? 2 : 1}.`],
-  nova:    ['Exploding star', 3, 'tile', 'fire', 3, 'f', u => `Hits this tile for 4, and 1 less for every step further away.${u ? ' Costs 2.' : ''}`],
+  snova:   ['Exploding star', 3, 'tile', 'fire', 3, 'f', u => `Hits this tile for 4, and 1 less for every step further away.${u ? ' Costs 2.' : ''}`],
   pulsar:  ['Pulsar', 2, 'tile', 'zap', 2, 's', u => `Stays above this tile. After every turn it hits the whole row and column for 1.${u ? ' Costs 1.' : ''}`],
   mhole:   ['Small black hole', 2, 'tile', 'pull', 2, 'v', u => `Swallows any building whole, however tough. It’s worth ${u ? 5 : 3} times as much.`],
   rogue:   ['Rogue planet', 3, 'tile', 'hit', 3, 'v', u => `Grazes the island: 3 whole rows are hit for ${u ? 3 : 2}.`],
@@ -66,7 +66,7 @@ function rules(Z) {
   const way = (S, i) => { const [a, b] = D4[S.wind]; let j = i, k; while ((k = at(X(j) - a, Y(j) - b)) >= 0) j = k; const o = []; while (j >= 0) { o.push(j); j = at(X(j) + a, Y(j) + b); } return o; }, rams = (S, i, n) => { const L = way(S, i), o = []; for (const j of L) { if (S.t[j].b) o.push(j); if (o.length == n) break; } return o; };
   const AIM = {
     ringd: (S, k, i) => lineAt(S, i, k.r), sflare: (S, k, i) => row(S, i), airl: (S, k, i) => within(S, i, 1), satfall: (S, k, i) => [0, 1, -1, 2, -2].map(d => at(X(i) + d, Y(i))).filter(j => j >= 0), comtail: (S, k, i) => col(S, i), gflip: (S, k, i) => within(S, i, 1), cosmic: (S, k, i) => col(S, i), vacuum: (S, k, i, u) => within(S, i, u ? 3 : 2), reentry: (S, k, i) => row(S, i), slaser: (S, k, i) => slant(i, N()),
-    mquake: (S, k, i) => all(S, (t, j) => (X(j) - X(i)) % 2 == 0), nova: (S, k, i) => all(S, (t, j) => gap(i, j) < 4).sort((a, b) => gap(i, a) - gap(i, b) || a - b), pulsar: (S, k, i) => [...new Set([i, ...row(S, i), ...col(S, i)])], rogue: (S, k, i) => bands(S, i).flat(), parking: (S, k, i, u) => { const o = rams(S, i, u ? 4 : 3); return o.length ? o : way(S, i); }
+    mquake: (S, k, i) => all(S, (t, j) => (X(j) - X(i)) % 2 == 0), snova: (S, k, i) => all(S, (t, j) => gap(i, j) < 4).sort((a, b) => gap(i, a) - gap(i, b) || a - b), pulsar: (S, k, i) => [...new Set([i, ...row(S, i), ...col(S, i)])], rogue: (S, k, i) => bands(S, i).flat(), parking: (S, k, i, u) => { const o = rams(S, i, u ? 4 : 3); return o.length ? o : way(S, i); }
   };
   const hits = (S, add, T, n, kind, t = () => 0, dir = () => -1) => T.forEach((j, z) => { if (S.t[j].b || S.t[j].ice || S.t[j].tree) add(t(j, z), 'hit', j, n, kind, dir(j, z)); });
   DO.flips = (w, j, n, tall) => { const S = w.S, t = S.t[j]; if (t.b) DO.hit(w, j, B[t.b].tall || t.tall ? tall : n, 'pull', -1); };
@@ -87,7 +87,7 @@ function rules(Z) {
     reentry: (S, w, { u, add, T }) => { rain(w, add, T, Math.ceil((S.ring || 0) / (u ? 1 : 2))); },
     slaser: (S, w, { i, u, add, T }) => { sp(w, 'laser', i, { to: T }); hits(S, add, T, u ? 2 : 1, 'light', j => .45 + gap(i, j) * .06, j => j == i ? -1 : towards(i, j)); },
     mquake: (S, w, { i, u, add, T }) => { sp(w, 'mquake', i, { to: T }); hits(S, add, T, u ? 2 : 1, 'blow', j => .4 + Math.abs(X(j) - X(i)) * .16 + Y(j) * .02); },
-    nova: (S, w, { i, add, T }) => { sp(w, 'nova', i, { to: T }); T.forEach(j => S.t[j].b && add(1.2 + gap(i, j) * .13, 'hit', j, 4 - gap(i, j), 'fire', j == i ? -1 : towards(i, j))); },
+    snova: (S, w, { i, add, T }) => { sp(w, 'nova', i, { to: T }); T.forEach(j => S.t[j].b && add(1.2 + gap(i, j) * .13, 'hit', j, 4 - gap(i, j), 'fire', j == i ? -1 : towards(i, j))); },
     pulsar: (S, w, { i }) => { S.puls = [...(S.puls || []).filter(q => q.i != i), { i }]; sp(w, 'pulsar', i); },
     mhole: (S, w, { i, u, add }) => { sp(w, 'gulp', i); add(.95, 'gulped', i, u ? 5 : 3); },
     rogue: (S, w, { i, u, add, T }) => { const [a, b] = D4[S.wind], q = j => (X(j) * a + Y(j) * b + N()) % N() + (a + b < 0 ? 1 : 0); sp(w, 'rogue', i, { d: S.wind, to: T }); const m = Math.min(...T.map(j => X(j) * a + Y(j) * b)); hits(S, add, T, u ? 3 : 2, 'ball', j => .9 + (X(j) * a + Y(j) * b - m) * .14, () => S.wind); },

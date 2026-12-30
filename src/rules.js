@@ -1074,9 +1074,9 @@ const COINS = [0, 6, 12, 30], FLY = 1.5;
 const SIGS = require('./sigs.js'); for (const g in SIGS.C) { const [n, c, t, el, d, up] = SIGS.C[g], f = FAMG[g]; if (!FAM[f]) throw new Error('family of ' + g + ' ' + f); C['fs_' + g] = { own: 'fus', sig: g, fam: f + f, n, c, t, el, tint: FAM[f][1], tier: 4, d: (u, S) => `${d(u, S)}${up ? ` Starts ${up} higher.` : ''} Once per island.`, ...(up && { up }) }; }
 for (const k in C) if (C[k].fam && !C[k].sig) { if (C[k].fam.includes('k')) C[k].blade = 1; if (C[k].fam.includes('r')) C[k].gun = 2; } C.fu_fk.cut = 7; C.fu_ek.cut = 99;
 // what only space has: disasters for everyone up there, and the ring that's dropped once per turn
-const ORB = require('./orbit.js'); for (const id in ORB.C) { const [n, c, t, el, tier, f, d] = ORB.C[id]; C[id] = { n, c, t, el, tier, d, sp: 1 }; FAMC[id] = f; }
+const ORB = require('./orbit.js'); for (const id in ORB.C) { const [n, c, t, el, tier, f, d] = ORB.C[id]; if (C[id]) throw new Error('two cards called ' + id); C[id] = { n, c, t, el, tier, d, sp: 1 }; FAMC[id] = f; }
 C.ringd = { own: 'ring', n: 'The ring', c: 0, t: 'tile', el: 'hit', tier: 4, d: (u, S) => `${S?.ring || 0} ${S?.ring == 1 ? 'piece comes' : 'pieces come'} down on this row or column, one after the other. Each hits what still stands there for 1.` };
-const LESS = new Set(['nova', 'pulsar', ...NEWG.flatMap(g => (PAN.G[g].less || '').split(' ').filter(Boolean)), 'fu_sk', 'fu_ek', 'fu_vk', 'fu_lk', 'fu_kk', 'fu_wl', 'fu_vl', 'fu_se', 'fu_ff', ...'void grave hive winter mount clock kid root'.split(' ').map(g => 'lc_' + g)]);          // strengthened, these cost 1 less
+const LESS = new Set(['snova', 'pulsar', ...NEWG.flatMap(g => (PAN.G[g].less || '').split(' ').filter(Boolean)), 'fu_sk', 'fu_ek', 'fu_vk', 'fu_lk', 'fu_kk', 'fu_wl', 'fu_vl', 'fu_se', 'fu_ff', ...'void grave hive winter mount clock kid root'.split(' ').map(g => 'lc_' + g)]);          // strengthened, these cost 1 less
 /* ---- a run, and an island ---- */
 // some islands are harder than others, so they ask for less. Never less than the one before, though
 // daily islands keep the numbers they were made with, whatever happens to a run

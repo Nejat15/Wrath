@@ -1,1 +1,1 @@
-sflare,mshow,airl,scrap,satfall,comtail,gflip,wormc,mstorm,cosmic,vacuum,reentry,slaser,mquake,nova,pulsar,mhole,rogue,litter,nograv,parking,tw_space
+sflare,mshow,airl,scrap,satfall,comtail,gflip,wormc,mstorm,cosmic,vacuum,reentry,slaser,mquake,snova,pulsar,mhole,rogue,litter,nograv,parking,tw_space
